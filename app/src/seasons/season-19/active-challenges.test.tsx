@@ -30,8 +30,15 @@ it("tracks concurrent attempts across teams and keeps unfinished ones open", () 
     "adam-tom-suikawari-1",
     "sam-ben-batting-1",
   ]);
-  expect(at(3127).map((attempt) => attempt.id)).toEqual([
+  expect(at(2850).map((attempt) => attempt.id)).toEqual([
     "adam-tom-suikawari-1",
+  ]);
+  expect(at(3082).map((attempt) => attempt.id)).toEqual([
+    "sam-ben-batting-2",
+  ]);
+  expect(at(3127)).toEqual([]);
+  expect(at(3339).map((attempt) => attempt.id)).toEqual([
+    "adam-tom-suikawari-2",
   ]);
   expect(at(3958).map((attempt) => attempt.id)).toEqual([
     "adam-tom-scavenger-3",

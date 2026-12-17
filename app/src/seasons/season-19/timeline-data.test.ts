@@ -720,10 +720,12 @@ describe("Season 19 timeline data", () => {
         (event) => event.episode === "episode-4" && event.challenge === "build-house-of-cards",
       ),
     ).toEqual([
-      { episode: "episode-4", at: 305, kind: "attempt-ended", challenge: "build-house-of-cards", attempt: "sam-ben-house-of-cards-1", team: "sam-ben", outcome: "failed" },
+      { episode: "episode-4", at: 302, kind: "attempt-ended", challenge: "build-house-of-cards", attempt: "sam-ben-house-of-cards-1", team: "sam-ben", outcome: "failed" },
       { episode: "episode-4", at: 574, kind: "attempt-started", challenge: "build-house-of-cards", attempt: "adam-tom-house-of-cards-2", team: "adam-tom" },
-      { episode: "episode-4", at: 852, kind: "attempt-ended", challenge: "build-house-of-cards", attempt: "adam-tom-house-of-cards-2", team: "adam-tom", outcome: "completed" },
-      { episode: "episode-4", at: 856, kind: "completed", challenge: "build-house-of-cards", team: "adam-tom" },
+      { episode: "episode-4", at: 603, kind: "attempt-ended", challenge: "build-house-of-cards", attempt: "adam-tom-house-of-cards-2", team: "adam-tom", outcome: "failed" },
+      { episode: "episode-4", at: 790, kind: "attempt-started", challenge: "build-house-of-cards", attempt: "adam-tom-house-of-cards-3", team: "adam-tom" },
+      { episode: "episode-4", at: 839, kind: "attempt-ended", challenge: "build-house-of-cards", attempt: "adam-tom-house-of-cards-3", team: "adam-tom", outcome: "completed" },
+      { episode: "episode-4", at: 840, kind: "completed", challenge: "build-house-of-cards", team: "adam-tom" },
     ]);
     const state = replay(episodeEnd("episode-4"));
     expect(state.unlocks["sam-ben"].has("Osaka")).toBe(true);
@@ -732,5 +734,28 @@ describe("Season 19 timeline data", () => {
       "sam-ben": "kyoto-station",
       "adam-tom": "kyoto-station",
     });
+  });
+
+  it("splits Episode 1 failed batting and suikawari attempts from their retries", () => {
+    expect(
+      seasonNineteenChallengeEvents.filter(
+        (event) =>
+          event.episode === "episode-1" &&
+          (event.challenge === "survive-the-batting-cage" ||
+            event.challenge === "play-suikawari") &&
+          event.kind !== "revealed" &&
+          event.kind !== "completed" &&
+          event.attempt !== "adam-tom-batting-1",
+      ),
+    ).toEqual([
+      { episode: "episode-1", at: 2528, kind: "attempt-started", attempt: "adam-tom-suikawari-1", team: "adam-tom", challenge: "play-suikawari" },
+      { episode: "episode-1", at: 2561, kind: "attempt-started", attempt: "sam-ben-batting-1", team: "sam-ben", challenge: "survive-the-batting-cage" },
+      { episode: "episode-1", at: 2850, kind: "attempt-ended", attempt: "sam-ben-batting-1", team: "sam-ben", challenge: "survive-the-batting-cage", outcome: "failed" },
+      { episode: "episode-1", at: 3044, kind: "attempt-ended", attempt: "adam-tom-suikawari-1", team: "adam-tom", challenge: "play-suikawari", outcome: "failed" },
+      { episode: "episode-1", at: 3082, kind: "attempt-started", attempt: "sam-ben-batting-2", team: "sam-ben", challenge: "survive-the-batting-cage" },
+      { episode: "episode-1", at: 3127, kind: "attempt-ended", attempt: "sam-ben-batting-2", team: "sam-ben", challenge: "survive-the-batting-cage", outcome: "completed" },
+      { episode: "episode-1", at: 3339, kind: "attempt-started", attempt: "adam-tom-suikawari-2", team: "adam-tom", challenge: "play-suikawari" },
+      { episode: "episode-1", at: 3379, kind: "attempt-ended", attempt: "adam-tom-suikawari-2", team: "adam-tom", challenge: "play-suikawari", outcome: "completed" },
+    ]);
   });
 });

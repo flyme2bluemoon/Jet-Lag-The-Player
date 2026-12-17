@@ -198,11 +198,12 @@ export const seasonNineteenPlaces = {
     prefecture: "Fukuoka",
     coordinate: [130.4199, 33.59004],
   },
-  kitakyushu: {
-    id: "kitakyushu",
-    name: "Kitakyushu",
+  "kokura-station": {
+    id: "kokura-station",
+    name: "Kokura Station",
+    label: "Kokura Sta.",
     prefecture: "Fukuoka",
-    coordinate: [130.88218, 33.88676],
+    coordinate: [130.8831, 33.887],
   },
   "miyazaki-station-area": {
     id: "miyazaki-station-area",
@@ -409,13 +410,19 @@ export const seasonNineteenPlaces = {
     prefecture: "Osaka",
     coordinate: [135.4885791, 34.7787771],
   },
+  "minoh-qs-mall": {
+    id: "minoh-qs-mall",
+    name: "Minoh Q's Mall",
+    label: "Minoh Q's Mall",
+    prefecture: "Osaka",
+    coordinate: [135.48965, 34.83269],
+  },
   "minoh-kaiten-sushi": {
     id: "minoh-kaiten-sushi",
-    name: "Conveyor-belt sushi restaurant in Minoh",
-    label: "Minoh Sushi",
+    name: "Daiki-Suisan Kaitenzushi Minoh",
+    label: "Daiki-Suisan Minoh",
     prefecture: "Osaka",
-    // Approximate: the episode extraction does not name the branch; nearest mapped candidate to the station.
-    coordinate: [135.5009, 34.8352],
+    coordinate: [135.48821, 34.82857],
   },
   "minoh-kayano-station": {
     id: "minoh-kayano-station",
@@ -423,6 +430,13 @@ export const seasonNineteenPlaces = {
     label: "Minoh-kayano Sta.",
     prefecture: "Osaka",
     coordinate: [135.48907, 34.83105],
+  },
+  "uzumasa-station": {
+    id: "uzumasa-station",
+    name: "Uzumasa Station",
+    label: "Uzumasa Sta.",
+    prefecture: "Kyoto",
+    coordinate: [135.7111, 35.013],
   },
   "saga-arashiyama-station": {
     id: "saga-arashiyama-station",
@@ -740,8 +754,8 @@ export const seasonNineteenPlaces = {
     name: "Hachinohe Ramen Shop",
     label: "Ramen shop",
     prefecture: "Aomori",
-    // Approximate: best guess from the address block of the unconfirmed storefront candidate.
-    coordinate: [141.433197, 40.508579],
+    // Ichibancho 1-2-17 (Nagahama Ramen Komatsu Shouten, opposite SUN KUDO at 1-1-8); signage is not legible on camera.
+    coordinate: [141.432983, 40.508672],
   },
   "akita-station": {
     id: "akita-station",
@@ -888,14 +902,14 @@ export const seasonNineteenTeamLocations = {
       kind: "in-transit",
       mode: "train",
       from: "hakata-station",
-      to: "kitakyushu",
+      to: "kokura-station",
     },
-    { ...episodeOne(4314), kind: "stationary", place: "kitakyushu" },
+    { ...episodeOne(4314), kind: "stationary", place: "kokura-station" },
     {
       ...episodeTwo(108),
       kind: "in-transit",
       mode: "train",
-      from: "kitakyushu",
+      from: "kokura-station",
       to: "mojiko-station",
     },
     {
@@ -1180,61 +1194,77 @@ export const seasonNineteenTeamLocations = {
       place: "japanese-farmhouses-museum-house"
     },
     {
-      ...episodeFour(338),
+      ...episodeFour(337),
       kind: "in-transit",
       mode: "walking",
       from: "japanese-farmhouses-museum-house",
       to: "japanese-farmhouses-museum-parking",
     },
     {
-      ...episodeFour(361),
+      ...episodeFour(373),
       kind: "stationary",
       place: "japanese-farmhouses-museum-parking",
     },
     {
-      ...episodeFour(367),
+      ...episodeFour(374),
       kind: "in-transit",
       mode: "taxi",
       from: "japanese-farmhouses-museum-parking",
+      to: "minoh-qs-mall",
+    },
+    { ...episodeFour(667), kind: "stationary", place: "minoh-qs-mall" },
+    {
+      ...episodeFour(937),
+      kind: "in-transit",
+      mode: "walking",
+      from: "minoh-qs-mall",
       to: "minoh-kaiten-sushi",
     },
-    { ...episodeFour(1052), kind: "stationary", place: "minoh-kaiten-sushi" },
+    { ...episodeFour(1120), kind: "stationary", place: "minoh-kaiten-sushi" },
     {
-      ...episodeFour(1448),
+      ...episodeFour(1506),
       kind: "in-transit",
       mode: "walking",
       from: "minoh-kaiten-sushi",
       to: "minoh-kayano-station",
     },
-    { ...episodeFour(1515), kind: "stationary", place: "minoh-kayano-station" },
+    { ...episodeFour(1522), kind: "stationary", place: "minoh-kayano-station" },
     {
-      ...episodeFour(1535),
+      ...episodeFour(1528),
       kind: "in-transit",
       mode: "train",
       from: "minoh-kayano-station",
+      to: "shin-osaka-station",
+    },
+    { ...episodeFour(1560), kind: "stationary", place: "shin-osaka-station" },
+    {
+      ...episodeFour(1572),
+      kind: "in-transit",
+      mode: "train",
+      from: "shin-osaka-station",
       to: "kyoto-station",
     },
-    { ...episodeFour(1740), kind: "stationary", place: "kyoto-station" },
+    { ...episodeFour(1687), kind: "stationary", place: "kyoto-station" },
     {
-      ...episodeFour(1746),
+      ...episodeFour(1717),
       kind: "in-transit",
       mode: "taxi",
       from: "kyoto-station",
       to: "shugakuin-imperial-villa-fields",
     },
     {
-      ...episodeFour(1990),
+      ...episodeFour(2069),
       kind: "stationary",
       place: "shugakuin-imperial-villa-fields",
     },
     {
-      ...episodeFour(2495),
+      ...episodeFour(2429),
       kind: "in-transit",
       mode: "taxi",
       from: "shugakuin-imperial-villa-fields",
       to: "kyoto-station",
     },
-    { ...episodeFour(2640), kind: "stationary", place: "kyoto-station" },
+    { ...episodeFour(2771), kind: "stationary", place: "kyoto-station" },
     {
       ...episodeFive(403),
       kind: "in-transit",
@@ -1512,7 +1542,7 @@ export const seasonNineteenTeamLocations = {
     },
     { ...episodeOne(1864), kind: "stationary", place: "taniyama-station" },
     {
-      ...episodeOne(1875),
+      ...episodeOne(1892),
       kind: "in-transit",
       mode: "train",
       from: "taniyama-station",
@@ -1526,15 +1556,15 @@ export const seasonNineteenTeamLocations = {
       from: "kagoshima-chuo-station",
       to: "sengan-en-station",
     },
-    { ...episodeOne(2866), kind: "stationary", place: "sengan-en-station" },
+    { ...episodeOne(2927), kind: "stationary", place: "sengan-en-station" },
     {
-      ...episodeOne(2867),
+      ...episodeOne(2928),
       kind: "in-transit",
       mode: "walking",
       from: "sengan-en-station",
       to: "iso-beach",
     },
-    { ...episodeOne(2950), kind: "stationary", place: "iso-beach" },
+    { ...episodeOne(2984), kind: "stationary", place: "iso-beach" },
     {
       ...episodeOne(3408),
       kind: "in-transit",
@@ -1550,7 +1580,7 @@ export const seasonNineteenTeamLocations = {
       from: "sengan-en-station",
       to: "miyazaki-station-area",
     },
-    { ...episodeOne(3953), kind: "stationary", place: "miyazaki-station-area" },
+    { ...episodeOne(3962), kind: "stationary", place: "miyazaki-station-area" },
     {
       ...episodeOne(4678),
       kind: "in-transit",
@@ -1788,69 +1818,77 @@ export const seasonNineteenTeamLocations = {
       place: "japanese-farmhouses-museum-house"
     },
     {
-      ...episodeFour(1018),
+      ...episodeFour(862),
       kind: "in-transit",
       mode: "walking",
       from: "japanese-farmhouses-museum-house",
       to: "japanese-farmhouses-museum-parking",
     },
     {
-      ...episodeFour(1078),
+      ...episodeFour(942),
       kind: "stationary",
       place: "japanese-farmhouses-museum-parking",
     },
     {
-      ...episodeFour(1092),
+      ...episodeFour(1055),
       kind: "in-transit",
       mode: "taxi",
       from: "japanese-farmhouses-museum-parking",
       to: "shin-osaka-station",
     },
-    { ...episodeFour(1182), kind: "stationary", place: "shin-osaka-station" },
+    { ...episodeFour(1357), kind: "stationary", place: "shin-osaka-station" },
     {
-      ...episodeFour(1190),
+      ...episodeFour(1390),
       kind: "in-transit",
       mode: "train",
       from: "shin-osaka-station",
+      to: "uzumasa-station",
+    },
+    { ...episodeFour(1625), kind: "stationary", place: "uzumasa-station" },
+    {
+      ...episodeFour(1634),
+      kind: "in-transit",
+      mode: "train",
+      from: "uzumasa-station",
       to: "saga-arashiyama-station",
     },
     {
-      ...episodeFour(1580),
+      ...episodeFour(1746),
       kind: "stationary",
       place: "saga-arashiyama-station",
     },
     {
-      ...episodeFour(1586),
+      ...episodeFour(1749),
       kind: "in-transit",
       mode: "walking",
       from: "saga-arashiyama-station",
       to: "arashiyama-bamboo-grove",
     },
     {
-      ...episodeFour(1750),
+      ...episodeFour(1789),
       kind: "stationary",
       place: "arashiyama-bamboo-grove",
     },
     {
-      ...episodeFour(1900),
+      ...episodeFour(1976),
       kind: "in-transit",
       mode: "walking",
       from: "arashiyama-bamboo-grove",
       to: "saga-arashiyama-station",
     },
     {
-      ...episodeFour(1998),
+      ...episodeFour(2158),
       kind: "stationary",
       place: "saga-arashiyama-station",
     },
     {
-      ...episodeFour(2010),
+      ...episodeFour(2168),
       kind: "in-transit",
       mode: "train",
       from: "saga-arashiyama-station",
       to: "kyoto-station",
     },
-    { ...episodeFour(2635), kind: "stationary", place: "kyoto-station" },
+    { ...episodeFour(2477), kind: "stationary", place: "kyoto-station" },
     {
       ...episodeFive(411),
       kind: "in-transit",
@@ -2260,14 +2298,14 @@ export const seasonNineteenChallenges = {
     id: "hide-at-japan-landscape",
     title: "Hide at One of the 100 Landscapes of Japan",
     description:
-      "At one of the 100 Landscapes of Japan, one partner must generate a number 2–10. They must then hide in a place where they believe it will take their partner that amount of time to find them. You get a one-minute margin of error on each side, and may make an attempt every 10 minutes.",
+      "At one of the 100 Landscapes of Japan, one partner must secretly generate a number 2–10, representing minutes. They must then hide in a place where they believe it will take their partner that amount of time to find them, without the seeker knowing the target time. You get a one-minute margin of error on each side, and may make an attempt every 10 minutes.",
     cardPulls: 2,
   },
   "taste-rice-at-rice-field": {
     id: "taste-rice-at-rice-field",
     title: "Taste Rice at a Rice Field",
     description:
-      "Visit a field of rice terraces. One team member will randomly generate a number of grains and feed them to their teammate, who is blindfolded. They must correctly determine the number of grains in their mouth. If they fail, you must wait 10 minutes before trying again.",
+      "Bring rice to a field of rice terraces. One team member will randomly generate a number from 3–20 grains and feed them to their teammate, who is blindfolded. They must correctly determine the number of grains in their mouth. If they fail, you must wait 10 minutes before trying again.",
     cardPulls: 3,
   },
   "get-recognized": {
@@ -2305,8 +2343,9 @@ export const seasonNineteenChallenges = {
   "record-iconic-sound": {
     id: "record-iconic-sound",
     title: "Record an Iconic Sound",
-    description: "Record one of the sounds on the Japanese government's 1996 list of the 100 Soundscapes of Japan.",
-    cardPulls: 2
+    description:
+      "Record one of the sounds on the Japanese government's 1996 list of the 100 Soundscapes of Japan. The recording must contain a clearly audible sound produced by the designated source, and your team may not help create the sound.",
+    cardPulls: 2,
   },
   "taste-test-conveyor-belt-sushi": {
     id: "taste-test-conveyor-belt-sushi",
@@ -2326,14 +2365,14 @@ export const seasonNineteenChallenges = {
     id: "bamboozle-in-bamboo",
     title: "Bamboozle in Bamboo",
     description:
-      "Find a bamboo forest dense enough that one team member can be completely hidden by nothing other than bamboo. Take a photo, and the audience must fail to correctly guess which part of the photo your team member is in.",
+      "Find a bamboo forest dense enough to hide one teammate completely using only bamboo. Take a verification photo from less than 20 metres away, divide it into four equal sections, and ask the audience online which section contains your teammate. If the correct section receives more than 50% of the vote, wait 30 minutes before trying again.",
     cardPulls: 2,
   },
   "mind-meld-tokubetsu-meisho": {
     id: "mind-meld-tokubetsu-meisho",
     title: "Mind Meld at a Tokubetsu Meishō",
     description:
-      "Visit one of Japan's 36 designated Special Places of Scenic Beauty. Each teammate must list, in one word each, the five most beautiful things they saw. At least three of the five words must match. If you fail, wait 30 minutes before trying again.",
+      "Visit one of Japan's 36 designated Special Places of Scenic Beauty. Both teammates must select and observe the same view, then independently list, in one word each, the five most beautiful things they saw. At least three of the five words must match. If you fail, wait 30 minutes before trying again.",
     cardPulls: 3,
   },
   "have-an-amazing-time-at-a-baseball-game": {
@@ -2403,7 +2442,7 @@ export const seasonNineteenChallenges = {
     id: "skip-a-stone",
     title: "Skip a Stone",
     description:
-      "Your rock must skip at least three times. You may practice, but may only make one official attempt every five minutes. You may switch who is attempting at any time.",
+      "Your rock must skip at least three times, meaning four total splashes. You may practice, but may only make one official attempt every five minutes. You may switch who is attempting at any time.",
     cardPulls: 1,
   },
   "recreate-a-scene-at-a-hide-and-seek-hiding-spot": {
@@ -2417,7 +2456,7 @@ export const seasonNineteenChallenges = {
     id: "see-the-sunset-at-one-of-the-100-most-beautiful-sunset-spots",
     title: "See the Sunset at One of the 100 Most Beautiful Sunset Spots",
     description:
-      "Be at one of the listed spots at the exact moment of sunset.",
+      "Be at one of the listed spots at the exact moment of sunset. If both teams are at the same spot at sunset, both receive the reward.",
     cardPulls: 6,
   },
   "get-on-island-time": {
@@ -2551,7 +2590,7 @@ export const seasonNineteenChallengeEvents = [
   },
   { ...episodeOne(1379), kind: "revealed", challenge: "play-suikawari" },
   {
-    ...episodeOne(1538),
+    ...episodeOne(1539),
     kind: "attempt-ended",
     attempt: "adam-tom-scavenger-1",
     team: "adam-tom",
@@ -2603,9 +2642,32 @@ export const seasonNineteenChallengeEvents = [
     challenge: "survive-the-batting-cage",
   },
   {
-    ...episodeOne(3127),
+    ...episodeOne(2850),
     kind: "attempt-ended",
     attempt: "sam-ben-batting-1",
+    team: "sam-ben",
+    challenge: "survive-the-batting-cage",
+    outcome: "failed",
+  },
+  {
+    ...episodeOne(3044),
+    kind: "attempt-ended",
+    attempt: "adam-tom-suikawari-1",
+    team: "adam-tom",
+    challenge: "play-suikawari",
+    outcome: "failed",
+  },
+  {
+    ...episodeOne(3082),
+    kind: "attempt-started",
+    attempt: "sam-ben-batting-2",
+    team: "sam-ben",
+    challenge: "survive-the-batting-cage",
+  },
+  {
+    ...episodeOne(3127),
+    kind: "attempt-ended",
+    attempt: "sam-ben-batting-2",
     team: "sam-ben",
     challenge: "survive-the-batting-cage",
     outcome: "completed",
@@ -2618,9 +2680,16 @@ export const seasonNineteenChallengeEvents = [
   },
   { ...episodeOne(3284), kind: "revealed", challenge: "show-one-monkey" },
   {
+    ...episodeOne(3339),
+    kind: "attempt-started",
+    attempt: "adam-tom-suikawari-2",
+    team: "adam-tom",
+    challenge: "play-suikawari",
+  },
+  {
     ...episodeOne(3379),
     kind: "attempt-ended",
-    attempt: "adam-tom-suikawari-1",
+    attempt: "adam-tom-suikawari-2",
     team: "adam-tom",
     challenge: "play-suikawari",
     outcome: "completed",
@@ -2808,7 +2877,7 @@ export const seasonNineteenChallengeEvents = [
     challenge: "find-prefectural-bird",
   },
   {
-    ...episodeTwo(3526),
+    ...episodeTwo(3542),
     kind: "attempt-ended",
     attempt: "adam-tom-fish-1",
     team: "adam-tom",
@@ -2892,14 +2961,14 @@ export const seasonNineteenChallengeEvents = [
     outcome: "failed",
   },
   {
-    ...episodeThree(783),
+    ...episodeThree(784),
     kind: "attempt-started",
     attempt: "sam-ben-landscape-2",
     team: "sam-ben",
     challenge: "hide-at-japan-landscape",
   },
   {
-    ...episodeThree(842),
+    ...episodeThree(835),
     kind: "attempt-ended",
     attempt: "sam-ben-landscape-2",
     team: "sam-ben",
@@ -2907,7 +2976,7 @@ export const seasonNineteenChallengeEvents = [
     outcome: "failed",
   },
   {
-    ...episodeThree(866),
+    ...episodeThree(871),
     kind: "attempt-started",
     attempt: "sam-ben-landscape-3",
     team: "sam-ben",
@@ -2954,7 +3023,7 @@ export const seasonNineteenChallengeEvents = [
     team: "adam-tom"
   },
   {
-    ...episodeThree(2022),
+    ...episodeThree(2025),
     kind: "attempt-started",
     challenge: "spot-partner-from-ropeway",
     attempt: "sam-ben-ropeway-1",
@@ -3022,7 +3091,7 @@ export const seasonNineteenChallengeEvents = [
     outcome: "failed"
   },
   {
-    ...episodeFour(305),
+    ...episodeFour(302),
     kind: "attempt-ended",
     challenge: "build-house-of-cards",
     attempt: "sam-ben-house-of-cards-1",
@@ -3037,26 +3106,41 @@ export const seasonNineteenChallengeEvents = [
     team: "adam-tom",
   },
   {
-    ...episodeFour(852),
+    ...episodeFour(603),
     kind: "attempt-ended",
     challenge: "build-house-of-cards",
     attempt: "adam-tom-house-of-cards-2",
     team: "adam-tom",
+    outcome: "failed",
+  },
+  {
+    ...episodeFour(790),
+    kind: "attempt-started",
+    challenge: "build-house-of-cards",
+    attempt: "adam-tom-house-of-cards-3",
+    team: "adam-tom",
+  },
+  {
+    ...episodeFour(839),
+    kind: "attempt-ended",
+    challenge: "build-house-of-cards",
+    attempt: "adam-tom-house-of-cards-3",
+    team: "adam-tom",
     outcome: "completed",
   },
   {
-    ...episodeFour(856),
+    ...episodeFour(840),
     kind: "completed",
     challenge: "build-house-of-cards",
     team: "adam-tom",
   },
   {
-    ...episodeFour(892),
+    ...episodeFour(897),
     kind: "revealed",
     challenge: "taste-test-conveyor-belt-sushi",
   },
   {
-    ...episodeFour(1052),
+    ...episodeFour(1121),
     kind: "attempt-started",
     challenge: "taste-test-conveyor-belt-sushi",
     attempt: "sam-ben-sushi-1",
@@ -3082,14 +3166,14 @@ export const seasonNineteenChallengeEvents = [
     challenge: "find-a-sika-deer",
   },
   {
-    ...episodeFour(1750),
+    ...episodeFour(1765),
     kind: "attempt-started",
     challenge: "record-iconic-sound",
     attempt: "adam-tom-iconic-sound-1",
     team: "adam-tom",
   },
   {
-    ...episodeFour(1852),
+    ...episodeFour(1846),
     kind: "attempt-ended",
     challenge: "record-iconic-sound",
     attempt: "adam-tom-iconic-sound-1",
@@ -3097,13 +3181,13 @@ export const seasonNineteenChallengeEvents = [
     outcome: "completed",
   },
   {
-    ...episodeFour(1855),
+    ...episodeFour(1847),
     kind: "completed",
     challenge: "record-iconic-sound",
     team: "adam-tom",
   },
   {
-    ...episodeFour(1917),
+    ...episodeFour(1921),
     kind: "revealed",
     challenge: "bamboozle-in-bamboo",
   },
@@ -3115,7 +3199,7 @@ export const seasonNineteenChallengeEvents = [
     team: "sam-ben",
   },
   {
-    ...episodeFour(2277),
+    ...episodeFour(2256),
     kind: "attempt-ended",
     challenge: "taste-rice-at-rice-field",
     attempt: "sam-ben-rice-1",
@@ -3123,13 +3207,13 @@ export const seasonNineteenChallengeEvents = [
     outcome: "completed",
   },
   {
-    ...episodeFour(2280),
+    ...episodeFour(2257),
     kind: "completed",
     challenge: "taste-rice-at-rice-field",
     team: "sam-ben",
   },
   {
-    ...episodeFour(2431),
+    ...episodeFour(2435),
     kind: "revealed",
     challenge: "mind-meld-tokubetsu-meisho",
   },
@@ -3799,7 +3883,7 @@ export const seasonNineteenPrefectureUnlocks = [
     card: "curse-magic-mirror"
   },
   {
-    ...episodeFour(856),
+    ...episodeFour(840),
     team: "adam-tom",
     prefecture: "Osaka",
     challenge: "build-house-of-cards",
@@ -3811,13 +3895,13 @@ export const seasonNineteenPrefectureUnlocks = [
     challenge: "taste-test-conveyor-belt-sushi",
   },
   {
-    ...episodeFour(1855),
+    ...episodeFour(1847),
     team: "adam-tom",
     prefecture: "Kyoto",
     challenge: "record-iconic-sound",
   },
   {
-    ...episodeFour(2280),
+    ...episodeFour(2257),
     team: "sam-ben",
     prefecture: "Kyoto",
     challenge: "taste-rice-at-rice-field",
@@ -4132,7 +4216,7 @@ export const seasonNineteenHandEvents = [
     card: "shinkansen-45-minutes",
   },
   {
-    ...episodeOne(1701),
+    ...episodeOne(1711),
     kind: "used",
     team: "sam-ben",
     card: "shinkansen-45-minutes",
@@ -4174,7 +4258,7 @@ export const seasonNineteenHandEvents = [
     card: "curse-reverse",
   },
   {
-    ...episodeTwo(3266),
+    ...episodeTwo(3268),
     kind: "kept",
     team: "sam-ben",
     card: "unlock-any-prefecture",
@@ -4258,7 +4342,7 @@ export const seasonNineteenHandEvents = [
     card: "curse-forbidden-quest",
   },
   {
-    ...episodeFour(1046),
+    ...episodeFour(1084),
     kind: "kept",
     team: "adam-tom",
     card: "shinkansen-45-minutes-2",
@@ -4519,9 +4603,9 @@ export const seasonNineteenHandEvents = [
     team: "sam-ben",
     card: "curse-golden-carriage",
   },
-  // The play is off-camera. The graphic identifies the card as Sam & Ben take the protected train.
+  // The physical play is off-camera. The card visibly animates out of Sam & Ben's hand at 46:07.3.
   {
-    ...finale(2763),
+    ...finale(2768),
     kind: "used",
     team: "sam-ben",
     card: "curse-golden-carriage",

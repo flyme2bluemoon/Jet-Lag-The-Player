@@ -1,6 +1,6 @@
 # Episode 4 extraction
 
-Source: [We Raced The Entire Length Of Japan, Episode 4](https://www.youtube.com/watch?v=u_lWztXd9jw). Reviewed in full using T3 Code Browser Use, then checked against the video frames and YouTube's displayed English transcript. Gameplay ends at approximately 45:10; the remainder of the 52:28 upload is promotional material.
+Source: [We Raced The Entire Length Of Japan, Episode 4](https://www.youtube.com/watch?v=u_lWztXd9jw). Reviewed in full against the video frames and YouTube's displayed English transcript, then audited end-to-end against local video. Gameplay ends at **47:13 (2833s)** (black frame at 47:14); the remainder of the 52:28 upload is promotional material.
 
 The data extends the existing event streams in `timeline-data.ts`. Episode timestamps are seconds into this YouTube upload. Later corrections to this episode are recorded in `reconciliation.md`.
 
@@ -8,18 +8,22 @@ The data extends the existing event streams in `timeline-data.ts`. Episode times
 
 | Event | Timestamp |
 | --- | --- |
-| Adam & Tom complete the house of cards; Osaka unlocks | [14:16](https://www.youtube.com/watch?v=u_lWztXd9jw&t=856s) |
+| Sam & Ben's carried house attempt fails | [05:02](https://www.youtube.com/watch?v=u_lWztXd9jw&t=302s) |
+| Adam & Tom's second house attempt fails | [10:03](https://www.youtube.com/watch?v=u_lWztXd9jw&t=603s) |
+| Adam & Tom complete the house of cards (attempt 3); Osaka unlocks | [14:00](https://www.youtube.com/watch?v=u_lWztXd9jw&t=840s) |
 | Sam & Ben play Forbidden Quest on the sushi challenge | [16:32](https://www.youtube.com/watch?v=u_lWztXd9jw&t=992s) |
-| Sam & Ben complete the sushi challenge; Osaka unlocks | [21:21](https://www.youtube.com/watch?v=u_lWztXd9jw&t=1281s) |
+| Adam & Tom keep their second 45-minute Shinkansen card | [18:04](https://www.youtube.com/watch?v=u_lWztXd9jw&t=1084s) |
+| Sam & Ben complete the sushi challenge at Daiki-Suisan Kaitenzushi Minoh; Osaka unlocks | [21:21](https://www.youtube.com/watch?v=u_lWztXd9jw&t=1281s) |
 | Sam & Ben keep the opponent-prefecture Shinkansen | [23:51](https://www.youtube.com/watch?v=u_lWztXd9jw&t=1431s) |
 | Find a Sika Deer enters the board for three pulls | [24:11](https://www.youtube.com/watch?v=u_lWztXd9jw&t=1451s) |
-| Adam & Tom complete the iconic-sound challenge; Kyoto unlocks | [30:55](https://www.youtube.com/watch?v=u_lWztXd9jw&t=1855s) |
-| Bamboozle in Bamboo is revealed | [31:57](https://www.youtube.com/watch?v=u_lWztXd9jw&t=1917s) |
-| Sam & Ben complete the rice challenge; Kyoto unlocks | [38:00](https://www.youtube.com/watch?v=u_lWztXd9jw&t=2280s) |
+| Adam & Tom complete the iconic-sound challenge; Kyoto unlocks | [30:47](https://www.youtube.com/watch?v=u_lWztXd9jw&t=1847s) |
+| Bamboozle in Bamboo is revealed | [32:01](https://www.youtube.com/watch?v=u_lWztXd9jw&t=1921s) |
+| Sam & Ben complete the rice challenge; Kyoto unlocks | [37:37](https://www.youtube.com/watch?v=u_lWztXd9jw&t=2257s) |
 | Sam & Ben discard Golden Carriage and keep a second Unlock Any Prefecture | [40:08](https://www.youtube.com/watch?v=u_lWztXd9jw&t=2408s) · [40:14](https://www.youtube.com/watch?v=u_lWztXd9jw&t=2414s) |
-| Mind Meld at a Tokubetsu Meishō is revealed | [40:31](https://www.youtube.com/watch?v=u_lWztXd9jw&t=2431s) |
+| Mind Meld at a Tokubetsu Meishō is revealed | [40:35](https://www.youtube.com/watch?v=u_lWztXd9jw&t=2435s) |
 
-- The Episode 3 house attempts carry forward. Sam & Ben's open attempt fails before they leave; Adam & Tom declare a new attempt and complete it. Practice and wind-blown cards outside declared attempts are not separate attempts.
+- The Episode 3 house attempts carry forward. Sam & Ben's open attempt fails at 05:02; Adam & Tom fail a second attempt at 10:03, wait out the 30-minute cooldown, and complete the challenge on attempt 3 at 14:00.
+- The 15:38 route map explicitly names **Minoh Q's Mall** and **Daiki-Suisan Kaitenzushi Minoh** (4-3-32 Kayano, south of the mall), confirmed by exterior signage at 18:36. Sam & Ben stop at Minoh Q's Mall before walking to the sushi restaurant, and later transfer at Shin-Osaka on the way to Kyoto. Adam & Tom accidentally disembark at **Uzumasa Station** (27:05) before reboarding for Saga-Arashiyama.
 - Forbidden Quest is recorded as used when Sam & Ben lock the newly revealed sushi challenge. Their retained sushi reward is recorded only after the multi-card pull is resolved.
 - Adam & Tom visibly hold two 45-minute Shinkansen cards. Sam & Ben hold a landlocked-prefecture Shinkansen and an opponent-prefecture Shinkansen. They consider another opponent-prefecture card after the rice challenge and choose the second Unlock Any Prefecture.
 - Episode 4 is the first extracted episode to show a full-hand replacement. `discarded` removes the replaced card without falsely treating it as played; rejected reward pulls are still omitted.

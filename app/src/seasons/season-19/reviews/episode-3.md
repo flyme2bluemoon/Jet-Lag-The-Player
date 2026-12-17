@@ -30,4 +30,4 @@ Run the timeline and catalog tests from `app/`:
 pnpm test src/seasons/season-19/timeline-data.test.ts src/data/season-19.test.ts
 ```
 
-For visual review, open the source URL in T3 Code Browser Use. Read `review-episode-3.mjs`, remove its `export default` prefix, and evaluate the function expression with up to four timestamps, for example `(<function source>)([960, 961, 2628, 2629])`, with promise awaiting enabled. Then take a T3 browser snapshot. The helper waits for each seek and draws labeled frames in an overlay without downloading video. Reload the page to remove the overlay.
+For visual review, open the source URL in T3 Code Browser Use. Read `review-frames.mjs`, remove its `export default` prefix, and evaluate the function expression with up to four timestamps, for example `(<function source>)([960, 961, 2628, 2629])`, with promise awaiting enabled. Then take a T3 browser snapshot. The helper waits for each seek and draws labeled frames in an overlay without downloading video. Reload the page to remove the overlay.

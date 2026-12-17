@@ -1,24 +1,25 @@
 /**
  * Browser-only evidence helper; not imported by the application.
- * Evaluate this function in the Episode 3 YouTube tab, then take a T3 snapshot.
+ * Evaluate this function in a Season 19 YouTube tab, then take a T3 snapshot.
  * Pass up to four video timestamps in seconds. Reload the page to remove it.
  */
-export default async function reviewEpisodeThreeFrames(times = [961, 1957, 2629, 3582]) {
+export default async function reviewFrames(times) {
   const video = document.querySelector("video");
-  if (new URL(location.href).searchParams.get("v") !== "uzr_gkc81SQ" || !video) {
-    throw new Error("Open Season 19 Episode 3 on YouTube first.");
+  const videoId = new URL(location.href).searchParams.get("v");
+  if (!videoId || !video) {
+    throw new Error("Open a Season 19 episode on YouTube first.");
   }
-  if (times.length < 1 || times.length > 4 || times.some(
+  if (!Array.isArray(times) || times.length < 1 || times.length > 4 || times.some(
     (time) => !Number.isFinite(time) || time < 0 || time >= video.duration,
   )) {
     throw new Error("Supply one to four timestamps within the video.");
   }
 
   video.pause();
-  let canvas = document.getElementById("season-19-episode-3-review");
+  let canvas = document.getElementById("season-19-review-frames");
   if (!canvas) {
     canvas = document.createElement("canvas");
-    canvas.id = "season-19-episode-3-review";
+    canvas.id = "season-19-review-frames";
     document.body.appendChild(canvas);
   }
   canvas.width = 1000;
@@ -50,5 +51,5 @@ export default async function reviewEpisodeThreeFrames(times = [961, 1957, 2629,
     context.font = "20px sans-serif";
     context.fillText(`${time} seconds`, x + 10, y + 20);
   }
-  return { video: "uzr_gkc81SQ", timestamps: times };
+  return { video: videoId, timestamps: times };
 }

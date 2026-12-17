@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { seasonNineteen } from "@/data/season-19";
+import { isReleasedEpisode } from "@/data/season-types";
 import { compareTimestamps } from "@/lib/timestamps";
 import {
   seasonNineteenChallengeEvents,
@@ -10,27 +11,283 @@ import {
   seasonNineteenRewardCards,
   seasonNineteenTimelineBoundaries,
   seasonNineteenTeamLocations,
+  type SeasonNineteenEpisodeSlug,
+  type SeasonNineteenPlaceId,
+  type SeasonNineteenPrefectureUnlock,
   type SeasonNineteenTeamId,
+  type SeasonNineteenTimestamp,
 } from "./timeline-data";
 
 const season = {
-  episodes: seasonNineteen.episodes.filter((episode) => "slug" in episode),
+  episodes: seasonNineteen.episodes.filter(isReleasedEpisode),
+};
+const teams = ["sam-ben", "adam-tom"] as const satisfies readonly SeasonNineteenTeamId[];
+const sorted = (ids: Iterable<string>) => [...ids].sort();
+const isAtOrBefore = (event: SeasonNineteenTimestamp, timestamp: SeasonNineteenTimestamp) =>
+  compareTimestamps(season, event, timestamp) <= 0;
+
+type ObservedEdge = {
+  /** Where the team is, or the destination of the leg it is riding. */
+  locations: Record<SeasonNineteenTeamId, SeasonNineteenPlaceId>;
+  board: readonly string[];
+  hands: Record<SeasonNineteenTeamId, readonly string[]>;
 };
 
-describe("Season 19 timeline data", () => {
-  it("provides finite map coordinates for every tracker place", () => {
-    const referencedPlaces = new Set(
-      Object.values(seasonNineteenTeamLocations).flatMap((events) =>
-        events.flatMap((event) =>
-          event.kind === "stationary" ? [event.place] : [event.from, event.to],
-        ),
-      ),
-    );
+/**
+ * On-screen hand, board, and map states recorded independently of the event
+ * streams at each edge of Episodes 5 through the finale, with the last second
+ * of gameplay before post-game promotion.
+ */
+const observedEpisodeEdges: readonly {
+  episode: SeasonNineteenEpisodeSlug;
+  gameplayEndsAt: number;
+  opening: ObservedEdge;
+  closing: ObservedEdge;
+}[] = [
+  {
+    episode: "episode-5",
+    gameplayEndsAt: 3105,
+    opening: {
+      locations: { "sam-ben": "kyoto-station", "adam-tom": "kyoto-station" },
+      board: [
+        "catch-a-fish",
+        "mind-meld-tokubetsu-meisho",
+        "find-a-sika-deer",
+        "bamboozle-in-bamboo",
+        "taste-test-strawberries",
+      ],
+      hands: {
+        "sam-ben": [
+          "curse-reverse",
+          "unlock-any-prefecture",
+          "shinkansen-landlocked-prefecture",
+          "shinkansen-opponent-prefecture",
+          "unlock-any-prefecture-2",
+        ],
+        "adam-tom": [
+          "shinkansen-45-minutes",
+          "curse-reverse",
+          "shinkansen-60-minutes",
+          "reshuffle-challenges",
+          "shinkansen-45-minutes-2",
+        ],
+      },
+    },
+    closing: {
+      locations: { "sam-ben": "shin-yokohama-station", "adam-tom": "kanazawa-station" },
+      board: [
+        "have-an-amazing-time-at-a-baseball-game",
+        "mind-meld-tokubetsu-meisho",
+        "find-a-clam",
+        "evaluate-a-unesco-world-heritage-site",
+        "evoke-cinema-at-a-ghibli-site",
+      ],
+      hands: {
+        "sam-ben": [
+          "curse-reverse",
+          "unlock-any-prefecture",
+          "unlock-landlocked-prefecture",
+          "unlock-kanto-prefecture",
+        ],
+        "adam-tom": [
+          "curse-reverse",
+          "shinkansen-60-minutes",
+          "shinkansen-45-minutes-2",
+          "shinkansen-60-minutes-2",
+        ],
+      },
+    },
+  },
+  {
+    episode: "episode-6",
+    gameplayEndsAt: 4099,
+    opening: {
+      locations: { "sam-ben": "shin-yokohama-station", "adam-tom": "kanazawa-station" },
+      board: [
+        "have-an-amazing-time-at-a-baseball-game",
+        "mind-meld-tokubetsu-meisho",
+        "find-a-clam",
+        "evaluate-a-unesco-world-heritage-site",
+        "evoke-cinema-at-a-ghibli-site",
+      ],
+      hands: {
+        "sam-ben": [
+          "curse-reverse",
+          "unlock-any-prefecture",
+          "unlock-landlocked-prefecture",
+          "unlock-kanto-prefecture",
+        ],
+        "adam-tom": [
+          "curse-reverse",
+          "shinkansen-60-minutes",
+          "shinkansen-45-minutes-2",
+          "shinkansen-60-minutes-2",
+        ],
+      },
+    },
+    closing: {
+      locations: { "sam-ben": "tagawa-riverbank", "adam-tom": "ichiburi-station" },
+      board: [
+        "stand-where-tom-stood",
+        "go-to-an-abandoned-station",
+        "recreate-a-scene-at-a-hide-and-seek-hiding-spot",
+        "see-the-sunset-at-one-of-the-100-most-beautiful-sunset-spots",
+      ],
+      hands: {
+        "sam-ben": [
+          "shinkansen-60-minutes-2",
+          "shinkansen-from-a-prefecture-that-ends-in-i",
+        ],
+        "adam-tom": ["shinkansen-60-minutes", "unlock-opponent-prefecture"],
+      },
+    },
+  },
+  {
+    episode: "episode-7",
+    gameplayEndsAt: 4049,
+    opening: {
+      locations: { "sam-ben": "tagawa-riverbank", "adam-tom": "ichiburi-station" },
+      board: [
+        "stand-where-tom-stood",
+        "go-to-an-abandoned-station",
+        "recreate-a-scene-at-a-hide-and-seek-hiding-spot",
+        "see-the-sunset-at-one-of-the-100-most-beautiful-sunset-spots",
+      ],
+      hands: {
+        "sam-ben": [
+          "shinkansen-60-minutes-2",
+          "shinkansen-from-a-prefecture-that-ends-in-i",
+        ],
+        "adam-tom": ["shinkansen-60-minutes", "unlock-opponent-prefecture"],
+      },
+    },
+    closing: {
+      locations: { "sam-ben": "hachinohe-station", "adam-tom": "kisakata-coast" },
+      board: [
+        "stand-where-tom-stood",
+        "recreate-a-scene-at-a-hide-and-seek-hiding-spot",
+        "find-someone-else-filming",
+        "see-three-viewers-at-the-three-views",
+      ],
+      hands: {
+        "sam-ben": [
+          "shinkansen-from-a-prefecture-that-ends-in-i",
+          "curse-of-the-forgetful",
+        ],
+        "adam-tom": [
+          "shinkansen-60-minutes",
+          "shinkansen-60-minutes-2",
+          "unlock-opponent-prefecture",
+          "unlock-opponent-prefecture-2",
+          "dam-card",
+        ],
+      },
+    },
+  },
+  {
+    episode: "finale",
+    gameplayEndsAt: 3051,
+    opening: {
+      locations: { "sam-ben": "hachinohe-station", "adam-tom": "kisakata-coast" },
+      board: [
+        "stand-where-tom-stood",
+        "recreate-a-scene-at-a-hide-and-seek-hiding-spot",
+        "find-someone-else-filming",
+        "see-three-viewers-at-the-three-views",
+      ],
+      hands: {
+        "sam-ben": [
+          "shinkansen-from-a-prefecture-that-ends-in-i",
+          "curse-of-the-forgetful",
+        ],
+        "adam-tom": [
+          "shinkansen-60-minutes",
+          "shinkansen-60-minutes-2",
+          "unlock-opponent-prefecture",
+          "unlock-opponent-prefecture-2",
+          "dam-card",
+        ],
+      },
+    },
+    closing: {
+      locations: { "sam-ben": "wakkanai-station", "adam-tom": "wakkanai-station" },
+      board: [
+        "see-three-viewers-at-the-three-views",
+        "get-on-island-time",
+        "go-to-a-dentoteki-kenzobutsu-gun",
+        "complete-the-japan-food-hunt",
+      ],
+      hands: {
+        "sam-ben": [],
+        "adam-tom": [
+          "unlock-opponent-prefecture",
+          "shinkansen-60-minutes-2",
+          "dam-card",
+        ],
+      },
+    },
+  },
+];
 
-    for (const placeId of referencedPlaces) {
-      const coordinate = seasonNineteenPlaces[placeId].coordinate;
-      expect(coordinate).toHaveLength(2);
-      expect(coordinate.every(Number.isFinite)).toBe(true);
+/** Replays every stream up to and including `timestamp`. */
+function replay(timestamp: SeasonNineteenTimestamp) {
+  const board = new Set<string>();
+  const openAttempts = new Set<string>();
+  for (const event of seasonNineteenChallengeEvents) {
+    if (!isAtOrBefore(event, timestamp)) break;
+    if (event.kind === "revealed") board.add(event.challenge);
+    if (event.kind === "removed" || event.kind === "completed") board.delete(event.challenge);
+    if (event.kind === "attempt-started") openAttempts.add(event.attempt);
+    if (event.kind === "attempt-ended") openAttempts.delete(event.attempt);
+  }
+
+  const hands = { "sam-ben": new Set<string>(), "adam-tom": new Set<string>() };
+  for (const event of seasonNineteenHandEvents) {
+    if (!isAtOrBefore(event, timestamp)) break;
+    if (event.kind === "kept") hands[event.team].add(event.card);
+    else hands[event.team].delete(event.card);
+  }
+
+  const unlocks = { "sam-ben": new Set<string>(), "adam-tom": new Set<string>() };
+  for (const unlock of seasonNineteenPrefectureUnlocks) {
+    if (!isAtOrBefore(unlock, timestamp)) break;
+    unlocks[unlock.team].add(unlock.prefecture);
+  }
+
+  const locations = {} as Record<SeasonNineteenTeamId, SeasonNineteenPlaceId>;
+  for (const team of teams) {
+    const visible = seasonNineteenTeamLocations[team].findLast((event) =>
+      isAtOrBefore(event, timestamp),
+    );
+    if (visible) locations[team] = visible.kind === "in-transit" ? visible.to : visible.place;
+  }
+
+  return { board, openAttempts, hands, unlocks, locations };
+}
+
+const episodeEnd = (episode: SeasonNineteenEpisodeSlug): SeasonNineteenTimestamp => ({
+  episode,
+  at: Number.MAX_SAFE_INTEGER,
+});
+
+describe("Season 19 timeline data", () => {
+  it("places every location inside Japan with a unique, matching ID", () => {
+    for (const [id, place] of Object.entries(seasonNineteenPlaces)) {
+      expect(place.id).toBe(id);
+      const [longitude, latitude] = place.coordinate;
+      expect(longitude > 122 && longitude < 154, id).toBe(true);
+      expect(latitude > 24 && latitude < 46, id).toBe(true);
+      expect(place.prefecture.trim(), id).not.toBe("");
+    }
+    for (const [id, challenge] of Object.entries(seasonNineteenChallenges)) {
+      expect(challenge.id).toBe(id);
+      expect(challenge.description.trim(), id).not.toBe("");
+      // Eat One of Your Cards is shown with a zero-card reward.
+      expect(challenge.cardPulls, id).toBeGreaterThanOrEqual(0);
+    }
+    for (const [id, card] of Object.entries(seasonNineteenRewardCards)) {
+      expect(card.id).toBe(id);
+      expect(card.title.trim(), id).not.toBe("");
     }
   });
 
@@ -57,6 +314,50 @@ describe("Season 19 timeline data", () => {
     }
   });
 
+  it("keeps every event stream chronological and within each episode's gameplay", () => {
+    const gameplayEnds = new Map(
+      observedEpisodeEdges.map((edge) => [edge.episode, edge.gameplayEndsAt]),
+    );
+    for (const events of [
+      seasonNineteenChallengeEvents,
+      seasonNineteenPrefectureUnlocks,
+      seasonNineteenHandEvents,
+      ...Object.values(seasonNineteenTeamLocations),
+    ]) {
+      for (const [index, event] of events.entries()) {
+        expect(Number.isInteger(event.at), JSON.stringify(event)).toBe(true);
+        expect(event.at).toBeGreaterThanOrEqual(0);
+        const gameplayEnd = gameplayEnds.get(event.episode);
+        if (gameplayEnd !== undefined) expect(event.at).toBeLessThanOrEqual(gameplayEnd);
+        if (index > 0) {
+          expect(
+            compareTimestamps(season, events[index - 1]!, event),
+          ).toBeLessThanOrEqual(0);
+        }
+      }
+    }
+  });
+
+  it("derives each boundary set from its authoritative stream", () => {
+    const timestamps = (events: readonly SeasonNineteenTimestamp[]) =>
+      events.map(({ episode, at }) => ({ episode, at }));
+
+    expect(seasonNineteenTimelineBoundaries).toEqual({
+      teamLocations: Object.values(seasonNineteenTeamLocations).flatMap(timestamps),
+      challengeBoard: timestamps(seasonNineteenChallengeEvents),
+      prefectureUnlocks: timestamps(seasonNineteenPrefectureUnlocks),
+      teamHands: timestamps(seasonNineteenHandEvents),
+    });
+    for (const episode of season.episodes) {
+      expect(
+        seasonNineteenTimelineBoundaries.teamLocations.some(
+          (boundary) => boundary.episode === episode.slug,
+        ),
+        episode.slug,
+      ).toBe(true);
+    }
+  });
+
   it("pairs every ended challenge attempt with one earlier start", () => {
     const starts = new Map(
       seasonNineteenChallengeEvents
@@ -68,6 +369,7 @@ describe("Season 19 timeline data", () => {
     );
 
     expect(new Set(ends.map((event) => event.attempt)).size).toBe(ends.length);
+    expect(ends).toHaveLength(starts.size);
     for (const end of ends) {
       const start = starts.get(end.attempt);
       expect(start).toBeDefined();
@@ -85,9 +387,9 @@ describe("Season 19 timeline data", () => {
       (event) => event.kind === "completed",
     );
 
-    expect(completedAttempts).toHaveLength(12);
-    expect(completions).toHaveLength(12);
-    expect(seasonNineteenPrefectureUnlocks).toHaveLength(14);
+    expect(completedAttempts).toHaveLength(33);
+    expect(completions).toHaveLength(33);
+    expect(seasonNineteenPrefectureUnlocks).toHaveLength(41);
 
     for (const attempt of completedAttempts) {
       const completion = completions.find(
@@ -110,55 +412,53 @@ describe("Season 19 timeline data", () => {
     }
   });
 
-  it("uses only cards that the same team previously kept", () => {
-    const hands = new Map<SeasonNineteenTeamId, Set<string>>([
-      ["sam-ben", new Set()],
-      ["adam-tom", new Set()],
-    ]);
-
-    for (const event of seasonNineteenHandEvents) {
-      const hand = hands.get(event.team)!;
-      expect(seasonNineteenRewardCards[event.card].title.length).toBeGreaterThan(0);
-      if (event.kind === "kept") {
-        expect(hand.has(event.card)).toBe(false);
-        hand.add(event.card);
-      } else {
-        expect(hand.has(event.card)).toBe(true);
-        hand.delete(event.card);
+  it("links every prefecture unlock to its completion or a card the team played", () => {
+    const unlocks: readonly SeasonNineteenPrefectureUnlock[] = seasonNineteenPrefectureUnlocks;
+    for (const unlock of unlocks) {
+      const label = `${unlock.episode} at ${unlock.at}: ${unlock.prefecture}`;
+      if (unlock.card) {
+        expect(
+          seasonNineteenHandEvents.some(
+            (event) =>
+              event.kind === "used" &&
+              event.card === unlock.card &&
+              event.team === unlock.team &&
+              isAtOrBefore(event, unlock),
+          ),
+          label,
+        ).toBe(true);
       }
-      expect(hand.size).toBeLessThanOrEqual(5);
+      if (unlock.challenge) {
+        expect(seasonNineteenChallengeEvents, label).toContainEqual(
+          expect.objectContaining({
+            episode: unlock.episode,
+            at: unlock.at,
+            kind: "completed",
+            challenge: unlock.challenge,
+            // Magic Mirror copies the opponent's completion.
+            ...(unlock.card ? {} : { team: unlock.team }),
+          }),
+        );
+      }
     }
-
-    expect([...hands.get("sam-ben")!]).toEqual([
-      "curse-golden-carriage",
-      "curse-forbidden-quest",
-      "curse-reverse",
-      "unlock-any-prefecture",
-      "shinkansen-landlocked-prefecture",
-    ]);
-    expect([...hands.get("adam-tom")!]).toEqual([
-      "shinkansen-45-minutes",
-      "curse-reverse",
-      "shinkansen-60-minutes",
-      "reshuffle-challenges",
-    ]);
   });
 
-  it("keeps every event stream chronological across episode boundaries", () => {
-    for (const events of [
-      seasonNineteenChallengeEvents,
-      seasonNineteenPrefectureUnlocks,
-      seasonNineteenHandEvents,
-      ...Object.values(seasonNineteenTeamLocations),
-    ]) {
-      for (const [index, event] of events.entries()) {
-        expect(Number.isFinite(event.at)).toBe(true);
-        expect(event.at).toBeGreaterThanOrEqual(0);
-        if (index > 0) {
-          expect(
-            compareTimestamps(season, events[index - 1]!, event),
-          ).toBeLessThanOrEqual(0);
-        }
+  it("only uses or discards cards that the same team holds", () => {
+    const hands = { "sam-ben": new Set<string>(), "adam-tom": new Set<string>() };
+
+    for (const [index, event] of seasonNineteenHandEvents.entries()) {
+      const hand = hands[event.team];
+      const label = `${event.episode} at ${event.at}: ${event.kind} ${event.card}`;
+      if (event.kind === "kept") {
+        expect(hand.has(event.card), label).toBe(false);
+        hand.add(event.card);
+      } else {
+        expect(hand.delete(event.card), label).toBe(true);
+      }
+      // A reward played immediately may enter and leave in the same revision.
+      const next = seasonNineteenHandEvents[index + 1];
+      if (next?.episode !== event.episode || next.at !== event.at) {
+        expect(hand.size, label).toBeLessThanOrEqual(5);
       }
     }
   });
@@ -169,10 +469,6 @@ describe("Season 19 timeline data", () => {
     const seenAttempts = new Set<string>();
 
     for (const event of seasonNineteenChallengeEvents) {
-      const challenge = seasonNineteenChallenges[event.challenge];
-      expect(challenge.description.length).toBeGreaterThan(0);
-      expect(challenge.cardPulls).toBeGreaterThan(0);
-
       switch (event.kind) {
         case "revealed":
           expect(board.has(event.challenge)).toBe(false);
@@ -195,14 +491,42 @@ describe("Season 19 timeline data", () => {
       expect(board.size).toBeLessThanOrEqual(5);
     }
 
-    expect([...board]).toEqual([
-      "catch-a-fish",
-      "taste-rice-at-rice-field",
-      "taste-test-strawberries",
-      "build-house-of-cards",
-      "record-iconic-sound",
+    expect(attempts.size).toBe(0);
+  });
+
+  it("matches the observed board, hands, and locations at every episode edge", () => {
+    for (const { episode, opening, closing } of observedEpisodeEdges) {
+      for (const [edge, timestamp] of [
+        [opening, { episode, at: -1 }],
+        [closing, episodeEnd(episode)],
+      ] as const) {
+        const state = replay(timestamp);
+        const label = `${episode} ${edge === opening ? "opening" : "closing"}`;
+        expect(sorted(state.board), label).toEqual(sorted(edge.board));
+        expect(state.openAttempts.size, label).toBe(0);
+        for (const team of teams) {
+          expect(sorted(state.hands[team]), `${label} ${team}`).toEqual(
+            sorted(edge.hands[team]),
+          );
+          expect(state.locations[team], `${label} ${team}`).toBe(
+            edge.locations[team],
+          );
+        }
+      }
+    }
+  });
+
+  it("ends with Sam & Ben reaching Wakkanai first with Hokkaido unlocked", () => {
+    const arrivals = teams.map((team) => seasonNineteenTeamLocations[team].at(-1));
+    expect(arrivals).toEqual([
+      { episode: "finale", at: 2800, kind: "stationary", place: "wakkanai-station" },
+      { episode: "finale", at: 2855, kind: "stationary", place: "wakkanai-station" },
     ]);
-    expect([...attempts]).toEqual(["sam-ben-house-of-cards-1"]);
+
+    const { unlocks } = replay(episodeEnd("finale"));
+    expect(unlocks["sam-ben"].has("Hokkaido")).toBe(true);
+    expect(unlocks["adam-tom"].has("Hokkaido")).toBe(true);
+    expect([unlocks["sam-ben"].size, unlocks["adam-tom"].size]).toEqual([23, 18]);
   });
 
   it("carries the Episode 1 riddle attempt forward and does not duplicate the recap", () => {
@@ -353,35 +677,60 @@ describe("Season 19 timeline data", () => {
     expect(handAt("sam-ben", 1511)).not.toContain("shinkansen-60-minutes");
   });
 
-  it("ends the failed house attempt without awarding Osaka or inventing the next attempt", () => {
+  it("ends Episode 3 on the failed house attempt without awarding Osaka", () => {
     expect(seasonNineteenChallengeEvents.filter(
       (event) => event.challenge === "build-house-of-cards" && event.kind === "attempt-ended",
-    )).toEqual([{
+    )[0]).toEqual({
       episode: "episode-3", at: 3582, kind: "attempt-ended", challenge: "build-house-of-cards",
       attempt: "adam-tom-house-of-cards-1", team: "adam-tom", outcome: "failed",
-    }]);
-    expect(seasonNineteenPrefectureUnlocks.map((event) => event.prefecture)).not.toContain("Osaka");
-    expect(seasonNineteenTeamLocations["sam-ben"].at(-1)).toEqual({
-      episode: "episode-3", at: 3603, kind: "stationary", place: "japanese-farmhouses-museum-house",
     });
-    expect(seasonNineteenTeamLocations["adam-tom"].at(-1)).toEqual({
-      episode: "episode-3", at: 3392, kind: "stationary", place: "japanese-farmhouses-museum-house",
+    const state = replay(episodeEnd("episode-3"));
+    expect(state.unlocks["sam-ben"].has("Osaka")).toBe(false);
+    expect(state.unlocks["adam-tom"].has("Osaka")).toBe(false);
+    expect([...state.openAttempts]).toEqual(["sam-ben-house-of-cards-1"]);
+    expect([...state.board]).toEqual([
+      "catch-a-fish",
+      "taste-rice-at-rice-field",
+      "taste-test-strawberries",
+      "build-house-of-cards",
+      "record-iconic-sound",
+    ]);
+    expect(state.locations).toEqual({
+      "sam-ben": "japanese-farmhouses-museum-house",
+      "adam-tom": "japanese-farmhouses-museum-house",
     });
+    expect([...state.hands["sam-ben"]]).toEqual([
+      "curse-golden-carriage",
+      "curse-forbidden-quest",
+      "curse-reverse",
+      "unlock-any-prefecture",
+      "shinkansen-landlocked-prefecture",
+    ]);
+    expect([...state.hands["adam-tom"]]).toEqual([
+      "shinkansen-45-minutes",
+      "curse-reverse",
+      "shinkansen-60-minutes",
+      "reshuffle-challenges",
+    ]);
   });
 
-  it("includes Episode 3 facts in all four independent boundary sets", () => {
-    for (const [boundaries, records] of [
-      [seasonNineteenTimelineBoundaries.teamLocations, Object.values(seasonNineteenTeamLocations).flat()],
-      [seasonNineteenTimelineBoundaries.challengeBoard, seasonNineteenChallengeEvents],
-      [seasonNineteenTimelineBoundaries.prefectureUnlocks, seasonNineteenPrefectureUnlocks],
-      [seasonNineteenTimelineBoundaries.teamHands, seasonNineteenHandEvents],
-    ] as const) {
-      expect(boundaries.filter((event) => event.episode === "episode-3")).toEqual(
-        records.filter((event) => event.episode === "episode-3").map(({ episode, at }) => ({ episode, at })),
-      );
-      expect(boundaries.filter((event) => event.episode === "episode-3").every(
-        (event) => event.at <= 3604,
-      )).toBe(true);
-    }
+  it("resolves Episode 4's carried house attempt and both Osaka unlocks", () => {
+    expect(
+      seasonNineteenChallengeEvents.filter(
+        (event) => event.episode === "episode-4" && event.challenge === "build-house-of-cards",
+      ),
+    ).toEqual([
+      { episode: "episode-4", at: 305, kind: "attempt-ended", challenge: "build-house-of-cards", attempt: "sam-ben-house-of-cards-1", team: "sam-ben", outcome: "failed" },
+      { episode: "episode-4", at: 574, kind: "attempt-started", challenge: "build-house-of-cards", attempt: "adam-tom-house-of-cards-2", team: "adam-tom" },
+      { episode: "episode-4", at: 852, kind: "attempt-ended", challenge: "build-house-of-cards", attempt: "adam-tom-house-of-cards-2", team: "adam-tom", outcome: "completed" },
+      { episode: "episode-4", at: 856, kind: "completed", challenge: "build-house-of-cards", team: "adam-tom" },
+    ]);
+    const state = replay(episodeEnd("episode-4"));
+    expect(state.unlocks["sam-ben"].has("Osaka")).toBe(true);
+    expect(state.unlocks["adam-tom"].has("Osaka")).toBe(true);
+    expect(state.locations).toEqual({
+      "sam-ben": "kyoto-station",
+      "adam-tom": "kyoto-station",
+    });
   });
 });

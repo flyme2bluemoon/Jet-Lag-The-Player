@@ -5,6 +5,7 @@
   "scripts": {
     "check:seekers-routes": "node scripts/check-seekers-rail-routes.mjs",
     "check:unused-exports": "node scripts/check-unused-exports.mjs",
+    "generate:japan-boundary": "node --max-old-space-size=512 scripts/generate-japan-boundary.mjs",
     "generate:geojson": "node scripts/generate-geojson-assets.mjs",
     "watch:geojson": "node scripts/watch-geojson-assets.mjs",
     "dev": "pnpm generate:geojson && concurrently --kill-others --names geojson,next \"pnpm watch:geojson\" \"next dev -H 127.0.0.1 -p 3000\"",
@@ -33,6 +34,7 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
+    "@turf/buffer": "^7.5.1",
     "@turf/helpers": "^7.4.0",
     "@turf/union": "^7.4.0",
     "@types/geojson": "^7946.0.16",

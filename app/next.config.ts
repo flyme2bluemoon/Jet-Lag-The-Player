@@ -4,6 +4,7 @@ const isDevelopment = process.env.NODE_ENV === "development";
 
 const nextConfig: NextConfig = {
     reactCompiler: true,
+    allowedDevOrigins: ["**.ts.net"],
     images: {
         // Optimized variants are safe to retain because thumbnail changes use
         // a new source filename.

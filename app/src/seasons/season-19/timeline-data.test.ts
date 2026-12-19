@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { seasonNineteen } from "@/data/season-19";
 import { isReleasedEpisode } from "@/data/season-types";
 import { compareTimestamps } from "@/lib/timestamps";
+import { resolveTeamHands } from "./team-hands";
 import { resolveActiveChallenges } from "./active-challenges";
 import { resolveChallengesBoard } from "./challenges-board";
 import { resolvePrefectureUnlocks } from "./game-board";
@@ -244,12 +245,7 @@ function replay(timestamp: SeasonNineteenTimestamp) {
     if (event.kind === "attempt-ended") openAttempts.delete(event.attempt);
   }
 
-  const hands = { "sam-ben": new Set<string>(), "adam-tom": new Set<string>() };
-  for (const event of seasonNineteenHandEvents) {
-    if (!isAtOrBefore(event, timestamp)) break;
-    if (event.kind === "kept") hands[event.team].add(event.card);
-    else hands[event.team].delete(event.card);
-  }
+  const hands = resolveTeamHands(timestamp);
 
   const unlocks = { "sam-ben": new Set<string>(), "adam-tom": new Set<string>() };
   for (const unlock of seasonNineteenPrefectureUnlocks) {
@@ -529,7 +525,7 @@ describe("Season 19 timeline data", () => {
   it("matches the observed board, hands, and locations at every episode edge", () => {
     for (const { episode, opening, closing } of observedEpisodeEdges) {
       for (const [edge, timestamp] of [
-        [opening, { episode, at: -1 }],
+        [opening, { episode, at: 0 }],
         [closing, episodeEnd(episode)],
       ] as const) {
         const state = replay(timestamp);
@@ -671,10 +667,10 @@ describe("Season 19 timeline data", () => {
     expect(seasonNineteenHandEvents.filter(
       (event) => event.episode === "episode-3" && event.at < 264,
     )).toEqual([
-      { episode: "episode-3", at: 146, kind: "used", team: "adam-tom", card: "triple-reward-prefecture-ending-e" },
-      { episode: "episode-3", at: 171, kind: "kept", team: "adam-tom", card: "shinkansen-opponent-prefecture" },
-      { episode: "episode-3", at: 214, kind: "kept", team: "adam-tom", card: "curse-reverse" },
-      { episode: "episode-3", at: 238, kind: "kept", team: "adam-tom", card: "shinkansen-60-minutes" },
+      { episode: "episode-3", at: 146.5, kind: "used", team: "adam-tom", card: "triple-reward-prefecture-ending-e" },
+      { episode: "episode-3", at: 170.9, kind: "kept", team: "adam-tom", card: "shinkansen-opponent-prefecture" },
+      { episode: "episode-3", at: 213.3, kind: "kept", team: "adam-tom", card: "curse-reverse" },
+      { episode: "episode-3", at: 237.9, kind: "kept", team: "adam-tom", card: "shinkansen-60-minutes" },
     ]);
     expect(seasonNineteenChallengeEvents.filter(
       (event) => event.episode === "episode-3" && event.challenge === "get-recognized",
@@ -686,13 +682,7 @@ describe("Season 19 timeline data", () => {
 
   it("retains the Episode 2 hands when seeking backward from Episode 3", () => {
     function handAt(team: SeasonNineteenTeamId, at: number) {
-      const hand = new Set<string>();
-      for (const event of seasonNineteenHandEvents) {
-        if (event.team !== team || compareTimestamps(season, event, { episode: "episode-3", at }) > 0) continue;
-        if (event.kind === "kept") hand.add(event.card);
-        else hand.delete(event.card);
-      }
-      return [...hand];
+      return resolveTeamHands({ episode: "episode-3", at })[team];
     }
     expect(handAt("adam-tom", 3604)).toEqual([
       "shinkansen-45-minutes", "curse-reverse", "shinkansen-60-minutes", "reshuffle-challenges",
@@ -705,8 +695,8 @@ describe("Season 19 timeline data", () => {
     ]);
     expect(handAt("adam-tom", 1258)).toContain("unlock-any-prefecture");
     expect(handAt("adam-tom", 1259)).not.toContain("unlock-any-prefecture");
-    expect(handAt("sam-ben", 1510)).toContain("shinkansen-60-minutes");
-    expect(handAt("sam-ben", 1511)).not.toContain("shinkansen-60-minutes");
+    expect(handAt("sam-ben", 1507)).toContain("shinkansen-60-minutes");
+    expect(handAt("sam-ben", 1507.5)).not.toContain("shinkansen-60-minutes");
   });
 
   it("ends Episode 3 on the failed house attempt without awarding Osaka", () => {

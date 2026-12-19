@@ -10,6 +10,8 @@ import { resolveChallengesBoard } from "./challenges-board";
 import { DashboardGrid } from "@/components/episode/dashboard-grid";
 import type { EpisodeDashboardProps } from "@/components/episode/types";
 import { YouTubePlayer } from "@/components/episode/youtube-player";
+import { resolveTeamHands } from "./team-hands";
+import { TeamHandsCard } from "./team-hands-card";
 import { GameBoardCard } from "./game-board-card";
 import {
   resolvePrefectureUnlocks,
@@ -30,6 +32,7 @@ export function SeasonNineteenDashboard({
     throw new RangeError(`Unknown Season 19 episode: ${episodeSlug}`);
   const timestamp = { episode: episode.slug, at: currentTime };
   const challenges = resolveChallengesBoard(timestamp);
+  const hands = resolveTeamHands(timestamp);
   const activeAttempts = resolveActiveChallenges(timestamp);
   const locations = resolveTeamLocations(timestamp);
   const unlocks = resolvePrefectureUnlocks(timestamp);
@@ -45,6 +48,7 @@ export function SeasonNineteenDashboard({
             onTimeChange={setCurrentTime}
           />
           <ChallengesBoardCard challenges={challenges} />
+          <TeamHandsCard hands={hands} />
         </>
       }
       left={null}

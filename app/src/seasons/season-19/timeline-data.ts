@@ -3966,7 +3966,7 @@ export const seasonNineteenRewardCards = {
 /** Only cards actually selected for a hand are kept; rejected pulls are omitted. */
 export const seasonNineteenHandEvents = [
   {
-    ...episodeOne(1366),
+    ...episodeOne(1367.5),
     kind: "kept",
     team: "sam-ben",
     card: "shinkansen-45-minutes",
@@ -3978,115 +3978,115 @@ export const seasonNineteenHandEvents = [
     card: "shinkansen-45-minutes",
   },
   {
-    ...episodeOne(3278),
+    ...episodeOne(3276.7),
     kind: "kept",
     team: "sam-ben",
     card: "curse-golden-carriage",
   },
   {
-    ...episodeOne(3575),
+    ...episodeOne(3576.9),
     kind: "kept",
     team: "adam-tom",
     card: "triple-reward-prefecture-ending-e",
   },
   {
-    ...episodeTwo(172),
+    ...episodeTwo(171.5),
     kind: "kept",
     team: "adam-tom",
     card: "shinkansen-45-minutes",
   },
   {
-    ...episodeTwo(645),
+    ...episodeTwo(642.9),
     kind: "kept",
     team: "sam-ben",
     card: "curse-forbidden-quest",
   },
   {
-    ...episodeTwo(1152),
+    ...episodeTwo(1149.7),
     kind: "kept",
     team: "adam-tom",
     card: "unlock-any-prefecture",
   },
   {
-    ...episodeTwo(2534),
+    ...episodeTwo(2530.3),
     kind: "kept",
     team: "sam-ben",
     card: "curse-reverse",
   },
   {
-    ...episodeTwo(3268),
+    ...episodeTwo(3267.5),
     kind: "kept",
     team: "sam-ben",
     card: "unlock-any-prefecture",
   },
   {
-    ...episodeThree(146),
+    ...episodeThree(146.5),
     kind: "used",
     team: "adam-tom",
     card: "triple-reward-prefecture-ending-e"
   },
   {
-    ...episodeThree(171),
+    ...episodeThree(170.9),
     kind: "kept",
     team: "adam-tom",
     card: "shinkansen-opponent-prefecture"
   },
   {
-    ...episodeThree(214),
+    ...episodeThree(213.3),
     kind: "kept",
     team: "adam-tom",
     card: "curse-reverse"
   },
   {
-    ...episodeThree(238),
+    ...episodeThree(237.9),
     kind: "kept",
     team: "adam-tom",
     card: "shinkansen-60-minutes"
   },
   {
-    ...episodeThree(1023),
+    ...episodeThree(1022.1),
     kind: "kept",
     team: "sam-ben",
     card: "shinkansen-60-minutes"
   },
   {
-    ...episodeThree(1259),
+    ...episodeThree(1258.5),
     kind: "used",
     team: "adam-tom",
     card: "unlock-any-prefecture"
   },
   {
-    ...episodeThree(1511),
+    ...episodeThree(1507.5),
     kind: "used",
     team: "sam-ben",
     card: "shinkansen-60-minutes"
   },
   {
-    ...episodeThree(2108),
+    ...episodeThree(2108.3),
     kind: "kept",
     team: "adam-tom",
     card: "curse-magic-mirror"
   },
   {
-    ...episodeThree(2193),
+    ...episodeThree(2192.5),
     kind: "used",
     team: "adam-tom",
     card: "curse-magic-mirror"
   },
   {
-    ...episodeThree(2707),
+    ...episodeThree(2707.3),
     kind: "kept",
     team: "adam-tom",
     card: "reshuffle-challenges"
   },
   {
-    ...episodeThree(2768),
+    ...episodeThree(2766.9),
     kind: "used",
     team: "adam-tom",
     card: "shinkansen-opponent-prefecture"
   },
   {
-    ...episodeThree(2886),
+    ...episodeThree(2885.7),
     kind: "kept",
     team: "sam-ben",
     card: "shinkansen-landlocked-prefecture"
@@ -4261,7 +4261,7 @@ export const seasonNineteenHandEvents = [
     card: "unlock-kanto-prefecture",
   },
   {
-    ...episodeSeven(153),
+    ...episodeSeven(163.2),
     kind: "kept",
     team: "sam-ben",
     card: "curse-divine-quest",
@@ -4328,9 +4328,9 @@ export const seasonNineteenHandEvents = [
     team: "sam-ben",
     card: "curse-of-the-forgetful",
   },
-  { ...finale(990), kind: "kept", team: "sam-ben", card: "curse-magic-mirror" },
+  { ...finale(1013.7), kind: "kept", team: "sam-ben", card: "curse-magic-mirror" },
   {
-    ...finale(1229),
+    ...finale(1231.2),
     kind: "used",
     team: "sam-ben",
     card: "shinkansen-from-a-prefecture-that-ends-in-i",
@@ -4353,15 +4353,16 @@ export const seasonNineteenHandEvents = [
     team: "sam-ben",
     card: "curse-magic-mirror",
   },
+  // The earlier draw shows only the back. The replay identifies the selection.
   {
-    ...finale(2458),
+    ...finale(2659),
     kind: "kept",
     team: "sam-ben",
     card: "curse-golden-carriage",
   },
   // The physical play is off-camera. The card visibly animates out of Sam & Ben's hand at 46:07.3.
   {
-    ...finale(2768),
+    ...finale(2767.3),
     kind: "used",
     team: "sam-ben",
     card: "curse-golden-carriage",

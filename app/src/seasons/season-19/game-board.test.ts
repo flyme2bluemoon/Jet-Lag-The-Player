@@ -3,6 +3,7 @@ import {
   resolveOccupiedOutlines,
   resolvePrefectureUnlocks,
   resolveTeamLocations,
+  resolveTrackerBounds,
 } from "./game-board";
 import { seasonNineteenTeamIds } from "./team-data";
 import { seasonNineteenPlaces, seasonNineteenTeamLocations } from "./timeline-data";
@@ -271,5 +272,35 @@ describe("Season 19 game board projections", () => {
       prefecture: "Miyazaki",
     });
     expect(outlines["adam-tom"]).toBe("Miyazaki");
+  });
+
+  it("frames stationary pins and whole in-transit routes", () => {
+    expect(resolveTrackerBounds([])).toBeNull();
+
+    const start = resolveTeamLocations({ episode: "episode-1", at: 0 });
+    const pin = seasonNineteenTeamIds.map((team) => start[team]);
+    const [stationary] = pin;
+    if (stationary?.kind !== "stationary") throw new Error("expected a pin");
+    const [longitude, latitude] = stationary.coordinate;
+    expect(resolveTrackerBounds(pin)).toEqual([
+      [longitude, latitude],
+      [longitude, latitude],
+    ]);
+
+    const departing = resolveTeamLocations({ episode: "episode-1", at: 1700 });
+    const states = seasonNineteenTeamIds.map((team) => departing[team]);
+    const bounds = resolveTrackerBounds(states)!;
+    const covered = states.flatMap((state) =>
+      state.kind === "stationary" ? [state.coordinate] : state.route,
+    );
+    expect(states.some((state) => state.kind === "in-transit")).toBe(true);
+    for (const [lng, lat] of covered) {
+      expect(lng).toBeGreaterThanOrEqual(bounds[0][0]);
+      expect(lat).toBeGreaterThanOrEqual(bounds[0][1]);
+      expect(lng).toBeLessThanOrEqual(bounds[1][0]);
+      expect(lat).toBeLessThanOrEqual(bounds[1][1]);
+    }
+    expect(covered).toContainEqual([bounds[0][0], expect.any(Number)]);
+    expect(covered).toContainEqual([bounds[1][0], expect.any(Number)]);
   });
 });

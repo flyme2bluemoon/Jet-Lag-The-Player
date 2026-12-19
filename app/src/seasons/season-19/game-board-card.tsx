@@ -3,7 +3,7 @@
 import type { Feature, MultiPolygon, Polygon, Position } from "geojson";
 import type MapLibreGL from "maplibre-gl";
 import type { FilterSpecification } from "maplibre-gl";
-import { useEffect, useId, useMemo } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { useMapRegionLabel } from "@/components/episode/map-region-label";
 import {
   Map,
@@ -25,7 +25,9 @@ import {
 } from "@/lib/japan-prefectures-geojson";
 import {
   resolveOccupiedOutlines,
+  resolveTrackerBounds,
   type PrefectureUnlockState,
+  type TrackerBounds,
   type TeamLocationsState,
   type TeamTrackerState,
 } from "./game-board";
@@ -40,6 +42,12 @@ const JAPAN_BOARD_BOUNDS: [[number, number], [number, number]] = [
   [127, 26],
   [146, 46],
 ];
+/** Room around trackers for the team callouts above pins and endpoint labels beside them. */
+const TRACKER_PADDING = { top: 72, right: 64, bottom: 48, left: 64 };
+/** Closest zoom when framing both teams, so colocated teams keep their surroundings. */
+const BOTH_TEAMS_MAX_ZOOM = 10;
+/** Closest zoom when focusing a single team. */
+const TEAM_FOCUS_MAX_ZOOM = 12;
 const WORLD_RING: Position[] = [
   [-180, -85],
   [180, -85],
@@ -71,6 +79,27 @@ export function GameBoardCard({ locations, unlocks }: GameBoardCardProps) {
     () => japanGeoJson && createJapanMap(japanGeoJson),
     [japanGeoJson],
   );
+  const resetView = useMemo(() => {
+    const bounds = resolveTrackerBounds(
+      seasonNineteenTeamIds.map((team) => locations[team]),
+    );
+    return {
+      bounds: bounds ?? JAPAN_BOARD_BOUNDS,
+      padding: bounds ? TRACKER_PADDING : 24,
+      maxZoom: BOTH_TEAMS_MAX_ZOOM,
+    };
+  }, [locations]);
+  const [focusRequest, setFocusRequest] = useState<TeamFocusRequest | null>(
+    null,
+  );
+  const focusTeam = (team: SeasonNineteenTeamId) => {
+    const bounds = resolveTrackerBounds([locations[team]]);
+    if (!bounds) return;
+    setFocusRequest((current) => ({
+      bounds,
+      requestId: (current?.requestId ?? 0) + 1,
+    }));
+  };
 
   return (
     <section
@@ -106,16 +135,41 @@ export function GameBoardCard({ locations, unlocks }: GameBoardCardProps) {
               unlocks={unlocks}
             />
             <TeamTrackersOverlay locations={locations} />
-            <MapControls
-              resetView={{ bounds: JAPAN_BOARD_BOUNDS, padding: 24 }}
-            />
+            <TeamFocusController request={focusRequest} />
+            <MapControls resetView={resetView} />
           </Map>
         )}
       </div>
 
-      <TeamLocationsStatus locations={locations} />
+      <TeamLocationsStatus locations={locations} onFocus={focusTeam} />
     </section>
   );
+}
+
+type TeamFocusRequest = {
+  bounds: TrackerBounds;
+  /** Increments per click so repeating a team re-centres after panning away. */
+  requestId: number;
+};
+
+function TeamFocusController({
+  request,
+}: {
+  request: TeamFocusRequest | null;
+}) {
+  const { map } = useMap();
+
+  useEffect(() => {
+    if (!map || !request) return;
+    map.stop();
+    map.fitBounds(request.bounds, {
+      padding: TRACKER_PADDING,
+      maxZoom: TEAM_FOCUS_MAX_ZOOM,
+      duration: 900,
+    });
+  }, [map, request]);
+
+  return null;
 }
 
 const TRANSIT_MODE_LABELS = {
@@ -147,7 +201,13 @@ function teamLocationCopy(state: TeamTrackerState): {
   };
 }
 
-function TeamLocationsStatus({ locations }: { locations: TeamLocationsState }) {
+function TeamLocationsStatus({
+  locations,
+  onFocus,
+}: {
+  locations: TeamLocationsState;
+  onFocus: (team: SeasonNineteenTeamId) => void;
+}) {
   return (
     <div
       className="border-paper/20 grid grid-cols-1 border-t @xl:grid-cols-2"
@@ -160,9 +220,12 @@ function TeamLocationsStatus({ locations }: { locations: TeamLocationsState }) {
         const isLast = index === seasonNineteenTeamIds.length - 1;
 
         return (
-          <div
+          <button
+            type="button"
             key={team}
-            className={`flex min-w-0 flex-col px-5 py-5 sm:px-6 ${isLast ? "" : "border-paper/20 border-b @xl:border-r @xl:border-b-0"}`}
+            onClick={() => onFocus(team)}
+            aria-label={`Focus map on ${teamDetails.name}: ${primary}, ${secondary}`}
+            className={`hover:bg-paper/5 focus-visible:outline-paper flex w-full min-w-0 cursor-pointer flex-col items-start px-5 py-5 text-left transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 sm:px-6 ${isLast ? "" : "border-paper/20 border-b @xl:border-r @xl:border-b-0"}`}
             style={{
               backgroundImage: `linear-gradient(110deg, color-mix(in srgb, ${teamDetails.color} 14%, transparent), color-mix(in srgb, ${teamDetails.color} 4%, transparent))`,
             }}
@@ -186,7 +249,7 @@ function TeamLocationsStatus({ locations }: { locations: TeamLocationsState }) {
             <p className="text-card-meta wrap-break-word mt-1 font-sans text-sm leading-snug whitespace-normal">
               {secondary}
             </p>
-          </div>
+          </button>
         );
       })}
     </div>

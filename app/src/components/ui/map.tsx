@@ -977,7 +977,7 @@ function MapControls({
         padding: typeof resetView.padding === "function"
           ? resetView.padding(map)
           : resetView.padding ?? 24,
-        maxZoom: resetView.maxZoom,
+        maxZoom: resetView.maxZoom ?? map.getMaxZoom(),
         duration: 600,
       });
       return;

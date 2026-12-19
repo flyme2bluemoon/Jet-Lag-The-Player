@@ -100,6 +100,37 @@ export const resolvePrefectureUnlocks = createTimestampProjection({
   },
 });
 
+export type TrackerBounds = [
+  southwest: [longitude: number, latitude: number],
+  northeast: [longitude: number, latitude: number],
+];
+
+/**
+ * Smallest box containing every given tracker: a stationary team's pin, or an
+ * in-transit team's whole route, so the camera keeps both endpoints in view.
+ */
+export function resolveTrackerBounds(
+  states: readonly TeamTrackerState[],
+): TrackerBounds | null {
+  const coordinates = states.flatMap((state) =>
+    state.kind === "stationary" ? [state.coordinate] : state.route,
+  );
+  const [first, ...rest] = coordinates;
+  if (!first) return null;
+
+  const bounds: TrackerBounds = [
+    [first[0], first[1]],
+    [first[0], first[1]],
+  ];
+  for (const [longitude, latitude] of rest) {
+    bounds[0][0] = Math.min(bounds[0][0], longitude);
+    bounds[0][1] = Math.min(bounds[0][1], latitude);
+    bounds[1][0] = Math.max(bounds[1][0], longitude);
+    bounds[1][1] = Math.max(bounds[1][1], latitude);
+  }
+  return bounds;
+}
+
 /**
  * Prefectures a team currently occupies without having unlocked them.
  * In transit, occupancy changes at a recorded crossing or on arrival.

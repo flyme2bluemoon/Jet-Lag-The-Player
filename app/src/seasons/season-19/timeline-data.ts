@@ -2538,6 +2538,59 @@ export const seasonNineteenChallenges = {
   },
 } as const satisfies Record<string, SeasonNineteenChallenge>;
 
+/**
+ * First clear appearance of each Challenge Completed animation, in seconds
+ * to the next tenth. The same cue closes the attempt, removes the challenge
+ * and unlocks the prefecture for the team and any Magic Mirror recipient.
+ */
+const completionGraphics = {
+  "shoot-a-bullseye": episodeOne(1290.6),
+  "survive-the-batting-cage": episodeOne(3129.8),
+  "play-suikawari": episodeOne(3385.2),
+  "japan-scavenger-hunt": episodeOne(4772.6),
+  "answer-riddle-under-bridge": episodeTwo(534.5),
+  "leave-prefecture-by-boat": episodeTwo(1054.4),
+  "flip-remarkable-water": episodeTwo(2462),
+  "catvenger-hunt-part-deux": episodeTwo(3197.5),
+  "get-recognized": episodeTwo(3992.9),
+  "hide-at-japan-landscape": episodeThree(960.3),
+  "find-secret-spot-great-garden": episodeThree(1956.6),
+  "spot-partner-from-ropeway": episodeThree(2628.7),
+  "build-house-of-cards": episodeFour(839.9),
+  "taste-test-conveyor-belt-sushi": episodeFour(1280.2),
+  "record-iconic-sound": episodeFour(1846.4),
+  "taste-rice-at-rice-field": episodeFour(2256.4),
+  "photograph-a-moving-shinkansen": episodeFive(1291.8),
+  "smell-an-amazing-smell": episodeFive(1332.9),
+  "draw-one-of-japans-12-original-castles": episodeFive(2126.4),
+  "buy-the-same-item-at-a-konbini": episodeFive(2900.6),
+  "mind-meld-tokubetsu-meisho": episodeSix(550.9),
+  "have-an-amazing-time-at-a-baseball-game": episodeSix(1386.4),
+  "evaluate-a-unesco-world-heritage-site": episodeSix(1539.8),
+  "bamboozle-in-bamboo": episodeSix(2356.7),
+  "skip-a-stone": episodeSix(4072),
+  "go-to-an-abandoned-station": episodeSeven(677.6),
+  "predict-your-partners-taste-at-a-market": episodeSeven(1216.6),
+  "eat-one-of-your-cards": episodeSeven(1951.9),
+  "collect-a-dam-trading-card": episodeSeven(2584.1),
+  "find-amys-mystery-item": episodeSeven(3234.9),
+  "see-the-sunset-at-one-of-the-100-most-beautiful-sunset-spots": episodeSeven(3805.9),
+  "be-alone-at-a-restaurant": finale(916.8),
+  "eat-your-prefectures-signature-dish": finale(2380.2),
+} satisfies Partial<Record<SeasonNineteenChallengeId, SeasonNineteenTimestamp>>;
+
+function completeChallenge<Attempt extends string>(
+  challenge: keyof typeof completionGraphics,
+  team: SeasonNineteenTeamId,
+  attempt: Attempt,
+) {
+  const result = { ...completionGraphics[challenge], challenge, team };
+  return [
+    { ...result, kind: "attempt-ended", attempt, outcome: "completed" },
+    { ...result, kind: "completed" },
+  ] as const;
+}
+
 /** Challenge-board changes and attempt lifecycles in editorial order. */
 export const seasonNineteenChallengeEvents = [
   { ...episodeOne(205), kind: "revealed", challenge: "catch-a-fish" },
@@ -2574,20 +2627,11 @@ export const seasonNineteenChallengeEvents = [
     team: "sam-ben",
     challenge: "shoot-a-bullseye",
   },
-  {
-    ...episodeOne(1284),
-    kind: "attempt-ended",
-    attempt: "sam-ben-bullseye-1",
-    team: "sam-ben",
-    challenge: "shoot-a-bullseye",
-    outcome: "completed",
-  },
-  {
-    ...episodeOne(1291),
-    kind: "completed",
-    team: "sam-ben",
-    challenge: "shoot-a-bullseye",
-  },
+  ...completeChallenge(
+    "shoot-a-bullseye",
+    "sam-ben",
+    "sam-ben-bullseye-1",
+  ),
   { ...episodeOne(1379), kind: "revealed", challenge: "play-suikawari" },
   {
     ...episodeOne(1539),
@@ -2664,20 +2708,11 @@ export const seasonNineteenChallengeEvents = [
     team: "sam-ben",
     challenge: "survive-the-batting-cage",
   },
-  {
-    ...episodeOne(3127),
-    kind: "attempt-ended",
-    attempt: "sam-ben-batting-2",
-    team: "sam-ben",
-    challenge: "survive-the-batting-cage",
-    outcome: "completed",
-  },
-  {
-    ...episodeOne(3130),
-    kind: "completed",
-    team: "sam-ben",
-    challenge: "survive-the-batting-cage",
-  },
+  ...completeChallenge(
+    "survive-the-batting-cage",
+    "sam-ben",
+    "sam-ben-batting-2",
+  ),
   { ...episodeOne(3284), kind: "revealed", challenge: "show-one-monkey" },
   {
     ...episodeOne(3339),
@@ -2686,20 +2721,11 @@ export const seasonNineteenChallengeEvents = [
     team: "adam-tom",
     challenge: "play-suikawari",
   },
-  {
-    ...episodeOne(3379),
-    kind: "attempt-ended",
-    attempt: "adam-tom-suikawari-2",
-    team: "adam-tom",
-    challenge: "play-suikawari",
-    outcome: "completed",
-  },
-  {
-    ...episodeOne(3386),
-    kind: "completed",
-    team: "adam-tom",
-    challenge: "play-suikawari",
-  },
+  ...completeChallenge(
+    "play-suikawari",
+    "adam-tom",
+    "adam-tom-suikawari-2",
+  ),
   { ...episodeOne(3613), kind: "revealed", challenge: "find-prefectural-bird" },
   {
     ...episodeOne(3958),
@@ -2723,39 +2749,21 @@ export const seasonNineteenChallengeEvents = [
     team: "sam-ben",
     challenge: "answer-riddle-under-bridge",
   },
-  {
-    ...episodeOne(4770),
-    kind: "attempt-ended",
-    attempt: "adam-tom-scavenger-3",
-    team: "adam-tom",
-    challenge: "japan-scavenger-hunt",
-    outcome: "completed",
-  },
-  {
-    ...episodeOne(4773),
-    kind: "completed",
-    team: "adam-tom",
-    challenge: "japan-scavenger-hunt",
-  },
+  ...completeChallenge(
+    "japan-scavenger-hunt",
+    "adam-tom",
+    "adam-tom-scavenger-3",
+  ),
   {
     ...episodeTwo(188),
     kind: "revealed",
     challenge: "find-a-clam",
   },
-  {
-    ...episodeTwo(533),
-    kind: "attempt-ended",
-    attempt: "sam-ben-riddle-1",
-    team: "sam-ben",
-    challenge: "answer-riddle-under-bridge",
-    outcome: "completed",
-  },
-  {
-    ...episodeTwo(535),
-    kind: "completed",
-    team: "sam-ben",
-    challenge: "answer-riddle-under-bridge",
-  },
+  ...completeChallenge(
+    "answer-riddle-under-bridge",
+    "sam-ben",
+    "sam-ben-riddle-1",
+  ),
   {
     ...episodeTwo(652),
     kind: "revealed",
@@ -2768,20 +2776,11 @@ export const seasonNineteenChallengeEvents = [
     team: "adam-tom",
     challenge: "leave-prefecture-by-boat",
   },
-  {
-    ...episodeTwo(1053),
-    kind: "attempt-ended",
-    attempt: "adam-tom-boat-1",
-    team: "adam-tom",
-    challenge: "leave-prefecture-by-boat",
-    outcome: "completed",
-  },
-  {
-    ...episodeTwo(1055),
-    kind: "completed",
-    team: "adam-tom",
-    challenge: "leave-prefecture-by-boat",
-  },
+  ...completeChallenge(
+    "leave-prefecture-by-boat",
+    "adam-tom",
+    "adam-tom-boat-1",
+  ),
   {
     ...episodeTwo(1175),
     kind: "revealed",
@@ -2824,20 +2823,11 @@ export const seasonNineteenChallengeEvents = [
     team: "sam-ben",
     challenge: "flip-remarkable-water",
   },
-  {
-    ...episodeTwo(2460),
-    kind: "attempt-ended",
-    attempt: "sam-ben-water-1",
-    team: "sam-ben",
-    challenge: "flip-remarkable-water",
-    outcome: "completed",
-  },
-  {
-    ...episodeTwo(2462),
-    kind: "completed",
-    team: "sam-ben",
-    challenge: "flip-remarkable-water",
-  },
+  ...completeChallenge(
+    "flip-remarkable-water",
+    "sam-ben",
+    "sam-ben-water-1",
+  ),
   {
     ...episodeTwo(2555),
     kind: "revealed",
@@ -2857,20 +2847,11 @@ export const seasonNineteenChallengeEvents = [
     team: "sam-ben",
     challenge: "catvenger-hunt-part-deux",
   },
-  {
-    ...episodeTwo(3195),
-    kind: "attempt-ended",
-    attempt: "sam-ben-catvenger-1",
-    team: "sam-ben",
-    challenge: "catvenger-hunt-part-deux",
-    outcome: "completed",
-  },
-  {
-    ...episodeTwo(3198),
-    kind: "completed",
-    team: "sam-ben",
-    challenge: "catvenger-hunt-part-deux",
-  },
+  ...completeChallenge(
+    "catvenger-hunt-part-deux",
+    "sam-ben",
+    "sam-ben-catvenger-1",
+  ),
   {
     ...episodeTwo(3367),
     kind: "revealed",
@@ -2918,20 +2899,11 @@ export const seasonNineteenChallengeEvents = [
     team: "adam-tom",
     challenge: "taste-rice-at-rice-field",
   },
-  {
-    ...episodeTwo(3975),
-    kind: "attempt-ended",
-    attempt: "adam-tom-recognized-1",
-    team: "adam-tom",
-    challenge: "get-recognized",
-    outcome: "completed",
-  },
-  {
-    ...episodeTwo(3993),
-    kind: "completed",
-    team: "adam-tom",
-    challenge: "get-recognized",
-  },
+  ...completeChallenge(
+    "get-recognized",
+    "adam-tom",
+    "adam-tom-recognized-1",
+  ),
   {
     ...episodeTwo(4009),
     kind: "attempt-ended",
@@ -2982,20 +2954,11 @@ export const seasonNineteenChallengeEvents = [
     team: "sam-ben",
     challenge: "hide-at-japan-landscape",
   },
-  {
-    ...episodeThree(957),
-    kind: "attempt-ended",
-    attempt: "sam-ben-landscape-3",
-    team: "sam-ben",
-    challenge: "hide-at-japan-landscape",
-    outcome: "completed",
-  },
-  {
-    ...episodeThree(961),
-    kind: "completed",
-    challenge: "hide-at-japan-landscape",
-    team: "sam-ben"
-  },
+  ...completeChallenge(
+    "hide-at-japan-landscape",
+    "sam-ben",
+    "sam-ben-landscape-3",
+  ),
   {
     ...episodeThree(1050),
     kind: "revealed",
@@ -3008,20 +2971,11 @@ export const seasonNineteenChallengeEvents = [
     attempt: "adam-tom-garden-1",
     team: "adam-tom"
   },
-  {
-    ...episodeThree(1954),
-    kind: "attempt-ended",
-    challenge: "find-secret-spot-great-garden",
-    attempt: "adam-tom-garden-1",
-    team: "adam-tom",
-    outcome: "completed"
-  },
-  {
-    ...episodeThree(1957),
-    kind: "completed",
-    challenge: "find-secret-spot-great-garden",
-    team: "adam-tom"
-  },
+  ...completeChallenge(
+    "find-secret-spot-great-garden",
+    "adam-tom",
+    "adam-tom-garden-1",
+  ),
   {
     ...episodeThree(2025),
     kind: "attempt-started",
@@ -3049,20 +3003,11 @@ export const seasonNineteenChallengeEvents = [
     team: "sam-ben",
     challenge: "spot-partner-from-ropeway",
   },
-  {
-    ...episodeThree(2626),
-    kind: "attempt-ended",
-    challenge: "spot-partner-from-ropeway",
-    attempt: "sam-ben-ropeway-2",
-    team: "sam-ben",
-    outcome: "completed"
-  },
-  {
-    ...episodeThree(2629),
-    kind: "completed",
-    challenge: "spot-partner-from-ropeway",
-    team: "sam-ben"
-  },
+  ...completeChallenge(
+    "spot-partner-from-ropeway",
+    "sam-ben",
+    "sam-ben-ropeway-2",
+  ),
   {
     ...episodeThree(2919),
     kind: "revealed",
@@ -3120,20 +3065,11 @@ export const seasonNineteenChallengeEvents = [
     attempt: "adam-tom-house-of-cards-3",
     team: "adam-tom",
   },
-  {
-    ...episodeFour(839),
-    kind: "attempt-ended",
-    challenge: "build-house-of-cards",
-    attempt: "adam-tom-house-of-cards-3",
-    team: "adam-tom",
-    outcome: "completed",
-  },
-  {
-    ...episodeFour(840),
-    kind: "completed",
-    challenge: "build-house-of-cards",
-    team: "adam-tom",
-  },
+  ...completeChallenge(
+    "build-house-of-cards",
+    "adam-tom",
+    "adam-tom-house-of-cards-3",
+  ),
   {
     ...episodeFour(897),
     kind: "revealed",
@@ -3146,20 +3082,11 @@ export const seasonNineteenChallengeEvents = [
     attempt: "sam-ben-sushi-1",
     team: "sam-ben",
   },
-  {
-    ...episodeFour(1278),
-    kind: "attempt-ended",
-    challenge: "taste-test-conveyor-belt-sushi",
-    attempt: "sam-ben-sushi-1",
-    team: "sam-ben",
-    outcome: "completed",
-  },
-  {
-    ...episodeFour(1281),
-    kind: "completed",
-    challenge: "taste-test-conveyor-belt-sushi",
-    team: "sam-ben",
-  },
+  ...completeChallenge(
+    "taste-test-conveyor-belt-sushi",
+    "sam-ben",
+    "sam-ben-sushi-1",
+  ),
   {
     ...episodeFour(1451),
     kind: "revealed",
@@ -3172,20 +3099,11 @@ export const seasonNineteenChallengeEvents = [
     attempt: "adam-tom-iconic-sound-1",
     team: "adam-tom",
   },
-  {
-    ...episodeFour(1846),
-    kind: "attempt-ended",
-    challenge: "record-iconic-sound",
-    attempt: "adam-tom-iconic-sound-1",
-    team: "adam-tom",
-    outcome: "completed",
-  },
-  {
-    ...episodeFour(1847),
-    kind: "completed",
-    challenge: "record-iconic-sound",
-    team: "adam-tom",
-  },
+  ...completeChallenge(
+    "record-iconic-sound",
+    "adam-tom",
+    "adam-tom-iconic-sound-1",
+  ),
   {
     ...episodeFour(1921),
     kind: "revealed",
@@ -3198,20 +3116,11 @@ export const seasonNineteenChallengeEvents = [
     attempt: "sam-ben-rice-1",
     team: "sam-ben",
   },
-  {
-    ...episodeFour(2256),
-    kind: "attempt-ended",
-    challenge: "taste-rice-at-rice-field",
-    attempt: "sam-ben-rice-1",
-    team: "sam-ben",
-    outcome: "completed",
-  },
-  {
-    ...episodeFour(2257),
-    kind: "completed",
-    challenge: "taste-rice-at-rice-field",
-    team: "sam-ben",
-  },
+  ...completeChallenge(
+    "taste-rice-at-rice-field",
+    "sam-ben",
+    "sam-ben-rice-1",
+  ),
   {
     ...episodeFour(2435),
     kind: "revealed",
@@ -3265,34 +3174,16 @@ export const seasonNineteenChallengeEvents = [
     attempt: "adam-tom-smell-an-amazing-smell-episode-5-1",
     team: "adam-tom",
   },
-  {
-    ...episodeFive(1292),
-    kind: "attempt-ended",
-    challenge: "photograph-a-moving-shinkansen",
-    attempt: "sam-ben-photograph-a-moving-shinkansen-episode-5-1",
-    team: "sam-ben",
-    outcome: "completed",
-  },
-  {
-    ...episodeFive(1292),
-    kind: "completed",
-    challenge: "photograph-a-moving-shinkansen",
-    team: "sam-ben",
-  },
-  {
-    ...episodeFive(1333),
-    kind: "attempt-ended",
-    challenge: "smell-an-amazing-smell",
-    attempt: "adam-tom-smell-an-amazing-smell-episode-5-1",
-    team: "adam-tom",
-    outcome: "completed",
-  },
-  {
-    ...episodeFive(1333),
-    kind: "completed",
-    challenge: "smell-an-amazing-smell",
-    team: "adam-tom",
-  },
+  ...completeChallenge(
+    "photograph-a-moving-shinkansen",
+    "sam-ben",
+    "sam-ben-photograph-a-moving-shinkansen-episode-5-1",
+  ),
+  ...completeChallenge(
+    "smell-an-amazing-smell",
+    "adam-tom",
+    "adam-tom-smell-an-amazing-smell-episode-5-1",
+  ),
   {
     ...episodeFive(1412),
     kind: "revealed",
@@ -3310,20 +3201,11 @@ export const seasonNineteenChallengeEvents = [
     attempt: "sam-ben-draw-one-of-japans-12-original-castles-episode-5-1",
     team: "sam-ben",
   },
-  {
-    ...episodeFive(2124),
-    kind: "attempt-ended",
-    challenge: "draw-one-of-japans-12-original-castles",
-    attempt: "sam-ben-draw-one-of-japans-12-original-castles-episode-5-1",
-    team: "sam-ben",
-    outcome: "completed",
-  },
-  {
-    ...episodeFive(2127),
-    kind: "completed",
-    challenge: "draw-one-of-japans-12-original-castles",
-    team: "sam-ben",
-  },
+  ...completeChallenge(
+    "draw-one-of-japans-12-original-castles",
+    "sam-ben",
+    "sam-ben-draw-one-of-japans-12-original-castles-episode-5-1",
+  ),
   {
     ...episodeFive(2240),
     kind: "revealed",
@@ -3366,20 +3248,11 @@ export const seasonNineteenChallengeEvents = [
     attempt: "adam-tom-buy-the-same-item-at-a-konbini-episode-5-3",
     team: "adam-tom",
   },
-  {
-    ...episodeFive(2901),
-    kind: "attempt-ended",
-    challenge: "buy-the-same-item-at-a-konbini",
-    attempt: "adam-tom-buy-the-same-item-at-a-konbini-episode-5-3",
-    team: "adam-tom",
-    outcome: "completed",
-  },
-  {
-    ...episodeFive(2901),
-    kind: "completed",
-    challenge: "buy-the-same-item-at-a-konbini",
-    team: "adam-tom",
-  },
+  ...completeChallenge(
+    "buy-the-same-item-at-a-konbini",
+    "adam-tom",
+    "adam-tom-buy-the-same-item-at-a-konbini-episode-5-3",
+  ),
   {
     ...episodeFive(2988),
     kind: "revealed",
@@ -3392,20 +3265,11 @@ export const seasonNineteenChallengeEvents = [
     attempt: "adam-tom-mind-meld-tokubetsu-meisho-episode-6-1",
     team: "adam-tom",
   },
-  {
-    ...episodeSix(549),
-    kind: "attempt-ended",
-    challenge: "mind-meld-tokubetsu-meisho",
-    attempt: "adam-tom-mind-meld-tokubetsu-meisho-episode-6-1",
-    team: "adam-tom",
-    outcome: "completed",
-  },
-  {
-    ...episodeSix(551),
-    kind: "completed",
-    challenge: "mind-meld-tokubetsu-meisho",
-    team: "adam-tom",
-  },
+  ...completeChallenge(
+    "mind-meld-tokubetsu-meisho",
+    "adam-tom",
+    "adam-tom-mind-meld-tokubetsu-meisho-episode-6-1",
+  ),
   { ...episodeSix(655), kind: "revealed", challenge: "stand-where-tom-stood" },
   {
     ...episodeSix(956),
@@ -3421,35 +3285,17 @@ export const seasonNineteenChallengeEvents = [
     attempt: "adam-tom-evaluate-a-unesco-world-heritage-site-episode-6-1",
     team: "adam-tom",
   },
-  {
-    ...episodeSix(1387),
-    kind: "attempt-ended",
-    challenge: "have-an-amazing-time-at-a-baseball-game",
-    attempt: "sam-ben-have-an-amazing-time-at-a-baseball-game-episode-6-1",
-    team: "sam-ben",
-    outcome: "completed",
-  },
-  {
-    ...episodeSix(1387),
-    kind: "completed",
-    challenge: "have-an-amazing-time-at-a-baseball-game",
-    team: "sam-ben",
-  },
+  ...completeChallenge(
+    "have-an-amazing-time-at-a-baseball-game",
+    "sam-ben",
+    "sam-ben-have-an-amazing-time-at-a-baseball-game-episode-6-1",
+  ),
   { ...episodeSix(1482), kind: "revealed", challenge: "bamboozle-in-bamboo" },
-  {
-    ...episodeSix(1538),
-    kind: "attempt-ended",
-    challenge: "evaluate-a-unesco-world-heritage-site",
-    attempt: "adam-tom-evaluate-a-unesco-world-heritage-site-episode-6-1",
-    team: "adam-tom",
-    outcome: "completed",
-  },
-  {
-    ...episodeSix(1540),
-    kind: "completed",
-    challenge: "evaluate-a-unesco-world-heritage-site",
-    team: "adam-tom",
-  },
+  ...completeChallenge(
+    "evaluate-a-unesco-world-heritage-site",
+    "adam-tom",
+    "adam-tom-evaluate-a-unesco-world-heritage-site-episode-6-1",
+  ),
   {
     ...episodeSix(1636),
     kind: "revealed",
@@ -3462,20 +3308,11 @@ export const seasonNineteenChallengeEvents = [
     attempt: "sam-ben-bamboozle-in-bamboo-episode-6-1",
     team: "sam-ben",
   },
-  {
-    ...episodeSix(2355),
-    kind: "attempt-ended",
-    challenge: "bamboozle-in-bamboo",
-    attempt: "sam-ben-bamboozle-in-bamboo-episode-6-1",
-    team: "sam-ben",
-    outcome: "completed",
-  },
-  {
-    ...episodeSix(2357),
-    kind: "completed",
-    challenge: "bamboozle-in-bamboo",
-    team: "sam-ben",
-  },
+  ...completeChallenge(
+    "bamboozle-in-bamboo",
+    "sam-ben",
+    "sam-ben-bamboozle-in-bamboo-episode-6-1",
+  ),
   {
     ...episodeSix(2460),
     kind: "revealed",
@@ -3517,20 +3354,11 @@ export const seasonNineteenChallengeEvents = [
     attempt: "adam-tom-skip-a-stone-episode-6-1",
     team: "adam-tom",
   },
-  {
-    ...episodeSix(4070),
-    kind: "attempt-ended",
-    challenge: "skip-a-stone",
-    attempt: "sam-ben-skip-a-stone-episode-6-1",
-    team: "sam-ben",
-    outcome: "completed",
-  },
-  {
-    ...episodeSix(4072),
-    kind: "completed",
-    challenge: "skip-a-stone",
-    team: "sam-ben",
-  },
+  ...completeChallenge(
+    "skip-a-stone",
+    "sam-ben",
+    "sam-ben-skip-a-stone-episode-6-1",
+  ),
   {
     ...episodeSix(4090),
     kind: "attempt-ended",
@@ -3553,20 +3381,11 @@ export const seasonNineteenChallengeEvents = [
     kind: "revealed",
     challenge: "predict-your-partners-taste-at-a-market",
   },
-  {
-    ...episodeSeven(673),
-    kind: "attempt-ended",
-    challenge: "go-to-an-abandoned-station",
-    attempt: "adam-tom-go-to-an-abandoned-station-episode-7-1",
-    team: "adam-tom",
-    outcome: "completed",
-  },
-  {
-    ...episodeSeven(678),
-    kind: "completed",
-    challenge: "go-to-an-abandoned-station",
-    team: "adam-tom",
-  },
+  ...completeChallenge(
+    "go-to-an-abandoned-station",
+    "adam-tom",
+    "adam-tom-go-to-an-abandoned-station-episode-7-1",
+  ),
   {
     ...episodeSeven(763),
     kind: "revealed",
@@ -3579,20 +3398,11 @@ export const seasonNineteenChallengeEvents = [
     attempt: "sam-ben-predict-your-partners-taste-at-a-market-episode-7-1",
     team: "sam-ben",
   },
-  {
-    ...episodeSeven(1215),
-    kind: "attempt-ended",
-    challenge: "predict-your-partners-taste-at-a-market",
-    attempt: "sam-ben-predict-your-partners-taste-at-a-market-episode-7-1",
-    team: "sam-ben",
-    outcome: "completed",
-  },
-  {
-    ...episodeSeven(1217),
-    kind: "completed",
-    challenge: "predict-your-partners-taste-at-a-market",
-    team: "sam-ben",
-  },
+  ...completeChallenge(
+    "predict-your-partners-taste-at-a-market",
+    "sam-ben",
+    "sam-ben-predict-your-partners-taste-at-a-market-episode-7-1",
+  ),
   {
     ...episodeSeven(1300),
     kind: "revealed",
@@ -3605,20 +3415,11 @@ export const seasonNineteenChallengeEvents = [
     attempt: "sam-ben-eat-one-of-your-cards-episode-7-1",
     team: "sam-ben",
   },
-  {
-    ...episodeSeven(1950),
-    kind: "attempt-ended",
-    challenge: "eat-one-of-your-cards",
-    attempt: "sam-ben-eat-one-of-your-cards-episode-7-1",
-    team: "sam-ben",
-    outcome: "completed",
-  },
-  {
-    ...episodeSeven(1952),
-    kind: "completed",
-    challenge: "eat-one-of-your-cards",
-    team: "sam-ben",
-  },
+  ...completeChallenge(
+    "eat-one-of-your-cards",
+    "sam-ben",
+    "sam-ben-eat-one-of-your-cards-episode-7-1",
+  ),
   {
     ...episodeSeven(1997),
     kind: "revealed",
@@ -3653,20 +3454,11 @@ export const seasonNineteenChallengeEvents = [
     attempt: "sam-ben-find-someone-else-filming-episode-7-1",
     team: "sam-ben",
   },
-  {
-    ...episodeSeven(2582),
-    kind: "attempt-ended",
-    challenge: "collect-a-dam-trading-card",
-    attempt: "adam-tom-collect-a-dam-trading-card-episode-7-1",
-    team: "adam-tom",
-    outcome: "completed",
-  },
-  {
-    ...episodeSeven(2585),
-    kind: "completed",
-    challenge: "collect-a-dam-trading-card",
-    team: "adam-tom",
-  },
+  ...completeChallenge(
+    "collect-a-dam-trading-card",
+    "adam-tom",
+    "adam-tom-collect-a-dam-trading-card-episode-7-1",
+  ),
   {
     ...episodeSeven(2760),
     kind: "revealed",
@@ -3687,20 +3479,11 @@ export const seasonNineteenChallengeEvents = [
     attempt: "sam-ben-find-amys-mystery-item-episode-7-1",
     team: "sam-ben",
   },
-  {
-    ...episodeSeven(3232),
-    kind: "attempt-ended",
-    challenge: "find-amys-mystery-item",
-    attempt: "sam-ben-find-amys-mystery-item-episode-7-1",
-    team: "sam-ben",
-    outcome: "completed",
-  },
-  {
-    ...episodeSeven(3235),
-    kind: "completed",
-    challenge: "find-amys-mystery-item",
-    team: "sam-ben",
-  },
+  ...completeChallenge(
+    "find-amys-mystery-item",
+    "sam-ben",
+    "sam-ben-find-amys-mystery-item-episode-7-1",
+  ),
   {
     ...episodeSeven(3457),
     kind: "revealed",
@@ -3713,20 +3496,11 @@ export const seasonNineteenChallengeEvents = [
     attempt: "adam-tom-see-the-sunset-at-one-of-the-100-most-beautiful-sunset-spots-episode-7-1",
     team: "adam-tom",
   },
-  {
-    ...episodeSeven(3804),
-    kind: "attempt-ended",
-    challenge: "see-the-sunset-at-one-of-the-100-most-beautiful-sunset-spots",
-    attempt: "adam-tom-see-the-sunset-at-one-of-the-100-most-beautiful-sunset-spots-episode-7-1",
-    team: "adam-tom",
-    outcome: "completed",
-  },
-  {
-    ...episodeSeven(3806),
-    kind: "completed",
-    challenge: "see-the-sunset-at-one-of-the-100-most-beautiful-sunset-spots",
-    team: "adam-tom",
-  },
+  ...completeChallenge(
+    "see-the-sunset-at-one-of-the-100-most-beautiful-sunset-spots",
+    "adam-tom",
+    "adam-tom-see-the-sunset-at-one-of-the-100-most-beautiful-sunset-spots-episode-7-1",
+  ),
   {
     ...finale(124),
     kind: "revealed",
@@ -3753,20 +3527,11 @@ export const seasonNineteenChallengeEvents = [
     attempt: "sam-ben-be-alone-at-a-restaurant-finale-1",
     team: "sam-ben",
   },
-  {
-    ...finale(910),
-    kind: "attempt-ended",
-    challenge: "be-alone-at-a-restaurant",
-    attempt: "sam-ben-be-alone-at-a-restaurant-finale-1",
-    team: "sam-ben",
-    outcome: "completed",
-  },
-  {
-    ...finale(917),
-    kind: "completed",
-    challenge: "be-alone-at-a-restaurant",
-    team: "sam-ben",
-  },
+  ...completeChallenge(
+    "be-alone-at-a-restaurant",
+    "sam-ben",
+    "sam-ben-be-alone-at-a-restaurant-finale-1",
+  ),
   {
     ...finale(1108),
     kind: "revealed",
@@ -3779,80 +3544,71 @@ export const seasonNineteenChallengeEvents = [
     attempt: "adam-tom-eat-your-prefectures-signature-dish-finale-1",
     team: "adam-tom",
   },
-  {
-    ...finale(2378),
-    kind: "attempt-ended",
-    challenge: "eat-your-prefectures-signature-dish",
-    attempt: "adam-tom-eat-your-prefectures-signature-dish-finale-1",
-    team: "adam-tom",
-    outcome: "completed",
-  },
-  {
-    ...finale(2381),
-    kind: "completed",
-    challenge: "eat-your-prefectures-signature-dish",
-    team: "adam-tom",
-  },
+  ...completeChallenge(
+    "eat-your-prefectures-signature-dish",
+    "adam-tom",
+    "adam-tom-eat-your-prefectures-signature-dish-finale-1",
+  ),
 ] as const satisfies readonly SeasonNineteenChallengeEvent[];
 
 /** Challenge unlocks use the completion graphic; direct card unlocks use card play. */
 export const seasonNineteenPrefectureUnlocks = [
   {
-    ...episodeOne(1291),
+    ...completionGraphics["shoot-a-bullseye"],
     team: "sam-ben",
     prefecture: "Kagoshima",
     challenge: "shoot-a-bullseye",
   },
   {
-    ...episodeOne(3130),
+    ...completionGraphics["survive-the-batting-cage"],
     team: "sam-ben",
     prefecture: "Kumamoto",
     challenge: "survive-the-batting-cage",
   },
   {
-    ...episodeOne(3386),
+    ...completionGraphics["play-suikawari"],
     team: "adam-tom",
     prefecture: "Kagoshima",
     challenge: "play-suikawari",
   },
   {
-    ...episodeOne(4773),
+    ...completionGraphics["japan-scavenger-hunt"],
     team: "adam-tom",
     prefecture: "Miyazaki",
     challenge: "japan-scavenger-hunt",
   },
   {
-    ...episodeTwo(535),
+    ...completionGraphics["answer-riddle-under-bridge"],
     team: "sam-ben",
     prefecture: "Fukuoka",
     challenge: "answer-riddle-under-bridge",
   },
   {
-    ...episodeTwo(1055),
+    ...completionGraphics["leave-prefecture-by-boat"],
     team: "adam-tom",
     prefecture: "Oita",
     challenge: "leave-prefecture-by-boat",
   },
   {
-    ...episodeTwo(2462),
+    ...completionGraphics["flip-remarkable-water"],
     team: "sam-ben",
     prefecture: "Yamaguchi",
     challenge: "flip-remarkable-water",
   },
   {
-    ...episodeTwo(3198),
+    ...completionGraphics["catvenger-hunt-part-deux"],
     team: "sam-ben",
     prefecture: "Hiroshima",
     challenge: "catvenger-hunt-part-deux",
   },
   {
-    ...episodeTwo(3993),
+    ...completionGraphics["get-recognized"],
     team: "adam-tom",
     prefecture: "Ehime",
     challenge: "get-recognized",
   },
   {
-    ...episodeThree(961),
+    ...completionGraphics["hide-at-japan-landscape"],
     team: "sam-ben",
     prefecture: "Okayama",
     challenge: "hide-at-japan-landscape"
@@ -3864,44 +3620,44 @@ export const seasonNineteenPrefectureUnlocks = [
     card: "unlock-any-prefecture"
   },
   {
-    ...episodeThree(1957),
+    ...completionGraphics["find-secret-spot-great-garden"],
     team: "adam-tom",
     prefecture: "Okayama",
     challenge: "find-secret-spot-great-garden"
   },
   {
-    ...episodeThree(2629),
+    ...completionGraphics["spot-partner-from-ropeway"],
     team: "sam-ben",
     prefecture: "Hyogo",
     challenge: "spot-partner-from-ropeway"
   },
   {
-    ...episodeThree(2629),
+    ...completionGraphics["spot-partner-from-ropeway"],
     team: "adam-tom",
     prefecture: "Hyogo",
     challenge: "spot-partner-from-ropeway",
     card: "curse-magic-mirror"
   },
   {
-    ...episodeFour(840),
+    ...completionGraphics["build-house-of-cards"],
     team: "adam-tom",
     prefecture: "Osaka",
     challenge: "build-house-of-cards",
   },
   {
-    ...episodeFour(1281),
+    ...completionGraphics["taste-test-conveyor-belt-sushi"],
     team: "sam-ben",
     prefecture: "Osaka",
     challenge: "taste-test-conveyor-belt-sushi",
   },
   {
-    ...episodeFour(1847),
+    ...completionGraphics["record-iconic-sound"],
     team: "adam-tom",
     prefecture: "Kyoto",
     challenge: "record-iconic-sound",
   },
   {
-    ...episodeFour(2257),
+    ...completionGraphics["taste-rice-at-rice-field"],
     team: "sam-ben",
     prefecture: "Kyoto",
     challenge: "taste-rice-at-rice-field",
@@ -3913,25 +3669,25 @@ export const seasonNineteenPrefectureUnlocks = [
     card: "unlock-any-prefecture-2",
   },
   {
-    ...episodeFive(1292),
+    ...completionGraphics["photograph-a-moving-shinkansen"],
     team: "sam-ben",
     prefecture: "Gifu",
     challenge: "photograph-a-moving-shinkansen",
   },
   {
-    ...episodeFive(1333),
+    ...completionGraphics["smell-an-amazing-smell"],
     team: "adam-tom",
     prefecture: "Shiga",
     challenge: "smell-an-amazing-smell",
   },
   {
-    ...episodeFive(2127),
+    ...completionGraphics["draw-one-of-japans-12-original-castles"],
     team: "sam-ben",
     prefecture: "Aichi",
     challenge: "draw-one-of-japans-12-original-castles",
   },
   {
-    ...episodeFive(2901),
+    ...completionGraphics["buy-the-same-item-at-a-konbini"],
     team: "adam-tom",
     prefecture: "Fukui",
     challenge: "buy-the-same-item-at-a-konbini",
@@ -3943,25 +3699,25 @@ export const seasonNineteenPrefectureUnlocks = [
     card: "unlock-any-prefecture",
   },
   {
-    ...episodeSix(551),
+    ...completionGraphics["mind-meld-tokubetsu-meisho"],
     team: "adam-tom",
     prefecture: "Ishikawa",
     challenge: "mind-meld-tokubetsu-meisho",
   },
   {
-    ...episodeSix(1387),
+    ...completionGraphics["have-an-amazing-time-at-a-baseball-game"],
     team: "sam-ben",
     prefecture: "Kanagawa",
     challenge: "have-an-amazing-time-at-a-baseball-game",
   },
   {
-    ...episodeSix(1540),
+    ...completionGraphics["evaluate-a-unesco-world-heritage-site"],
     team: "adam-tom",
     prefecture: "Toyama",
     challenge: "evaluate-a-unesco-world-heritage-site",
   },
   {
-    ...episodeSix(2357),
+    ...completionGraphics["bamboozle-in-bamboo"],
     team: "sam-ben",
     prefecture: "Tokyo",
     challenge: "bamboozle-in-bamboo",
@@ -3979,49 +3735,49 @@ export const seasonNineteenPrefectureUnlocks = [
     card: "unlock-kanto-prefecture",
   },
   {
-    ...episodeSix(4072),
+    ...completionGraphics["skip-a-stone"],
     team: "sam-ben",
     prefecture: "Tochigi",
     challenge: "skip-a-stone",
   },
   {
-    ...episodeSeven(678),
+    ...completionGraphics["go-to-an-abandoned-station"],
     team: "adam-tom",
     prefecture: "Niigata",
     challenge: "go-to-an-abandoned-station",
   },
   {
-    ...episodeSeven(1217),
+    ...completionGraphics["predict-your-partners-taste-at-a-market"],
     team: "sam-ben",
     prefecture: "Fukushima",
     challenge: "predict-your-partners-taste-at-a-market",
   },
   {
-    ...episodeSeven(1952),
+    ...completionGraphics["eat-one-of-your-cards"],
     team: "sam-ben",
     prefecture: "Miyagi",
     challenge: "eat-one-of-your-cards",
   },
   {
-    ...episodeSeven(2585),
+    ...completionGraphics["collect-a-dam-trading-card"],
     team: "adam-tom",
     prefecture: "Yamagata",
     challenge: "collect-a-dam-trading-card",
   },
   {
-    ...episodeSeven(3235),
+    ...completionGraphics["find-amys-mystery-item"],
     team: "sam-ben",
     prefecture: "Iwate",
     challenge: "find-amys-mystery-item",
   },
   {
-    ...episodeSeven(3806),
+    ...completionGraphics["see-the-sunset-at-one-of-the-100-most-beautiful-sunset-spots"],
     team: "adam-tom",
     prefecture: "Akita",
     challenge: "see-the-sunset-at-one-of-the-100-most-beautiful-sunset-spots",
   },
   {
-    ...finale(917),
+    ...completionGraphics["be-alone-at-a-restaurant"],
     team: "sam-ben",
     prefecture: "Aomori",
     challenge: "be-alone-at-a-restaurant",
@@ -4033,13 +3789,13 @@ export const seasonNineteenPrefectureUnlocks = [
     card: "unlock-opponent-prefecture-2",
   },
   {
-    ...finale(2381),
+    ...completionGraphics["eat-your-prefectures-signature-dish"],
     team: "adam-tom",
     prefecture: "Hokkaido",
     challenge: "eat-your-prefectures-signature-dish",
   },
   {
-    ...finale(2381),
+    ...completionGraphics["eat-your-prefectures-signature-dish"],
     team: "sam-ben",
     prefecture: "Hokkaido",
     challenge: "eat-your-prefectures-signature-dish",

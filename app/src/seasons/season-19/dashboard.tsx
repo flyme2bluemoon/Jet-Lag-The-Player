@@ -52,7 +52,10 @@ export function SeasonNineteenDashboard({
       right={
         <>
           {activeAttempts.map((attempt) => (
-            <ActiveChallengeCard key={attempt.id} attempt={attempt} />
+            <ActiveChallengeCard
+              key={`${attempt.team}:${attempt.challenge.id}`}
+              attempt={attempt}
+            />
           ))}
           <GameBoardCard locations={locations} unlocks={unlocks} />
         </>

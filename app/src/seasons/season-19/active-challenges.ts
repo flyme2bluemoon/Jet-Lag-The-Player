@@ -16,6 +16,16 @@ const attemptEvents = seasonNineteenChallengeEvents.filter(
   (event) => event.kind === "attempt-started" || event.kind === "attempt-ended",
 );
 
+// A team's immediate retry keeps the same card visible during the penalty.
+// Other teams' attempts can start or end while that team waits.
+const activeChallengeEvents = attemptEvents.filter((event, index) => {
+  if (event.kind !== "attempt-ended" || event.outcome !== "failed") return true;
+  const next = attemptEvents.slice(index + 1).find(
+    (candidate) => candidate.team === event.team && candidate.kind === "attempt-started",
+  );
+  return next?.challenge !== event.challenge;
+});
+
 export type SeasonNineteenActiveAttempt = {
   id: string;
   team: SeasonNineteenTeamId;
@@ -24,21 +34,22 @@ export type SeasonNineteenActiveAttempt = {
 
 export const resolveActiveChallenges = createTimestampProjection({
   season,
-  boundaries: attemptEvents,
+  boundaries: activeChallengeEvents,
   project: (timestamp) => {
     const active = new Map<string, SeasonNineteenActiveAttempt>();
 
-    for (const event of attemptEvents) {
+    for (const event of activeChallengeEvents) {
       if (compareTimestamps(season, event, timestamp) > 0) break;
 
+      const key = `${event.team}:${event.challenge}`;
       if (event.kind === "attempt-started") {
-        active.set(event.attempt, {
+        active.set(key, {
           id: event.attempt,
           team: event.team,
           challenge: seasonNineteenChallenges[event.challenge],
         });
       } else {
-        active.delete(event.attempt);
+        active.delete(key);
       }
     }
 

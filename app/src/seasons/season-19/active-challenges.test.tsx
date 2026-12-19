@@ -30,13 +30,13 @@ it("tracks concurrent attempts across teams and keeps unfinished ones open", () 
     "adam-tom-suikawari-1",
     "sam-ben-batting-1",
   ]);
-  expect(at(2850).map((attempt) => attempt.id)).toEqual([
-    "adam-tom-suikawari-1",
-  ]);
+  expect(at(2850)).toBe(at(2561));
+  expect(at(3044)).toBe(at(2561));
   expect(at(3082).map((attempt) => attempt.id)).toEqual([
+    "adam-tom-suikawari-1",
     "sam-ben-batting-2",
   ]);
-  expect(at(3127)).toEqual([]);
+  expect(at(3129.8).map((attempt) => attempt.id)).toEqual(["adam-tom-suikawari-1"]);
   expect(at(3339).map((attempt) => attempt.id)).toEqual([
     "adam-tom-suikawari-2",
   ]);
@@ -51,8 +51,18 @@ it("tracks concurrent attempts across teams and keeps unfinished ones open", () 
   expect(at(0)).toEqual([]);
 });
 
+it("keeps retries visible across episodes and clears failures when the team moves on", () => {
+  const duringPenalty = resolveActiveChallenges({ episode: "episode-4", at: 303 });
+  expect(duringPenalty.map((attempt) => attempt.id)).toEqual(["adam-tom-house-of-cards-1"]);
+  expect(at(1539)).toEqual([]);
+  expect(at(3044).map((attempt) => attempt.id)).toEqual([
+    "adam-tom-suikawari-1",
+    "sam-ben-batting-1",
+  ]);
+});
+
 it("renders one Active Challenge card per attempt", () => {
-  const attempts = at(2561);
+  const attempts = at(3044);
   const html = renderToStaticMarkup(
     createElement(
       Fragment,

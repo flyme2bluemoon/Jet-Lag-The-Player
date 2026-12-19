@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { seasonNineteen } from "@/data/season-19";
 import { isReleasedEpisode } from "@/data/season-types";
 import { compareTimestamps } from "@/lib/timestamps";
+import { resolveActiveChallenges } from "./active-challenges";
+import { resolveChallengesBoard } from "./challenges-board";
+import { resolvePrefectureUnlocks } from "./game-board";
 import {
   seasonNineteenChallengeEvents,
   seasonNineteenChallenges,
@@ -325,7 +328,7 @@ describe("Season 19 timeline data", () => {
       ...Object.values(seasonNineteenTeamLocations),
     ]) {
       for (const [index, event] of events.entries()) {
-        expect(Number.isInteger(event.at), JSON.stringify(event)).toBe(true);
+        expect(Number.isInteger(event.at * 10), JSON.stringify(event)).toBe(true);
         expect(event.at).toBeGreaterThanOrEqual(0);
         const gameplayEnd = gameplayEnds.get(event.episode);
         if (gameplayEnd !== undefined) expect(event.at).toBeLessThanOrEqual(gameplayEnd);
@@ -379,7 +382,7 @@ describe("Season 19 timeline data", () => {
     }
   });
 
-  it("records a later completion graphic and matching prefecture unlock", () => {
+  it("synchronizes every successful attempt and unlock to its completion graphic", () => {
     const completedAttempts = seasonNineteenChallengeEvents.filter(
       (event) => event.kind === "attempt-ended" && event.outcome === "completed",
     );
@@ -400,7 +403,7 @@ describe("Season 19 timeline data", () => {
       expect(completion).toBeDefined();
       expect(
         compareTimestamps(season, completion!, attempt),
-      ).toBeGreaterThanOrEqual(0);
+      ).toBe(0);
       expect(seasonNineteenPrefectureUnlocks).toContainEqual(
         expect.objectContaining({
           episode: completion?.episode,
@@ -409,6 +412,35 @@ describe("Season 19 timeline data", () => {
           challenge: completion?.challenge,
         }),
       );
+    }
+  });
+
+  it("keeps the attempt and board visible until the graphic and restores both on rewind", () => {
+    for (const event of seasonNineteenChallengeEvents) {
+      if (event.kind !== "completed") continue;
+      const before = { episode: event.episode, at: event.at - 0.01 };
+      const unlocks = seasonNineteenPrefectureUnlocks.filter(
+        (unlock) => "challenge" in unlock && unlock.challenge === event.challenge,
+      );
+      for (const time of [before, event, before]) {
+        const pending = time === before;
+        expect(
+          resolveActiveChallenges(time).some(
+            (attempt) => attempt.team === event.team && attempt.challenge.id === event.challenge,
+          ),
+          event.challenge,
+        ).toBe(pending);
+        expect(
+          resolveChallengesBoard(time).some((challenge) => challenge.id === event.challenge),
+          event.challenge,
+        ).toBe(pending);
+        for (const unlock of unlocks) {
+          expect(
+            resolvePrefectureUnlocks(time).byTeam[unlock.team].has(unlock.prefecture),
+            event.challenge,
+          ).toBe(!pending);
+        }
+      }
     }
   });
 
@@ -532,7 +564,7 @@ describe("Season 19 timeline data", () => {
   it("carries the Episode 1 riddle attempt forward and does not duplicate the recap", () => {
     expect(seasonNineteenChallengeEvents).toContainEqual({
       episode: "episode-1",
-      at: 4770,
+      at: 4772.6,
       kind: "attempt-ended",
       attempt: "adam-tom-scavenger-3",
       team: "adam-tom",
@@ -541,7 +573,7 @@ describe("Season 19 timeline data", () => {
     });
     expect(seasonNineteenPrefectureUnlocks).toContainEqual({
       episode: "episode-1",
-      at: 4773,
+      at: 4772.6,
       team: "adam-tom",
       prefecture: "Miyazaki",
       challenge: "japan-scavenger-hunt",
@@ -570,14 +602,14 @@ describe("Season 19 timeline data", () => {
     ).toEqual([
       {
         episode: "episode-2",
-        at: 535,
+        at: 534.5,
         team: "sam-ben",
         prefecture: "Fukuoka",
         challenge: "answer-riddle-under-bridge",
       },
       {
         episode: "episode-2",
-        at: 1055,
+        at: 1054.4,
         team: "adam-tom",
         prefecture: "Oita",
         challenge: "leave-prefecture-by-boat",
@@ -591,14 +623,14 @@ describe("Season 19 timeline data", () => {
       },
       {
         episode: "episode-2",
-        at: 3198,
+        at: 3197.5,
         team: "sam-ben",
         prefecture: "Hiroshima",
         challenge: "catvenger-hunt-part-deux",
       },
       {
         episode: "episode-2",
-        at: 3993,
+        at: 3992.9,
         team: "adam-tom",
         prefecture: "Ehime",
         challenge: "get-recognized",
@@ -616,11 +648,11 @@ describe("Season 19 timeline data", () => {
     expect(seasonNineteenPrefectureUnlocks.filter(
       (event) => event.episode === "episode-3",
     )).toEqual([
-      { episode: "episode-3", at: 961, team: "sam-ben", prefecture: "Okayama", challenge: "hide-at-japan-landscape" },
+      { episode: "episode-3", at: 960.3, team: "sam-ben", prefecture: "Okayama", challenge: "hide-at-japan-landscape" },
       { episode: "episode-3", at: 1259, team: "adam-tom", prefecture: "Kagawa", card: "unlock-any-prefecture" },
-      { episode: "episode-3", at: 1957, team: "adam-tom", prefecture: "Okayama", challenge: "find-secret-spot-great-garden" },
-      { episode: "episode-3", at: 2629, team: "sam-ben", prefecture: "Hyogo", challenge: "spot-partner-from-ropeway" },
-      { episode: "episode-3", at: 2629, team: "adam-tom", prefecture: "Hyogo", challenge: "spot-partner-from-ropeway", card: "curse-magic-mirror" },
+      { episode: "episode-3", at: 1956.6, team: "adam-tom", prefecture: "Okayama", challenge: "find-secret-spot-great-garden" },
+      { episode: "episode-3", at: 2628.7, team: "sam-ben", prefecture: "Hyogo", challenge: "spot-partner-from-ropeway" },
+      { episode: "episode-3", at: 2628.7, team: "adam-tom", prefecture: "Hyogo", challenge: "spot-partner-from-ropeway", card: "curse-magic-mirror" },
     ]);
     // Magic Mirror grants the result, not a second attempt or board removal.
     expect(seasonNineteenChallengeEvents.filter(
@@ -724,8 +756,8 @@ describe("Season 19 timeline data", () => {
       { episode: "episode-4", at: 574, kind: "attempt-started", challenge: "build-house-of-cards", attempt: "adam-tom-house-of-cards-2", team: "adam-tom" },
       { episode: "episode-4", at: 603, kind: "attempt-ended", challenge: "build-house-of-cards", attempt: "adam-tom-house-of-cards-2", team: "adam-tom", outcome: "failed" },
       { episode: "episode-4", at: 790, kind: "attempt-started", challenge: "build-house-of-cards", attempt: "adam-tom-house-of-cards-3", team: "adam-tom" },
-      { episode: "episode-4", at: 839, kind: "attempt-ended", challenge: "build-house-of-cards", attempt: "adam-tom-house-of-cards-3", team: "adam-tom", outcome: "completed" },
-      { episode: "episode-4", at: 840, kind: "completed", challenge: "build-house-of-cards", team: "adam-tom" },
+      { episode: "episode-4", at: 839.9, kind: "attempt-ended", challenge: "build-house-of-cards", attempt: "adam-tom-house-of-cards-3", team: "adam-tom", outcome: "completed" },
+      { episode: "episode-4", at: 839.9, kind: "completed", challenge: "build-house-of-cards", team: "adam-tom" },
     ]);
     const state = replay(episodeEnd("episode-4"));
     expect(state.unlocks["sam-ben"].has("Osaka")).toBe(true);
@@ -753,9 +785,9 @@ describe("Season 19 timeline data", () => {
       { episode: "episode-1", at: 2850, kind: "attempt-ended", attempt: "sam-ben-batting-1", team: "sam-ben", challenge: "survive-the-batting-cage", outcome: "failed" },
       { episode: "episode-1", at: 3044, kind: "attempt-ended", attempt: "adam-tom-suikawari-1", team: "adam-tom", challenge: "play-suikawari", outcome: "failed" },
       { episode: "episode-1", at: 3082, kind: "attempt-started", attempt: "sam-ben-batting-2", team: "sam-ben", challenge: "survive-the-batting-cage" },
-      { episode: "episode-1", at: 3127, kind: "attempt-ended", attempt: "sam-ben-batting-2", team: "sam-ben", challenge: "survive-the-batting-cage", outcome: "completed" },
+      { episode: "episode-1", at: 3129.8, kind: "attempt-ended", attempt: "sam-ben-batting-2", team: "sam-ben", challenge: "survive-the-batting-cage", outcome: "completed" },
       { episode: "episode-1", at: 3339, kind: "attempt-started", attempt: "adam-tom-suikawari-2", team: "adam-tom", challenge: "play-suikawari" },
-      { episode: "episode-1", at: 3379, kind: "attempt-ended", attempt: "adam-tom-suikawari-2", team: "adam-tom", challenge: "play-suikawari", outcome: "completed" },
+      { episode: "episode-1", at: 3385.2, kind: "attempt-ended", attempt: "adam-tom-suikawari-2", team: "adam-tom", challenge: "play-suikawari", outcome: "completed" },
     ]);
   });
 });

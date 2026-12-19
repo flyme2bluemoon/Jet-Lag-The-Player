@@ -11,9 +11,11 @@ import { MAPLIBRE_COLORS } from "@/components/ui/map-colors";
 import { cn } from "@/lib/utils";
 import type { TeamTrackerState } from "./game-board";
 import { seasonNineteenTeamIds, seasonNineteenTeams } from "./team-data";
-import type {
-  SeasonNineteenPlaceId,
-  SeasonNineteenTeamId,
+import {
+  seasonNineteenPlaces,
+  type SeasonNineteenPlace,
+  type SeasonNineteenPlaceId,
+  type SeasonNineteenTeamId,
 } from "./timeline-data";
 
 const DASH_LENGTH = 1.6;
@@ -361,38 +363,48 @@ function EndpointBadge({
   scale: number;
 }) {
   return (
-    <MarkerContent className="pointer-events-none">
-      <div
-        className="flex h-6 items-center drop-shadow-sm"
-        style={{
-          transform: `scale(${scale})`,
-          transformOrigin:
-            placement === "left" ? "calc(100% - 12px) center" : "12px center",
-        }}
-      >
-        {placement === "right" && <TeamDot colors={colors} />}
+    <MarkerContent className="pointer-events-none size-6">
+      <div className="relative size-6" style={{ transform: `scale(${scale})` }}>
+        <TeamDot colors={colors} />
         <MarkerLabel
           className={cn(
+            "absolute top-0",
             placement === "left"
-              ? "-mr-3 rounded-r-none pr-3.5"
-              : "-ml-3 rounded-l-none pl-3.5",
+              ? "right-1/2 rounded-r-none pr-3.5"
+              : "left-1/2 rounded-l-none pl-3.5",
           )}
         >
           {label}
         </MarkerLabel>
-        {placement === "left" && <TeamDot colors={colors} />}
       </div>
     </MarkerContent>
   );
 }
 
-function legEndpointNames(
-  label: string,
-): [origin: string, destination: string] {
-  const [origin = label, destination = label] = label
-    .split("→")
-    .map((part) => part.trim());
-  return [origin, destination];
+function transitEndpoints(locations: Record<SeasonNineteenTeamId, TeamTrackerState>) {
+  const endpoints = new Map<
+    SeasonNineteenPlaceId,
+    { colors: string[]; placement: "left" | "right" }
+  >();
+  for (const team of seasonNineteenTeamIds) {
+    const state = locations[team];
+    if (state.kind !== "in-transit") continue;
+    const originLeft = state.route[0]![0] <= state.route.at(-1)![0];
+    for (const place of [state.from, state.transfer, state.to]) {
+      if (!place) continue;
+      const color = seasonNineteenTeams[team].mapColor;
+      const existing = endpoints.get(place);
+      if (existing) {
+        existing.colors.push(color);
+      } else {
+        endpoints.set(place, {
+          colors: [color],
+          placement: (place !== state.to) === originLeft ? "left" : "right",
+        });
+      }
+    }
+  }
+  return endpoints;
 }
 
 function routeCoordinates(route: TeamTrackerState & { kind: "in-transit" }) {
@@ -406,31 +418,17 @@ function TransitRoute({
   state,
   colors,
   dashArray,
-  markerScale,
-  occupiedEndpoints,
 }: {
   id: string;
   state: TeamTrackerState & { kind: "in-transit" };
   colors: readonly string[];
   dashArray: readonly number[];
-  markerScale: number;
-  /** Places where a team is stationary; skip endpoint badges there. */
-  occupiedEndpoints: ReadonlySet<SeasonNineteenPlaceId>;
 }) {
   const coordinates = routeCoordinates(state);
-  const origin = coordinates[0]!;
-  const destination = coordinates.at(-1)!;
-  const originPlacement = origin[0] <= destination[0] ? "left" : "right";
-  const destinationPlacement = originPlacement === "left" ? "right" : "left";
-  const [originLabel, destinationLabel] = legEndpointNames(state.label);
   const [
     baseColor = MAPLIBRE_COLORS.jetLagYellow,
     dashColor = MAPLIBRE_COLORS.contrast,
   ] = colors;
-  const markerColors = colors.length > 1 ? colors : [baseColor];
-  const showOrigin = !occupiedEndpoints.has(state.from);
-  const showDestination = !occupiedEndpoints.has(state.to);
-
   return (
     <>
       <MapRoute
@@ -451,36 +449,6 @@ function TransitRoute({
         lineCap="butt"
         interactive={false}
       />
-      {showOrigin ? (
-        <MapMarker
-          longitude={origin[0]}
-          latitude={origin[1]}
-          anchor={originPlacement === "left" ? "right" : "left"}
-          offset={[originPlacement === "left" ? 12 : -12, 0]}
-        >
-          <EndpointBadge
-            colors={markerColors}
-            label={originLabel}
-            placement={originPlacement}
-            scale={markerScale}
-          />
-        </MapMarker>
-      ) : null}
-      {showDestination ? (
-        <MapMarker
-          longitude={destination[0]}
-          latitude={destination[1]}
-          anchor={destinationPlacement === "left" ? "right" : "left"}
-          offset={[destinationPlacement === "left" ? 12 : -12, 0]}
-        >
-          <EndpointBadge
-            colors={markerColors}
-            label={destinationLabel}
-            placement={destinationPlacement}
-            scale={markerScale}
-          />
-        </MapMarker>
-      ) : null}
     </>
   );
 }
@@ -521,17 +489,7 @@ export function TeamTrackersOverlay({
     return places;
   }, [locations]);
 
-  const transitEndpointPlaces = useMemo(() => {
-    const places = new Set<SeasonNineteenPlaceId>();
-    for (const team of seasonNineteenTeamIds) {
-      const state = locations[team];
-      if (state.kind === "in-transit") {
-        places.add(state.from);
-        places.add(state.to);
-      }
-    }
-    return places;
-  }, [locations]);
+  const endpoints = useMemo(() => transitEndpoints(locations), [locations]);
 
   const sharedTransit = useMemo(() => {
     const [left, right] = seasonNineteenTeamIds;
@@ -557,8 +515,6 @@ export function TeamTrackersOverlay({
             seasonNineteenTeams["adam-tom"].mapColor,
           ]}
           dashArray={dashArray}
-          markerScale={markerScale}
-          occupiedEndpoints={stationaryPlaces}
         />
       ) : (
         seasonNineteenTeamIds.map((team) => {
@@ -571,26 +527,44 @@ export function TeamTrackersOverlay({
               state={state}
               colors={[seasonNineteenTeams[team].mapColor]}
               dashArray={dashArray}
-              markerScale={markerScale}
-              occupiedEndpoints={stationaryPlaces}
             />
           );
         })
       )}
+
+      {Array.from(endpoints, ([id, { colors, placement }]) => {
+        if (stationaryPlaces.has(id)) return null;
+        const place: SeasonNineteenPlace = seasonNineteenPlaces[id];
+        return (
+          <MapMarker
+            key={id}
+            longitude={place.coordinate[0]}
+            latitude={place.coordinate[1]}
+            anchor="center"
+          >
+            <EndpointBadge
+              colors={colors}
+              label={place.label ?? place.name}
+              placement={placement}
+              scale={markerScale}
+            />
+          </MapMarker>
+        );
+      })}
 
       {colocatedPlace ? (
         <ColocatedStationaryMarker
           locations={locations}
           markerScale={markerScale}
           showPlaceLabel={
-            showPlaceLabel || transitEndpointPlaces.has(colocatedPlace)
+            showPlaceLabel || endpoints.has(colocatedPlace)
           }
         />
       ) : (
         seasonNineteenTeamIds.map((team) => {
           const state = locations[team];
           if (state.kind !== "stationary") return null;
-          const atTransitEndpoint = transitEndpointPlaces.has(state.place);
+          const atTransitEndpoint = endpoints.has(state.place);
 
           return (
             <MapMarker

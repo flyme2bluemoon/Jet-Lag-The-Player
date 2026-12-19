@@ -40,6 +40,7 @@ export type TeamTrackerState = {
       >["mode"];
       from: SeasonNineteenPlaceId;
       to: SeasonNineteenPlaceId;
+      transfer?: SeasonNineteenPlaceId;
       route: readonly SeasonNineteenCoordinate[];
     }
 );
@@ -101,7 +102,7 @@ export const resolvePrefectureUnlocks = createTimestampProjection({
 
 /**
  * Prefectures a team currently occupies without having unlocked them.
- * Stationary places use that place's prefecture; in-transit legs use the origin.
+ * In transit, occupancy changes at a recorded crossing or on arrival.
  */
 export function resolveOccupiedOutlines(
   locations: TeamLocationsState,
@@ -127,7 +128,7 @@ function projectTeamLocation(
     if (compareTimestamps(season, event, timestamp) > 0) break;
     visible = event;
   }
-  return buildTrackerState(team, visible);
+  return buildTrackerState(team, visible, timestamp);
 }
 
 function placeLabel(place: SeasonNineteenPlace) {
@@ -146,6 +147,7 @@ const travelShapes: RouteShapes =
 function buildTrackerState(
   team: SeasonNineteenTeamId,
   event: SeasonNineteenTeamLocationEvent,
+  timestamp: SeasonNineteenTimestamp,
 ): TeamTrackerState {
   if (event.kind === "stationary") {
     const place = seasonNineteenPlaces[event.place];
@@ -168,14 +170,24 @@ function buildTrackerState(
       : travelShapes[`${event.mode}:${key}`];
   if (!route) throw new Error(`Missing Season 19 ${event.mode} route for ${key}`);
 
+  const onwardKey = `${event.to}:${event.onwardTo}`;
+  const onward = event.onwardTo && railShapes[onwardKey];
+  if (event.onwardTo && !onward) throw new Error(`Missing Season 19 train route for ${onwardKey}`);
+
+  const entry = event.prefectureEntries?.findLast(
+    (crossing) => compareTimestamps(season, timestamp, crossing) >= 0,
+  );
   return {
     team,
     kind: "in-transit",
     mode: event.mode,
     from: event.from,
-    to: event.to,
-    prefecture: from.prefecture,
-    label: `${placeLabel(from)} → ${placeLabel(to)}`,
-    route,
+    to: event.onwardTo ?? event.to,
+    transfer: event.onwardTo ? event.to : undefined,
+    prefecture: entry?.prefecture ?? from.prefecture,
+    label: (event.onwardTo ? [from, to, seasonNineteenPlaces[event.onwardTo]] : [from, to])
+      .map(placeLabel)
+      .join(" → "),
+    route: onward ? [...route, ...onward.slice(1)] : route,
   };
 }

@@ -300,6 +300,10 @@ describe("Season 19 timeline data", () => {
 
         const previous = events[index - 1]!;
         expect(compareTimestamps(season, event, previous)).toBeGreaterThan(0);
+        if (previous.kind === "stationary" && event.kind === "stationary") {
+          expect([previous.place, event.place]).toEqual(["sengan-en", "sengan-en-station"]);
+          continue;
+        }
         expect(event.kind).not.toBe(previous.kind);
 
         if (event.kind === "in-transit" && previous.kind === "stationary") {
@@ -308,6 +312,14 @@ describe("Season 19 timeline data", () => {
 
         if (event.kind === "stationary" && previous.kind === "in-transit") {
           expect(event.place).toBe(previous.to);
+          if ("prefectureEntries" in previous) {
+            let last: SeasonNineteenTimestamp = previous;
+            for (const entry of previous.prefectureEntries) {
+              expect(compareTimestamps(season, entry, last)).toBeGreaterThan(0);
+              expect(compareTimestamps(season, entry, event)).toBeLessThan(0);
+              last = entry;
+            }
+          }
         }
       }
     }
@@ -342,7 +354,11 @@ describe("Season 19 timeline data", () => {
       events.map(({ episode, at }) => ({ episode, at }));
 
     expect(seasonNineteenTimelineBoundaries).toEqual({
-      teamLocations: Object.values(seasonNineteenTeamLocations).flatMap(timestamps),
+      teamLocations: Object.values(seasonNineteenTeamLocations).flatMap((events) =>
+        timestamps(events.flatMap((event): SeasonNineteenTimestamp[] =>
+          "prefectureEntries" in event ? [event, ...event.prefectureEntries] : [event],
+        )),
+      ),
       challengeBoard: timestamps(seasonNineteenChallengeEvents),
       prefectureUnlocks: timestamps(seasonNineteenPrefectureUnlocks),
       teamHands: timestamps(seasonNineteenHandEvents),

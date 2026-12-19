@@ -22,7 +22,7 @@ sengan-en-station kagoshima-chuo-station 日豊線 鹿児島線
 kagoshima-chuo-station shin-yatsushiro-station 九州新幹線
 shin-yatsushiro-station kumamoto-station 鹿児島線
 kumamoto-station omuta-station 鹿児島線
-omuta-station hakata-station 鹿児島線
+omuta-station hakata-station 天神大牟田線 1号線(空港線)
 hakata-station kokura-station 鹿児島線
 kokura-station mojiko-station 鹿児島線
 shimonoseki-station tsuzu-station 山陽線
@@ -50,8 +50,8 @@ morioka-station hachinohe-station いわて銀河鉄道線 青い森鉄道線
 hachinohe-station shin-hakodate-hokuto-station 東北新幹線 北海道新幹線
 shin-hakodate-hokuto-station asahikawa-station 函館線 室蘭線 千歳線
 asahikawa-station wakkanai-station 宗谷線
-taniyama-station kagoshima-chuo-station 指宿枕崎線
-kagoshima-chuo-station sengan-en-station 鹿児島線 日豊線
+taniyama-station kagoshima-station 指宿枕崎線 鹿児島線
+kagoshima-station sengan-en-station 日豊線
 sengan-en-station miyazaki-station-area 日豊線
 miyazaki-station-area usuki-station 日豊線
 yawatahama-station matsuyama-station 予讃線 内子線

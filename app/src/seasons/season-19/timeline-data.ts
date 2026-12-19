@@ -35,6 +35,10 @@ export type SeasonNineteenTeamLocationEvent = SeasonNineteenTimestamp &
         mode: "train" | "shinkansen" | "bus" | "taxi" | "walking" | "ferry";
         from: SeasonNineteenPlaceId;
         to: SeasonNineteenPlaceId;
+        /** Onward train destination shown before arriving at the transfer station. */
+        onwardTo?: SeasonNineteenPlaceId;
+        /** On-screen border crossings, including intermediate prefectures, in order. */
+        prefectureEntries?: readonly (SeasonNineteenTimestamp & { prefecture: string })[];
       }
   );
 
@@ -128,17 +132,23 @@ export const seasonNineteenPlaces = {
     prefecture: "Kagoshima",
     coordinate: [130.5435, 31.58466],
   },
+  "kagoshima-station": {
+    id: "kagoshima-station",
+    name: "Kagoshima Station",
+    label: "Kagoshima",
+    prefecture: "Kagoshima",
+    coordinate: [130.56451, 31.60232],
+  },
   "sengan-en": {
     id: "sengan-en",
-    name: "Sengan-en / Kagoshima Cultural Experience",
-    label: "Sengan-en",
+    name: "Kagoshima Cultural Experience",
     prefecture: "Kagoshima",
     coordinate: [130.57663, 31.61662],
   },
   "sengan-en-station": {
     id: "sengan-en-station",
     name: "Sengan-en Station",
-    label: "Sengan-en Sta.",
+    label: "Sengan-en",
     prefecture: "Kagoshima",
     // Transit point beside Sengan-en / Iso Beach used between walking and train legs.
     coordinate: [130.5755, 31.6145],
@@ -153,28 +163,26 @@ export const seasonNineteenPlaces = {
   "kumamoto-station": {
     id: "kumamoto-station",
     name: "Kumamoto Station",
-    label: "Kumamoto Sta.",
+    label: "Kumamoto",
     prefecture: "Kumamoto",
     coordinate: [130.6897, 32.78968],
   },
-  "round1-stadium-kumamoto": {
-    id: "round1-stadium-kumamoto",
-    name: "Round1 Stadium Kumamoto",
-    label: "Round1 Kumamoto",
+  "round-1-stadium": {
+    id: "round-1-stadium",
+    name: "Round 1 Stadium",
     prefecture: "Kumamoto",
     coordinate: [130.67753, 32.78505],
   },
-  "meteo-sports-plaza": {
-    id: "meteo-sports-plaza",
-    name: "Meteo Sports Plaza",
-    label: "Meteo Sports Plaza",
+  "meteo-super-dome": {
+    id: "meteo-super-dome",
+    name: "Meteo Super Dome",
     prefecture: "Kagoshima",
     coordinate: [130.52805, 31.51681],
   },
   "taniyama-station": {
     id: "taniyama-station",
     name: "Taniyama Station",
-    label: "Taniyama Sta.",
+    label: "Taniyama",
     prefecture: "Kagoshima",
     coordinate: [130.51908, 31.52673],
   },
@@ -187,28 +195,28 @@ export const seasonNineteenPlaces = {
   "omuta-station": {
     id: "omuta-station",
     name: "Ōmuta Station",
-    label: "Ōmuta Sta.",
+    label: "Ōmuta",
     prefecture: "Fukuoka",
     coordinate: [130.4451, 33.02939],
   },
   "hakata-station": {
     id: "hakata-station",
     name: "Hakata Station",
-    label: "Hakata Sta.",
+    label: "Hakata",
     prefecture: "Fukuoka",
     coordinate: [130.4199, 33.59004],
   },
   "kokura-station": {
     id: "kokura-station",
     name: "Kokura Station",
-    label: "Kokura Sta.",
+    label: "Kokura",
     prefecture: "Fukuoka",
     coordinate: [130.8831, 33.887],
   },
   "miyazaki-station-area": {
     id: "miyazaki-station-area",
-    name: "Miyazaki Station area",
-    label: "Miyazaki Sta.",
+    name: "Miyazaki Station",
+    label: "Miyazaki",
     prefecture: "Miyazaki",
     coordinate: [131.43195, 31.91575],
   },
@@ -221,6 +229,7 @@ export const seasonNineteenPlaces = {
   "mojiko-station": {
     id: "mojiko-station",
     name: "Mojikō Station",
+    label: "Mojikō",
     prefecture: "Fukuoka",
     coordinate: [130.9614754, 33.9451155],
   },
@@ -239,12 +248,14 @@ export const seasonNineteenPlaces = {
   "shimonoseki-station": {
     id: "shimonoseki-station",
     name: "Shimonoseki Station",
+    label: "Shimonoseki",
     prefecture: "Yamaguchi",
     coordinate: [130.9217895, 33.9493851],
   },
   "usuki-station": {
     id: "usuki-station",
     name: "Usuki Station",
+    label: "Usuki",
     prefecture: "Oita",
     coordinate: [131.807899, 33.1186021],
   },
@@ -263,12 +274,14 @@ export const seasonNineteenPlaces = {
   "yawatahama-station": {
     id: "yawatahama-station",
     name: "Yawatahama Station",
+    label: "Yawatahama",
     prefecture: "Ehime",
     coordinate: [132.4359747, 33.4581242],
   },
   "tsuzu-station": {
     id: "tsuzu-station",
     name: "Tsuzu Station",
+    label: "Tsuzu",
     prefecture: "Yamaguchi",
     coordinate: [132.2049813, 34.0681847],
   },
@@ -293,6 +306,7 @@ export const seasonNineteenPlaces = {
   "hiroshima-station": {
     id: "hiroshima-station",
     name: "Hiroshima Station",
+    label: "Hiroshima",
     prefecture: "Hiroshima",
     coordinate: [132.4755766, 34.3978256],
   },
@@ -305,6 +319,7 @@ export const seasonNineteenPlaces = {
   "matsuyama-station": {
     id: "matsuyama-station",
     name: "Matsuyama Station",
+    label: "Matsuyama",
     prefecture: "Ehime",
     coordinate: [132.750762, 33.8397822],
   },
@@ -329,18 +344,21 @@ export const seasonNineteenPlaces = {
   "saijo-station": {
     id: "saijo-station",
     name: "Saijō Station",
+    label: "Saijō",
     prefecture: "Hiroshima",
     coordinate: [132.7436714, 34.4313263],
   },
   "matsuyama-city-station-area": {
     id: "matsuyama-city-station-area",
     name: "Matsuyama City Station area",
+    label: "Matsuyama City",
     prefecture: "Ehime",
     coordinate: [132.7636738, 33.8362664],
   },
   "kasaoka-station": {
     id: "kasaoka-station",
     name: "Kasaoka Station",
+    label: "Kasaoka",
     prefecture: "Okayama",
     coordinate: [133.5047114, 34.5047232],
   },
@@ -353,12 +371,14 @@ export const seasonNineteenPlaces = {
   "fukuyama-station": {
     id: "fukuyama-station",
     name: "Fukuyama Station",
+    label: "Fukuyama",
     prefecture: "Hiroshima",
     coordinate: [133.3618898, 34.4892799],
   },
   "okayama-station": {
     id: "okayama-station",
     name: "Okayama Station",
+    label: "Okayama",
     prefecture: "Okayama",
     coordinate: [133.917825, 34.6654089],
   },
@@ -377,6 +397,7 @@ export const seasonNineteenPlaces = {
   "shin-kobe-station": {
     id: "shin-kobe-station",
     name: "Shin-Kōbe Station",
+    label: "Shin-Kōbe",
     prefecture: "Hyogo",
     coordinate: [135.1958713, 34.7061386],
   },
@@ -389,12 +410,14 @@ export const seasonNineteenPlaces = {
   "sannomiya-station": {
     id: "sannomiya-station",
     name: "Sannomiya Station",
+    label: "Sannomiya",
     prefecture: "Hyogo",
     coordinate: [135.1954173, 34.6933747],
   },
   "shin-osaka-station": {
     id: "shin-osaka-station",
     name: "Shin-Ōsaka Station",
+    label: "Shin-Ōsaka",
     prefecture: "Osaka",
     coordinate: [135.5018726, 34.7340782],
   },
@@ -427,14 +450,14 @@ export const seasonNineteenPlaces = {
   "minoh-kayano-station": {
     id: "minoh-kayano-station",
     name: "Minoh-kayano Station",
-    label: "Minoh-kayano Sta.",
+    label: "Minoh-kayano",
     prefecture: "Osaka",
     coordinate: [135.48907, 34.83105],
   },
   "uzumasa-station": {
     id: "uzumasa-station",
     name: "Uzumasa Station",
-    label: "Uzumasa Sta.",
+    label: "Uzumasa",
     prefecture: "Kyoto",
     coordinate: [135.700625, 35.016955],
   },
@@ -464,7 +487,7 @@ export const seasonNineteenPlaces = {
   "kyoto-station": {
     id: "kyoto-station",
     name: "Kyoto Station",
-    label: "Kyoto Sta.",
+    label: "Kyoto",
     prefecture: "Kyoto",
     coordinate: [135.76006, 34.98619],
   },
@@ -811,6 +834,7 @@ export const seasonNineteenPlaces = {
 
 /**
  * Team location state changes at the first frame where the new state is clear.
+ * Prefecture entries follow the outline flash or first map reveal after a cut.
  * Transit destinations follow the route stated in the episode; short transfers
  * hidden by the edit are represented by the named interchange that is shown.
  */
@@ -818,13 +842,13 @@ export const seasonNineteenTeamLocations = {
   "sam-ben": [
     { ...episodeOne(0), kind: "stationary", place: "nishi-oyama-station" },
     {
-      ...episodeOne(170),
+      ...episodeOne(185),
       kind: "in-transit",
       mode: "train",
       from: "nishi-oyama-station",
       to: "kagoshima-chuo-station",
     },
-    { ...episodeOne(463), kind: "stationary", place: "kagoshima-chuo-station" },
+    { ...episodeOne(458), kind: "stationary", place: "kagoshima-chuo-station" },
     {
       ...episodeOne(589),
       kind: "in-transit",
@@ -832,81 +856,78 @@ export const seasonNineteenTeamLocations = {
       from: "kagoshima-chuo-station",
       to: "sengan-en",
     },
-    { ...episodeOne(910), kind: "stationary", place: "sengan-en" },
+    { ...episodeOne(914), kind: "stationary", place: "sengan-en" },
+    // The episode cuts directly to the platform after the cultural experience.
+    { ...episodeOne(1436), kind: "stationary", place: "sengan-en-station" },
     {
-      ...episodeOne(1426),
-      kind: "in-transit",
-      mode: "walking",
-      from: "sengan-en",
-      to: "sengan-en-station",
-    },
-    { ...episodeOne(1489), kind: "stationary", place: "sengan-en-station" },
-    {
-      ...episodeOne(1495),
+      ...episodeOne(1504),
       kind: "in-transit",
       mode: "train",
       from: "sengan-en-station",
       to: "kagoshima-chuo-station",
     },
-    { ...episodeOne(1578), kind: "stationary", place: "kagoshima-chuo-station" },
+    { ...episodeOne(1582), kind: "stationary", place: "kagoshima-chuo-station" },
     {
-      ...episodeOne(1697),
+      ...episodeOne(1699),
       kind: "in-transit",
       mode: "shinkansen",
       from: "kagoshima-chuo-station",
       to: "shin-yatsushiro-station",
+      prefectureEntries: [{ ...episodeOne(2049.1), prefecture: "Kumamoto" }],
     },
-    { ...episodeOne(2223), kind: "stationary", place: "shin-yatsushiro-station" },
+    { ...episodeOne(2221), kind: "stationary", place: "shin-yatsushiro-station" },
     {
-      ...episodeOne(2291),
+      ...episodeOne(2300),
       kind: "in-transit",
       mode: "train",
       from: "shin-yatsushiro-station",
       to: "kumamoto-station",
     },
-    { ...episodeOne(2378), kind: "stationary", place: "kumamoto-station" },
+    { ...episodeOne(2375), kind: "stationary", place: "kumamoto-station" },
     {
-      ...episodeOne(2571),
+      ...episodeOne(2575),
       kind: "in-transit",
       mode: "bus",
       from: "kumamoto-station",
-      to: "round1-stadium-kumamoto",
+      to: "round-1-stadium",
     },
-    { ...episodeOne(2736), kind: "stationary", place: "round1-stadium-kumamoto" },
+    { ...episodeOne(2737), kind: "stationary", place: "round-1-stadium" },
     {
-      ...episodeOne(3411),
+      ...episodeOne(3235),
       kind: "in-transit",
       mode: "walking",
-      from: "round1-stadium-kumamoto",
+      from: "round-1-stadium",
       to: "kumamoto-station",
     },
-    { ...episodeOne(3464), kind: "stationary", place: "kumamoto-station" },
+    { ...episodeOne(3456), kind: "stationary", place: "kumamoto-station" },
     {
-      ...episodeOne(3491),
+      ...episodeOne(3496),
       kind: "in-transit",
       mode: "train",
       from: "kumamoto-station",
       to: "omuta-station",
+      prefectureEntries: [{ ...episodeOne(3778.2), prefecture: "Fukuoka" }],
     },
     { ...episodeOne(3828), kind: "stationary", place: "omuta-station" },
     {
-      ...episodeOne(3846),
+      ...episodeOne(3843),
       kind: "in-transit",
       mode: "train",
       from: "omuta-station",
       to: "hakata-station",
+      onwardTo: "kokura-station",
     },
-    { ...episodeOne(4044), kind: "stationary", place: "hakata-station" },
+    { ...episodeOne(4041), kind: "stationary", place: "hakata-station" },
     {
-      ...episodeOne(4050),
+      ...episodeOne(4055),
       kind: "in-transit",
       mode: "train",
       from: "hakata-station",
       to: "kokura-station",
     },
-    { ...episodeOne(4314), kind: "stationary", place: "kokura-station" },
+    { ...episodeOne(4306), kind: "stationary", place: "kokura-station" },
     {
-      ...episodeTwo(108),
+      ...episodeOne(4579),
       kind: "in-transit",
       mode: "train",
       from: "kokura-station",
@@ -935,6 +956,7 @@ export const seasonNineteenTeamLocations = {
       mode: "walking",
       from: "kanmon-bridge",
       to: "kanmon-tunnel-shimonoseki-exit",
+      prefectureEntries: [{ ...episodeTwo(715), prefecture: "Yamaguchi" }],
     },
     {
       ...episodeTwo(807),
@@ -1019,6 +1041,7 @@ export const seasonNineteenTeamLocations = {
       mode: "train",
       from: "tsuzu-station",
       to: "hiroshima-station",
+      prefectureEntries: [{ ...episodeTwo(2914.7), prefecture: "Hiroshima" }],
     },
     {
       ...episodeTwo(2939),
@@ -1066,7 +1089,8 @@ export const seasonNineteenTeamLocations = {
       kind: "in-transit",
       mode: "train",
       from: "saijo-station",
-      to: "kasaoka-station"
+      to: "kasaoka-station",
+      prefectureEntries: [{ ...episodeThree(467.6), prefecture: "Okayama" }],
     },
     {
       ...episodeThree(489),
@@ -1114,7 +1138,11 @@ export const seasonNineteenTeamLocations = {
       kind: "in-transit",
       mode: "shinkansen",
       from: "fukuyama-station",
-      to: "shin-kobe-station"
+      to: "shin-kobe-station",
+      prefectureEntries: [
+        { ...episodeThree(1582.1), prefecture: "Okayama" },
+        { ...episodeThree(1963.4), prefecture: "Hyogo" },
+      ],
     },
     {
       ...episodeThree(2042),
@@ -1162,7 +1190,8 @@ export const seasonNineteenTeamLocations = {
       kind: "in-transit",
       mode: "train",
       from: "sannomiya-station",
-      to: "shin-osaka-station"
+      to: "shin-osaka-station",
+      prefectureEntries: [{ ...episodeThree(3129.9), prefecture: "Osaka" }],
     },
     {
       ...episodeThree(3140),
@@ -1243,6 +1272,7 @@ export const seasonNineteenTeamLocations = {
       mode: "train",
       from: "shin-osaka-station",
       to: "kyoto-station",
+      prefectureEntries: [{ ...episodeFour(1619), prefecture: "Kyoto" }],
     },
     { ...episodeFour(1687), kind: "stationary", place: "kyoto-station" },
     {
@@ -1271,6 +1301,10 @@ export const seasonNineteenTeamLocations = {
       mode: "shinkansen",
       from: "kyoto-station",
       to: "gifu-hashima-station",
+      prefectureEntries: [
+        { ...episodeFive(436), prefecture: "Shiga" },
+        { ...episodeFive(568.4), prefecture: "Gifu" },
+      ],
     },
     { ...episodeFive(637), kind: "stationary", place: "gifu-hashima-station" },
     {
@@ -1291,6 +1325,7 @@ export const seasonNineteenTeamLocations = {
       mode: "taxi",
       from: "kiso-river-shinkansen-bridge",
       to: "inuyama-castle",
+      prefectureEntries: [{ ...episodeFive(1708.7), prefecture: "Aichi" }],
     },
     { ...episodeFive(1738), kind: "stationary", place: "inuyama-castle" },
     {
@@ -1299,6 +1334,7 @@ export const seasonNineteenTeamLocations = {
       mode: "taxi",
       from: "inuyama-castle",
       to: "gifu-hashima-station",
+      prefectureEntries: [{ ...episodeFive(2754), prefecture: "Gifu" }],
     },
     { ...episodeFive(2762), kind: "stationary", place: "gifu-hashima-station" },
     {
@@ -1307,6 +1343,11 @@ export const seasonNineteenTeamLocations = {
       mode: "shinkansen",
       from: "gifu-hashima-station",
       to: "shin-yokohama-station",
+      prefectureEntries: [
+        { ...episodeSix(178.6), prefecture: "Aichi" },
+        { ...episodeSix(271.3), prefecture: "Shizuoka" },
+        { ...episodeSix(798.2), prefecture: "Kanagawa" },
+      ],
     },
     { ...episodeSix(846), kind: "stationary", place: "shin-yokohama-station" },
     {
@@ -1339,6 +1380,7 @@ export const seasonNineteenTeamLocations = {
       mode: "train",
       from: "kannai-station",
       to: "tokyo-station",
+      prefectureEntries: [{ ...episodeSix(1922), prefecture: "Tokyo" }],
     },
     { ...episodeSix(1950), kind: "stationary", place: "tokyo-station" },
     {
@@ -1391,6 +1433,11 @@ export const seasonNineteenTeamLocations = {
       mode: "train",
       from: "ikebukuro-station",
       to: "utsunomiya-station",
+      prefectureEntries: [
+        { ...episodeSix(2611.9), prefecture: "Saitama" },
+        { ...episodeSix(2739.9), prefecture: "Ibaraki" },
+        { ...episodeSix(2882.2), prefecture: "Tochigi" },
+      ],
     },
     { ...episodeSix(2977), kind: "stationary", place: "utsunomiya-station" },
     {
@@ -1415,6 +1462,7 @@ export const seasonNineteenTeamLocations = {
       mode: "shinkansen",
       from: "utsunomiya-station",
       to: "fukushima-station",
+      prefectureEntries: [{ ...episodeSeven(699.1), prefecture: "Fukushima" }],
     },
     { ...episodeSeven(872), kind: "stationary", place: "fukushima-station" },
     {
@@ -1443,6 +1491,7 @@ export const seasonNineteenTeamLocations = {
       mode: "train",
       from: "fukushima-station",
       to: "sendai-station",
+      prefectureEntries: [{ ...episodeSeven(1619.1), prefecture: "Miyagi" }],
     },
     { ...episodeSeven(1866), kind: "stationary", place: "sendai-station" },
     {
@@ -1451,6 +1500,7 @@ export const seasonNineteenTeamLocations = {
       mode: "train",
       from: "sendai-station",
       to: "ichinoseki-station",
+      prefectureEntries: [{ ...episodeSeven(2302.7), prefecture: "Iwate" }],
     },
     { ...episodeSeven(2625), kind: "stationary", place: "ichinoseki-station" },
     {
@@ -1467,6 +1517,7 @@ export const seasonNineteenTeamLocations = {
       mode: "train",
       from: "morioka-station",
       to: "hachinohe-station",
+      prefectureEntries: [{ ...finale(152.7), prefecture: "Aomori" }],
     },
     { ...finale(165), kind: "stationary", place: "hachinohe-station" },
     {
@@ -1491,6 +1542,7 @@ export const seasonNineteenTeamLocations = {
       mode: "shinkansen",
       from: "hachinohe-station",
       to: "shin-hakodate-hokuto-station",
+      prefectureEntries: [{ ...finale(1534.2), prefecture: "Hokkaido" }],
     },
     {
       ...finale(1647),
@@ -1518,7 +1570,7 @@ export const seasonNineteenTeamLocations = {
   "adam-tom": [
     { ...episodeOne(0), kind: "stationary", place: "nishi-oyama-station" },
     {
-      ...episodeOne(170),
+      ...episodeOne(185),
       kind: "in-transit",
       mode: "train",
       from: "nishi-oyama-station",
@@ -1530,35 +1582,35 @@ export const seasonNineteenTeamLocations = {
       kind: "in-transit",
       mode: "taxi",
       from: "kagoshima-chuo-station",
-      to: "meteo-sports-plaza",
+      to: "meteo-super-dome",
     },
-    { ...episodeOne(1756), kind: "stationary", place: "meteo-sports-plaza" },
+    { ...episodeOne(1756), kind: "stationary", place: "meteo-super-dome" },
     {
-      ...episodeOne(1806),
+      ...episodeOne(1793),
       kind: "in-transit",
       mode: "walking",
-      from: "meteo-sports-plaza",
+      from: "meteo-super-dome",
       to: "taniyama-station",
     },
-    { ...episodeOne(1864), kind: "stationary", place: "taniyama-station" },
+    { ...episodeOne(1870), kind: "stationary", place: "taniyama-station" },
     {
       ...episodeOne(1892),
       kind: "in-transit",
       mode: "train",
       from: "taniyama-station",
-      to: "kagoshima-chuo-station",
+      to: "kagoshima-station",
     },
-    { ...episodeOne(2149), kind: "stationary", place: "kagoshima-chuo-station" },
+    { ...episodeOne(2149), kind: "stationary", place: "kagoshima-station" },
     {
-      ...episodeOne(2703),
+      ...episodeOne(2713),
       kind: "in-transit",
       mode: "train",
-      from: "kagoshima-chuo-station",
+      from: "kagoshima-station",
       to: "sengan-en-station",
     },
     { ...episodeOne(2927), kind: "stationary", place: "sengan-en-station" },
     {
-      ...episodeOne(2928),
+      ...episodeOne(2930),
       kind: "in-transit",
       mode: "walking",
       from: "sengan-en-station",
@@ -1566,23 +1618,24 @@ export const seasonNineteenTeamLocations = {
     },
     { ...episodeOne(2984), kind: "stationary", place: "iso-beach" },
     {
-      ...episodeOne(3408),
+      ...episodeOne(3403),
       kind: "in-transit",
       mode: "walking",
       from: "iso-beach",
       to: "sengan-en-station",
     },
-    { ...episodeOne(3523), kind: "stationary", place: "sengan-en-station" },
+    { ...episodeOne(3511), kind: "stationary", place: "sengan-en-station" },
     {
-      ...episodeOne(3601),
+      ...episodeOne(3606),
       kind: "in-transit",
       mode: "train",
       from: "sengan-en-station",
       to: "miyazaki-station-area",
+      prefectureEntries: [{ ...episodeOne(3759.5), prefecture: "Miyazaki" }],
     },
-    { ...episodeOne(3962), kind: "stationary", place: "miyazaki-station-area" },
+    { ...episodeOne(3953), kind: "stationary", place: "miyazaki-station-area" },
     {
-      ...episodeOne(4678),
+      ...episodeOne(4686),
       kind: "in-transit",
       mode: "taxi",
       from: "miyazaki-station-area",
@@ -1607,6 +1660,7 @@ export const seasonNineteenTeamLocations = {
       mode: "train",
       from: "miyazaki-station-area",
       to: "usuki-station",
+      prefectureEntries: [{ ...episodeTwo(907.7), prefecture: "Oita" }],
     },
     {
       ...episodeTwo(945),
@@ -1631,6 +1685,7 @@ export const seasonNineteenTeamLocations = {
       mode: "ferry",
       from: "usuki-port",
       to: "yawatahama-port",
+      prefectureEntries: [{ ...episodeTwo(1899.9), prefecture: "Ehime" }],
     },
     {
       ...episodeTwo(1950),
@@ -1738,7 +1793,11 @@ export const seasonNineteenTeamLocations = {
       kind: "in-transit",
       mode: "train",
       from: "matsuyama-station",
-      to: "okayama-station"
+      to: "okayama-station",
+      prefectureEntries: [
+        { ...episodeThree(887.6), prefecture: "Kagawa" },
+        { ...episodeThree(1458.4), prefecture: "Okayama" },
+      ],
     },
     {
       ...episodeThree(1566),
@@ -1786,7 +1845,11 @@ export const seasonNineteenTeamLocations = {
       kind: "in-transit",
       mode: "shinkansen",
       from: "okayama-station",
-      to: "shin-osaka-station"
+      to: "shin-osaka-station",
+      prefectureEntries: [
+        { ...episodeThree(2994), prefecture: "Hyogo" },
+        { ...episodeThree(3132.7), prefecture: "Osaka" },
+      ],
     },
     {
       ...episodeThree(3206),
@@ -1843,6 +1906,7 @@ export const seasonNineteenTeamLocations = {
       mode: "train",
       from: "shin-osaka-station",
       to: "uzumasa-station",
+      prefectureEntries: [{ ...episodeFour(1555.8), prefecture: "Kyoto" }],
     },
     { ...episodeFour(1625), kind: "stationary", place: "uzumasa-station" },
     {
@@ -1895,6 +1959,7 @@ export const seasonNineteenTeamLocations = {
       mode: "train",
       from: "kyoto-station",
       to: "hieizan-sakamoto-station",
+      prefectureEntries: [{ ...episodeFive(490.4), prefecture: "Shiga" }],
     },
     {
       ...episodeFive(508),
@@ -1975,6 +2040,7 @@ export const seasonNineteenTeamLocations = {
       mode: "train",
       from: "hieizan-sakamoto-station",
       to: "tsuruga-station",
+      prefectureEntries: [{ ...episodeFive(2398.2), prefecture: "Fukui" }],
     },
     { ...episodeFive(2429), kind: "stationary", place: "tsuruga-station" },
     {
@@ -1983,6 +2049,7 @@ export const seasonNineteenTeamLocations = {
       mode: "shinkansen",
       from: "tsuruga-station",
       to: "kanazawa-station",
+      prefectureEntries: [{ ...episodeSix(110.2), prefecture: "Ishikawa" }],
     },
     { ...episodeSix(209), kind: "stationary", place: "kanazawa-station" },
     {
@@ -2007,6 +2074,7 @@ export const seasonNineteenTeamLocations = {
       mode: "taxi",
       from: "kanazawa-station",
       to: "suganuma-gassho-zukuri-village",
+      prefectureEntries: [{ ...episodeSix(924.7), prefecture: "Toyama" }],
     },
     {
       ...episodeSix(1128),
@@ -2031,6 +2099,7 @@ export const seasonNineteenTeamLocations = {
       mode: "bus",
       from: "gokayama-suganuma-bus-stop",
       to: "kanazawa-station",
+      prefectureEntries: [{ ...episodeSix(2545.5), prefecture: "Ishikawa" }],
     },
     { ...episodeSix(2560), kind: "stationary", place: "kanazawa-station" },
     {
@@ -2039,6 +2108,7 @@ export const seasonNineteenTeamLocations = {
       mode: "train",
       from: "kanazawa-station",
       to: "toyama-station",
+      prefectureEntries: [{ ...episodeSix(2886.8), prefecture: "Toyama" }],
     },
     { ...episodeSix(2916), kind: "stationary", place: "toyama-station" },
     {
@@ -2055,6 +2125,7 @@ export const seasonNineteenTeamLocations = {
       mode: "train",
       from: "tomari-station",
       to: "ichiburi-station",
+      prefectureEntries: [{ ...episodeSix(4010.5), prefecture: "Niigata" }],
     },
     { ...episodeSix(4030), kind: "stationary", place: "ichiburi-station" },
     {
@@ -2079,6 +2150,7 @@ export const seasonNineteenTeamLocations = {
       mode: "train",
       from: "niigata-station",
       to: "amarume-station",
+      prefectureEntries: [{ ...episodeSeven(2154.2), prefecture: "Yamagata" }],
     },
     { ...episodeSeven(2162), kind: "stationary", place: "amarume-station" },
     {
@@ -2111,6 +2183,7 @@ export const seasonNineteenTeamLocations = {
       mode: "train",
       from: "sakata-station",
       to: "kisakata-station",
+      prefectureEntries: [{ ...episodeSeven(3587.7), prefecture: "Akita" }],
     },
     { ...episodeSeven(3640), kind: "stationary", place: "kisakata-station" },
     {
@@ -2143,6 +2216,7 @@ export const seasonNineteenTeamLocations = {
       mode: "train",
       from: "akita-station",
       to: "shin-aomori-station",
+      prefectureEntries: [{ ...finale(1447.2), prefecture: "Aomori" }],
     },
     { ...finale(1583), kind: "stationary", place: "shin-aomori-station" },
     {
@@ -2151,6 +2225,7 @@ export const seasonNineteenTeamLocations = {
       mode: "shinkansen",
       from: "shin-aomori-station",
       to: "shin-hakodate-hokuto-station",
+      prefectureEntries: [{ ...finale(2172.2), prefecture: "Hokkaido" }],
     },
     {
       ...finale(2189),
@@ -4372,7 +4447,11 @@ export const seasonNineteenHandEvents = [
 /** Independent boundary sets for the dashboard's future timestamp projections. */
 export const seasonNineteenTimelineBoundaries = {
   teamLocations: Object.values(seasonNineteenTeamLocations).flatMap((events) =>
-    events.map(({ episode, at }) => ({ episode, at })),
+    events
+      .flatMap((event): SeasonNineteenTimestamp[] =>
+        "prefectureEntries" in event ? [event, ...event.prefectureEntries] : [event],
+      )
+      .map(({ episode, at }) => ({ episode, at })),
   ),
   challengeBoard: seasonNineteenChallengeEvents.map(({ episode, at }) => ({
     episode,

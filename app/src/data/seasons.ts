@@ -278,7 +278,7 @@ export const seasons = [
         ],
       },
       {
-        label: "Travel routes",
+        label: "Japan",
         parts: [
           "Road, walking and ferry routes adapted from © ",
           { text: "OpenStreetMap contributors", href: "https://www.openstreetmap.org/copyright" },
@@ -286,25 +286,14 @@ export const seasons = [
           { text: "ODbL 1.0", href: "https://opendatacommons.org/licenses/odbl/1-0/" },
           ") using ",
           { text: "OSRM", href: "https://routing.openstreetmap.de/" },
-          ". Bus and taxi paths are estimates.",
-        ],
-      },
-      {
-        label: "Railways",
-        parts: [
-          "Adapted from ",
+          ". Bus and taxi paths are estimates. Railway data adapted from ",
           {
             text: "MLIT National Land Numerical Information, Railway (2024)",
             href: "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2024.html",
           },
           " under ",
           { text: "CC BY 4.0", href: "https://creativecommons.org/licenses/by/4.0/" },
-          ". Sections joined, clipped and simplified for the Game Board.",
-        ],
-      },
-      {
-        label: "Japan",
-        parts: [
+          ". Sections joined, clipped and simplified for the Game Board. ",
           {
             text: "Prefecture boundary data from geoBoundaries",
             href: "https://www.geoboundaries.org/",
@@ -314,7 +303,7 @@ export const seasons = [
             text: "Open Data Commons Open Database License 1.0",
             href: "https://opendatacommons.org/licenses/odbl/1-0/",
           },
-          " and modified for this application; the national outline is dissolved from that prefecture set",
+          " and modified for this application. The national outline is dissolved from that prefecture set.",
         ],
       },
     ],

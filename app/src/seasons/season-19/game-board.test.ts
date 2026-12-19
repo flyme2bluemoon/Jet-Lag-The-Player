@@ -4,6 +4,8 @@ import {
   resolvePrefectureUnlocks,
   resolveTeamLocations,
 } from "./game-board";
+import { seasonNineteenTeamIds } from "./team-data";
+import { seasonNineteenPlaces, seasonNineteenTeamLocations } from "./timeline-data";
 
 describe("Season 19 game board projections", () => {
   it("starts both teams stationary at Nishi-Ōyama in unlocked Kagoshima", () => {
@@ -28,7 +30,7 @@ describe("Season 19 game board projections", () => {
     expect(outlines["adam-tom"]).toBe("Kagoshima");
   });
 
-  it("shows in-transit routes between place coordinates", () => {
+  it("follows the Ibusuki coast before turning west toward Kagoshima", () => {
     const locations = resolveTeamLocations({ episode: "episode-1", at: 200 });
     const samBen = locations["sam-ben"];
 
@@ -39,10 +41,40 @@ describe("Season 19 game board projections", () => {
       to: "kagoshima-chuo-station",
       prefecture: "Kagoshima",
     });
-    expect(samBen.route).toEqual([
-      [130.57646, 31.1903],
-      [130.5435, 31.58466],
-    ]);
+    expect(samBen.route.some(([lon, lat]) => lon > 130.62 && lat < 31.26)).toBe(true);
+    expect(samBen.route.some(([lon, lat]) => lon < 130.51 && lat > 31.45)).toBe(true);
+  });
+
+  it("connects every transit event to its place pins along a mapped route", () => {
+    for (const team of seasonNineteenTeamIds) {
+      for (const event of seasonNineteenTeamLocations[team]) {
+        if (event.kind !== "in-transit") continue;
+        const state = resolveTeamLocations(event)[team];
+        expect(state.kind).toBe("in-transit");
+        if (state.kind !== "in-transit") continue;
+        expect(state.route[0]).toEqual(seasonNineteenPlaces[event.from].coordinate);
+        expect(state.route.at(-1)).toEqual(seasonNineteenPlaces[event.to].coordinate);
+        expect(state.route.length).toBeGreaterThan(2);
+      }
+    }
+  });
+
+  it("takes the ferry out of Usuki Bay without driving up to Saganoseki", () => {
+    const trip = resolveTeamLocations({ episode: "episode-2", at: 1003 })["adam-tom"];
+    expect(trip.kind).toBe("in-transit");
+    if (trip.kind !== "in-transit") return;
+    expect(trip.mode).toBe("ferry");
+    expect(trip.route.some(([lon, lat]) => lon < 131.9 && lat > 33.2)).toBe(false);
+    expect(trip.route.some(([lon, lat]) => lon > 132.3 && lat > 33.43)).toBe(true);
+  });
+
+  it("uses the expressway corridor on both Suganuma trips", () => {
+    for (const at of [791, 2408]) {
+      const trip = resolveTeamLocations({ episode: "episode-6", at })["adam-tom"];
+      expect(trip.kind).toBe("in-transit");
+      if (trip.kind !== "in-transit") continue;
+      expect(trip.route.some(([lon, lat]) => lon > 136.89 && lat > 36.62)).toBe(true);
+    }
   });
 
   it("projects complete tracker states throughout Episode 3", () => {

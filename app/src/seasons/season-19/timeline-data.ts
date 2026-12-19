@@ -252,7 +252,7 @@ export const seasonNineteenPlaces = {
     id: "usuki-port",
     name: "Usuki Port",
     prefecture: "Oita",
-    coordinate: [131.8105296, 33.1264865],
+    coordinate: [131.816831, 33.123195],
   },
   "yawatahama-port": {
     id: "yawatahama-port",
@@ -436,7 +436,7 @@ export const seasonNineteenPlaces = {
     name: "Uzumasa Station",
     label: "Uzumasa Sta.",
     prefecture: "Kyoto",
-    coordinate: [135.7111, 35.013],
+    coordinate: [135.700625, 35.016955],
   },
   "saga-arashiyama-station": {
     id: "saga-arashiyama-station",

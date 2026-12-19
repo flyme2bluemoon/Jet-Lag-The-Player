@@ -13,6 +13,8 @@ import {
   type SeasonNineteenTeamLocationEvent,
   type SeasonNineteenTimestamp,
 } from "./timeline-data";
+import travelRoutes from "./travel-routes.json";
+import railRoutes from "./rail-routes.json";
 import { seasonNineteenTeamIds } from "./team-data";
 
 const season = {
@@ -132,6 +134,15 @@ function placeLabel(place: SeasonNineteenPlace) {
   return place.label ?? place.name;
 }
 
+// Rail uses MLIT sections. Other modes use OpenStreetMap directions, keyed
+// by mode because the same places can be connected by different networks.
+type RouteShapes = Readonly<Record<string, readonly SeasonNineteenCoordinate[]>>;
+const railShapes: RouteShapes =
+  railRoutes as Record<keyof typeof railRoutes, [number, number][]>;
+
+const travelShapes: RouteShapes =
+  travelRoutes as Record<keyof typeof travelRoutes, [number, number][]>;
+
 function buildTrackerState(
   team: SeasonNineteenTeamId,
   event: SeasonNineteenTeamLocationEvent,
@@ -150,6 +161,13 @@ function buildTrackerState(
 
   const from = seasonNineteenPlaces[event.from];
   const to = seasonNineteenPlaces[event.to];
+  const key = `${event.from}:${event.to}`;
+  const route =
+    event.mode === "train" || event.mode === "shinkansen"
+      ? railShapes[key]
+      : travelShapes[`${event.mode}:${key}`];
+  if (!route) throw new Error(`Missing Season 19 ${event.mode} route for ${key}`);
+
   return {
     team,
     kind: "in-transit",
@@ -158,6 +176,6 @@ function buildTrackerState(
     to: event.to,
     prefecture: from.prefecture,
     label: `${placeLabel(from)} → ${placeLabel(to)}`,
-    route: [from.coordinate, to.coordinate],
+    route,
   };
 }

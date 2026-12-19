@@ -278,6 +278,31 @@ export const seasons = [
         ],
       },
       {
+        label: "Travel routes",
+        parts: [
+          "Road, walking and ferry routes adapted from © ",
+          { text: "OpenStreetMap contributors", href: "https://www.openstreetmap.org/copyright" },
+          " (",
+          { text: "ODbL 1.0", href: "https://opendatacommons.org/licenses/odbl/1-0/" },
+          ") using ",
+          { text: "OSRM", href: "https://routing.openstreetmap.de/" },
+          ". Bus and taxi paths are estimates.",
+        ],
+      },
+      {
+        label: "Railways",
+        parts: [
+          "Adapted from ",
+          {
+            text: "MLIT National Land Numerical Information, Railway (2024)",
+            href: "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N02-2024.html",
+          },
+          " under ",
+          { text: "CC BY 4.0", href: "https://creativecommons.org/licenses/by/4.0/" },
+          ". Sections joined, clipped and simplified for the Game Board.",
+        ],
+      },
+      {
         label: "Japan",
         parts: [
           {

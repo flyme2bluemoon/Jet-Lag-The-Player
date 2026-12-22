@@ -3,7 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it } from "vitest";
 import { ChallengesBoardCard } from "./challenges-board-card";
 import { resolveChallengesBoard } from "./challenges-board";
-import { seasonNineteenChallengeEvents } from "./timeline-data";
+import { resolveActiveChallenges } from "./active-challenges";
+import { challengeDescriptionChanges, seasonNineteenChallengeEvents } from "./timeline-data";
 
 const at = (seconds: number) => resolveChallengesBoard({ episode: "episode-1", at: seconds });
 
@@ -47,5 +48,33 @@ it("renders the visible challenge titles and card-pull rewards", () => {
     expect(slots).not.toContain("Empty slot");
     expect(slots.match(/>\?<\/span>/g)).toHaveLength(5 - at(seconds).length);
     expect(slots.match(/data-slot="skeleton"/g)).toHaveLength(2 * (5 - at(seconds).length));
+  }
+});
+
+it("keeps the Landscapes reveal intact until the Episode 3 graphic", () => {
+  const landscape = (episode: "episode-2" | "episode-3", at: number) =>
+    resolveChallengesBoard({ episode, at }).find((card) => card.id === "hide-at-japan-landscape");
+  const reveal = landscape("episode-2", 1194);
+  expect(reveal?.description).toContain("one partner must generate a number 2-10.");
+  expect(landscape("episode-3", 540)?.description).toContain("must secretly generate");
+  expect(landscape("episode-2", 1194)).toEqual(reveal);
+});
+
+it("updates the board and active attempts when a revised graphic appears, including on seek", () => {
+  for (const change of challengeDescriptionChanges) {
+    const { episode, at, challenge, description } = change;
+    const before = { episode, at: at - 0.1 };
+    const read = (timestamp: typeof before) =>
+      resolveChallengesBoard(timestamp).find((card) => card.id === challenge)?.description;
+    const original = read(before);
+    expect(original, challenge).toBeDefined();
+    expect(original, challenge).not.toBe(description);
+    expect(read(change), challenge).toBe(description);
+    for (const attempt of resolveActiveChallenges(change)) {
+      if (attempt.challenge.id === challenge) {
+        expect(attempt.challenge.description).toBe(description);
+      }
+    }
+    expect(read(before), challenge).toBe(original);
   }
 });

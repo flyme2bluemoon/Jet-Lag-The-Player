@@ -1,9 +1,10 @@
 import { seasonNineteen } from "@/data/season-19";
 import { isReleasedEpisode } from "@/data/season-types";
 import { compareTimestamps, createTimestampProjection } from "@/lib/timestamps";
+import { resolveChallenge } from "./challenge-descriptions";
 import {
   seasonNineteenChallengeEvents,
-  seasonNineteenChallenges,
+  challengeDescriptionChanges,
   type SeasonNineteenChallengeId,
 } from "./timeline-data";
 
@@ -16,7 +17,7 @@ const boardEvents = seasonNineteenChallengeEvents.filter(
 
 export const resolveChallengesBoard = createTimestampProjection({
   season,
-  boundaries: boardEvents,
+  boundaries: [...boardEvents, ...challengeDescriptionChanges],
   project: (timestamp) => {
     const visible = new Set<SeasonNineteenChallengeId>();
     for (const event of boardEvents) {
@@ -24,6 +25,6 @@ export const resolveChallengesBoard = createTimestampProjection({
       if (event.kind === "revealed") visible.add(event.challenge);
       else visible.delete(event.challenge);
     }
-    return [...visible].map((id) => seasonNineteenChallenges[id]);
+    return [...visible].map((id) => resolveChallenge(id, timestamp));
   },
 });

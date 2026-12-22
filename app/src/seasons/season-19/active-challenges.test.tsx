@@ -30,8 +30,9 @@ it("tracks concurrent attempts across teams and keeps unfinished ones open", () 
     "adam-tom-suikawari-1",
     "sam-ben-batting-1",
   ]);
-  expect(at(2850)).toBe(at(2561));
-  expect(at(3044)).toBe(at(2561));
+  expect(at(2797)).toBe(at(2561));
+  expect(at(2798)[1].challenge.description).toContain("You may not practice");
+  expect(at(3044)).toBe(at(2798));
   expect(at(3082).map((attempt) => attempt.id)).toEqual([
     "adam-tom-suikawari-1",
     "sam-ben-batting-2",

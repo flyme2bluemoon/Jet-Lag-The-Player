@@ -2311,21 +2311,21 @@ export const seasonNineteenChallenges = {
     id: "survive-the-batting-cage",
     title: "Survive the Batting Cage",
     description:
-      "Visit a batting cage and hit at least three out of five pitches. If you fail, you must wait 10 minutes before trying again. You may not practice.",
+      "Visit a batting cage and hit at least three out of five pitches.",
     cardPulls: 2,
   },
   "japan-scavenger-hunt": {
     id: "japan-scavenger-hunt",
     title: "Complete the Japan Scavenger Hunt",
     description:
-      "After disembarking at any station, and without using your phone, find eight of the following: a convenience store, a torii gate, any depiction of Totoro, plastic food, a photo booth, anything high-vis, a koi fish, a boat, a manhole cover, and bamboo. You have one hour. If you fail, you may retry at a new station.",
+      "After disembarking at any station, and without using your phone, find eight of the following: a convenience store, a torii gate, any depiction of Totoro, plastic food, a photo booth, anything high-vis, a koi fish, a boat, a manhole cover, bamboo. You have one hour. If you fail, you may retry at a new station.",
     cardPulls: 2,
   },
   "play-suikawari": {
     id: "play-suikawari",
     title: "Play Suikawari at the Beach",
     description:
-      "Go to any beach. Starting 30 feet away from your watermelon, your partner must spin of their own accord, stopping after 20 seconds. They then must hit the watermelon within 40 seconds of ceasing spinning. Your partner may say three words, but may not move or touch you. If you fail, you must wait 10 minutes before trying again.",
+      "Suikawari is a Japanese game, typically played at the beach, wherein a person is blindfolded, spun around, and then must destroy a watermelon with a stick, being guided by instructions from someone else. Go to any beach. Starting 30 feet away from your watermelon, your partner must spin of their own accord, stopping after 20 seconds. They then must hit the watermelon within 40 seconds of ceasing spinning. Your partner may say three words, but may not move or touch you. If you fail, you must wait 10 minutes before trying again.",
     cardPulls: 2,
   },
   "show-one-monkey": {
@@ -2339,49 +2339,49 @@ export const seasonNineteenChallenges = {
     id: "find-prefectural-bird",
     title: "Find Your Prefectural Bird",
     description:
-      "Each prefecture of Japan has an official prefectural bird. Find and photograph your prefecture's bird, and verify its identity with a birdwatching app.",
+      "Each prefecture of Japan has an official prefectural bird. Find and photograph your prefecture’s bird, and verify its identity with a birdwatching app.",
     cardPulls: 2,
   },
   "flip-remarkable-water": {
     id: "flip-remarkable-water",
     title: "Flip One of Japan's 100 Remarkable Waters",
     description:
-      "Visit any of the 100 Remarkable Waters of Japan with a water bottle. Fill the bottle with any amount of the remarkable water, then flip the bottle and have it land upright. If you fail, you must wait five minutes before trying again.",
+      "Visit any of the 100 Remarkable Waters of Japan with a water bottle. Fill the bottle up with any amount of the remarkable water. Flip the bottle and have it land upright. If you fail, you must wait 5 minutes before trying again.",
     cardPulls: 2,
   },
   "answer-riddle-under-bridge": {
     id: "answer-riddle-under-bridge",
     title: "Answer a Riddle Under a Big Bridge",
     description:
-      "Correctly answer Tristan's riddle while standing under a bridge longer than 400 meters. If you fail, this challenge cannot be reattempted by your team.",
+      "Correctly answer Tristan’s riddle while standing under a bridge longer than 400 meters. If you fail, this challenge cannot be reattempted by your team.",
     cardPulls: 2,
   },
   "find-a-clam": {
     id: "find-a-clam",
     title: "Find a Clam",
     description:
-      "It's peak clam season in Japan! Clam-digging, or shiohigari, is a springtime tradition in Japan. Go to a beach and dig up a clam!",
+      "It’s peak clam season in Japan! Clam-digging, or shiohigari, is a springtime tradition in Japan. Go to a beach and dig up a clam!",
     cardPulls: 4,
   },
   "catvenger-hunt-part-deux": {
     id: "catvenger-hunt-part-deux",
     title: "Catvenger Hunt Part Deux",
     description:
-      "Before leaving the prefecture, find four of these five cats. They must be different cats: a meowing cat; a cat that is licking itself; a cat that is touching you (you may not get closer than one foot from the cat to begin this; the cat must cover the remaining one foot); a cat that is all one color; a cat that is being pet by someone who is not you or your partner.",
+      "Before leaving the prefecture, find four of these five cats. They must be different cats:\n• A meowing cat\n• A cat that is licking itself\n• A cat that is touching you\n• A cat that is all one color\n• A cat that is being pet by someone who is not you or your partner",
     cardPulls: 1,
   },
   "hide-at-japan-landscape": {
     id: "hide-at-japan-landscape",
     title: "Hide at One of the 100 Landscapes of Japan",
     description:
-      "At one of the 100 Landscapes of Japan, one partner must secretly generate a number 2–10, representing minutes. They must then hide in a place where they believe it will take their partner that amount of time to find them, without the seeker knowing the target time. You get a one-minute margin of error on each side, and may make an attempt every 10 minutes.",
+      "At one of the 100 Landscapes of Japan, one partner must generate a number 2-10. They must then hide in a place where they believe it will take their partner that amount of time to find them. You get a one minute margin of error on each side, and may make an attempt every 10 minutes.",
     cardPulls: 2,
   },
   "taste-rice-at-rice-field": {
     id: "taste-rice-at-rice-field",
     title: "Taste Rice at a Rice Field",
     description:
-      "Bring rice to a field of rice terraces. One team member will randomly generate a number from 3–20 grains and feed them to their teammate, who is blindfolded. They must correctly determine the number of grains in their mouth. If they fail, you must wait 10 minutes before trying again.",
+      "Visit a field of rice terraces. One team member will randomly generate a number of grains and feed them to their teammate, who is blindfolded. They must correctly determine the number of grains in their mouth. If they fail, you must wait 10 minutes before trying again.",
     cardPulls: 3,
   },
   "get-recognized": {
@@ -2395,109 +2395,109 @@ export const seasonNineteenChallenges = {
     id: "taste-test-strawberries",
     title: "Taste Test Strawberries",
     description:
-      "It's strawberry season! At a strawberry farm, pick three strawberries based on appearance and predict how your blindfolded partner will rank them based on taste. If you do not match, you must wait 30 minutes before trying again.",
+      "It’s strawberry season! At a strawberry farm, pick three strawberries based on appearance and predict how your blindfolded partner will rank them based on taste. If you do not match, you must wait 30 minutes before trying again.",
     cardPulls: 2,
   },
   "spot-partner-from-ropeway": {
     id: "spot-partner-from-ropeway",
     title: "Spot Your Partner from a Ropeway",
-    description: "One player must secretly generate a random number 250–500 and situate themselves at least that many feet from the ropeway station. Their partner must ride the suspended ropeway and spot them. When the ropeway begins its journey, the hiding player may send a top-down photo of themselves. You may not collude beforehand. If you fail, try again on the descent; after a second failure, switch roles before reattempting.",
+    description: "Japan is renowned for its expansive network of ropeways and gondolas. One player must position themselves somewhere on the ground visible from a ropeway. With no collusion, their partner must then ride the ropeway and spot them.",
     cardPulls: 3
   },
   "find-secret-spot-great-garden": {
     id: "find-secret-spot-great-garden",
     title: "Find the Secret Spot at One of Japan's Great Gardens",
-    description: "Just outside Kenroku-en, Kōraku-en, or Kairaku-en, reveal Amy's secret location for that garden. Find it within 10 minutes without using your phone. For every minute past the timer, wait at the garden an additional five minutes before leaving.",
+    description: "Kenroku-en, Kōraku-en, and Kairaku-en are considered Japan’s “Three Great Gardens.” You must find Amy’s secret location at one of these gardens within 10 minutes, without using your phone. For every one minute past the timer, you must wait at the garden an additional 5 minutes before leaving.",
     cardPulls: 3
   },
   "build-house-of-cards": {
     id: "build-house-of-cards",
     title: "Build a House of Cards at a Gassho-zukuri House",
-    description: "Go to any gassho-zukuri house and construct a two-story house of cards using your Jet Lag cards. You may practice. If any cards tip over and hit their flat parts on the ground during an attempt, wait 30 minutes before trying again.",
+    description: "Gassho-zukuri is a rare Japanese architectural style of farmhouse, featuring steeply slanted thatched roofs. Go to any gassho-zukuri house and construct a two story house of cards. If your house falls, you must wait 30 minutes before trying again.",
     cardPulls: 3
   },
   "record-iconic-sound": {
     id: "record-iconic-sound",
     title: "Record an Iconic Sound",
     description:
-      "Record one of the sounds on the Japanese government's 1996 list of the 100 Soundscapes of Japan. The recording must contain a clearly audible sound produced by the designated source, and your team may not help create the sound.",
+      "In 1996, the Japanese government compiled a list of the “100 Soundscapes of Japan.” Record one of these sounds.",
     cardPulls: 2,
   },
   "taste-test-conveyor-belt-sushi": {
     id: "taste-test-conveyor-belt-sushi",
     title: "Taste Test Conveyor Belt Sushi",
     description:
-      "Go to any conveyor-belt sushi restaurant and order three pieces of sushi at varying price points. Your blindfolded partner must try all three and rank them by how expensive they believe them to be. If they fail, retry at a different restaurant.",
+      "Go to any conveyor belt sushi restaurant and order three pieces of sushi at varying price points. Your partner, blindfolded, must try all of them and rank them on how expensive they believe them to be. If they are incorrect, you must try again at a different sushi place.",
     cardPulls: 2,
   },
   "find-a-sika-deer": {
     id: "find-a-sika-deer",
     title: "Find a Sika Deer",
     description:
-      "Sika deer, also called Japanese deer, are common across Japan and are considered messengers of the gods in some traditions. Find a deer in the wild. Managed areas qualify, but zoos and deer in obvious captivity do not.",
+      "The Sika Deer, or Japanese Deer, are relatively common across the country. In some contexts, these deer are considered messengers of the gods. Find any deer in the wild. This can include managed areas, just not zoos or deers in obvious captivity.",
     cardPulls: 3,
   },
   "bamboozle-in-bamboo": {
     id: "bamboozle-in-bamboo",
     title: "Bamboozle in Bamboo",
     description:
-      "Find a bamboo forest dense enough to hide one teammate completely using only bamboo. Take a verification photo from less than 20 metres away, divide it into four equal sections, and ask the audience online which section contains your teammate. If the correct section receives more than 50% of the vote, wait 30 minutes before trying again.",
+      "Find a bamboo forest dense enough that one team member can be completely hidden by nothing other than bamboo. Take a photo, and the audience must fail to correctly guess which part of the photo your team member is in.",
     cardPulls: 2,
   },
   "mind-meld-tokubetsu-meisho": {
     id: "mind-meld-tokubetsu-meisho",
     title: "Mind Meld at a Tokubetsu Meishō",
     description:
-      "Visit one of Japan's 36 designated Special Places of Scenic Beauty. Both teammates must select and observe the same view, then independently list, in one word each, the five most beautiful things they saw. At least three of the five words must match. If you fail, wait 30 minutes before trying again.",
+      "Japan has designated 36 places as tokubetsu meishō, Special Places of Scenic Beauty. Visit one and select a view for both team members to look at. They must each note the five most beautiful things (in one word) that they saw. At least three of the five words listed must match. If you fail, wait 30 minutes before trying again.",
     cardPulls: 3,
   },
   "have-an-amazing-time-at-a-baseball-game": {
     id: "have-an-amazing-time-at-a-baseball-game",
     title: "Have an Amazing Time at a Baseball Game",
     description:
-      "Baseball is Japan's most popular sport. Six Nippon Professional Baseball games take place across the country each day of play. Enter the stadium for any of those games, spend at least 30 minutes having an amazing time there, and watch some of the game.",
+      "Baseball is Japan’s most popular sport, and there are six NPB games happening across the country each day we are playing. Get into the stadium for any game and spend at least half an hour having an amazing time there. You must witness some of the game.",
     cardPulls: 5,
   },
   "evoke-cinema-at-a-ghibli-site": {
     id: "evoke-cinema-at-a-ghibli-site",
     title: "Evoke Cinema at a Ghibli Site",
     description:
-      "At any of the 10 locations confirmed to have inspired a Studio Ghibli film, take a photo and post a poll asking which Ghibli movie it is from. The correct answer must be the top answer.",
+      "At any of the 10 locations confirmed to have inspired a Studio Ghibli film, take a photo and make a poll asking What Ghibli Movie Is This. The correct answer must be the top answer.",
     cardPulls: 3,
   },
   "photograph-a-moving-shinkansen": {
     id: "photograph-a-moving-shinkansen",
     title: "Photograph a Moving Shinkansen",
     description:
-      "Go at least two miles from a Shinkansen stop. From somewhere other than a platform, point a camera perpendicular to the track and take a photo of a moving Shinkansen. Include the nose and make the train at least one quarter of the frame's height. You may take one photo per train.",
+      "Pointing your camera perpendicular to the track, take a picture of a moving shinkansen where the nose of the shinkansen is visible.",
     cardPulls: 2,
   },
   "smell-an-amazing-smell": {
     id: "smell-an-amazing-smell",
     title: "Smell an Amazing Smell",
     description:
-      "At one of Japan's 100 Sites of Good Fragrance, each teammate writes down three adjectives about the smell. At least one word must match. After a failure, wait 30 minutes and try again without repeating words.",
+      "At one of the 100 Sites of Good Fragrance, each team member must write down three adjectives to describe the smell and match on at least one word.",
     cardPulls: 2,
   },
   "evaluate-a-unesco-world-heritage-site": {
     id: "evaluate-a-unesco-world-heritage-site",
     title: "Evaluate a UNESCO World Heritage Site",
     description:
-      "Visit a UNESCO World Heritage Site without researching its criteria beforehand. Your partner tells you how many of UNESCO's ten selection criteria the site meets. Spend at least 20 minutes taking in the site, then guess all the applicable criteria. Correct guesses are confirmed. After an incorrect guess, study the site for another 20 minutes before trying again.",
+      "Go to any UNESCO World Heritage Site and, with no prior research, correctly determine under which of the 12 criteria it qualifies under.",
     cardPulls: 4,
   },
   "draw-one-of-japans-12-original-castles": {
     id: "draw-one-of-japans-12-original-castles",
     title: "Draw One of Japan's 12 Original Castles",
     description:
-      "Most of Japan's original castles have been destroyed. Only 12 Genzon Tenshu, or castles with their original keeps intact, remain scattered across the country. Visit one of these castles and draw it, posting your drawing online with a poll asking the audience which of the 12 you drew. You may not link the audience to any specific list of the castles. Your castle's name must be the most common answer. If you fail, you must wait 30 minutes and try again.",
+      "Visit one of Japan’s 12 Original Castles and draw it, posting your drawing online with a poll asking the audience which of the 12 you drew. Your castle’s name must be the most common answer.",
     cardPulls: 3,
   },
   "buy-the-same-item-at-a-konbini": {
     id: "buy-the-same-item-at-a-konbini",
     title: "Buy the Same Item at a Konbini",
     description:
-      "With no prior collusion, you and your partner must go to two separate convenience stores and purchase identical items. Neither team member may repeat either their or their teammate's items. You may try every 10 minutes.",
+      "With no prior collusion, you and your partner must go to two separate convenience stores and purchase identical items. Neither team member may repeat either their or their teammate’s items. You may try every 10 minutes.",
     cardPulls: 1,
   },
   "stand-where-tom-stood": {
@@ -2511,49 +2511,49 @@ export const seasonNineteenChallenges = {
     id: "go-to-an-abandoned-station",
     title: "Go to an Abandoned Station",
     description:
-      "Get off a train at a station where nobody else gets off, then get on a train at that same station where nobody else gets on. Metro stops are ineligible.",
+      "Get off a train at a station where nobody else is getting off the train. Then get on the train when nobody else is getting on the train. These things must be done at the same station.",
     cardPulls: 2,
   },
   "skip-a-stone": {
     id: "skip-a-stone",
     title: "Skip a Stone",
     description:
-      "Your rock must skip at least three times, meaning four total splashes. You may practice, but may only make one official attempt every five minutes. You may switch who is attempting at any time.",
+      "Your rock must skip at least three times. You may practice, but may only make one official attempt every five minutes. You may switch who is attempting at any time.",
     cardPulls: 1,
   },
   "recreate-a-scene-at-a-hide-and-seek-hiding-spot": {
     id: "recreate-a-scene-at-a-hide-and-seek-hiding-spot",
     title: "Recreate a Scene at a Hide and Seek Hiding Spot",
     description:
-      "At any hiding spot from Season 12, word for word recreate any 45-second segment in the place where it was filmed. If you fail, you must wait 45 minutes before trying again.",
+      "At any hiding spot from Season 12, word-for-word recreate any 45 second segment in the place where it was filmed. If you fail, you must wait 45 minutes before trying again.",
     cardPulls: 3,
   },
   "see-the-sunset-at-one-of-the-100-most-beautiful-sunset-spots": {
     id: "see-the-sunset-at-one-of-the-100-most-beautiful-sunset-spots",
     title: "See the Sunset at One of the 100 Most Beautiful Sunset Spots",
     description:
-      "Be at one of the listed spots at the exact moment of sunset. If both teams are at the same spot at sunset, both receive the reward.",
+      "You must be there at the moment of sunset. If both teams are at the same spot at sunset, they both get the reward.",
     cardPulls: 6,
   },
   "get-on-island-time": {
     id: "get-on-island-time",
     title: "Get on Island Time",
     description:
-      "Get legally intoxicated on any island apart from Japan's main four.",
+      "Get legally intoxicated on any island apart from Japan’s main four.",
     cardPulls: 2,
   },
   "predict-your-partners-taste-at-a-market": {
     id: "predict-your-partners-taste-at-a-market",
     title: "Predict Your Partner's Taste at a Market",
     description:
-      "Go to any market with over 1,000 reviews on Google Maps. One teammate must purchase three items, stating which they believe their partner will rank as their favorite, second favorite, and least favorite. Their teammate will then do a blind taste test and rank the items. If the rankings match, this challenge is complete. If they do not, you must wait 30 minutes, switch roles, and try again with different foods.",
+      "At a market, one teammate must purchase three items and correctly guess how their partner will rank them in a blindfolded taste test.",
     cardPulls: 2,
   },
   "collect-a-dam-trading-card": {
     id: "collect-a-dam-trading-card",
     title: "Collect a Dam Trading Card",
     description:
-      "In 2007, the Ministry of Land, Infrastructure, Transport, and Tourism and Water Resources Organization began handing out dam trading cards to visitors of Japan's dams. They have since grown in popularity, with over 500 dams now providing cards. Go to a dam and get one!\n\nThe dam card IS a playable card and can be used to block the opposing team from attempting a water-based challenge when that challenge enters the board.",
+      "In 2007, the Japanese Government began handing out trading cards to visitors of Japan’s dams. Go to a dam and get one!",
     cardPulls: 2,
   },
   "eat-one-of-your-cards": {
@@ -2574,28 +2574,28 @@ export const seasonNineteenChallenges = {
     id: "find-amys-mystery-item",
     title: "Find Amy's Mystery Item",
     description:
-      "Read Amy's Clue, then situate yourself anywhere to start this challenge. When ready, reveal Amy's Mystery Item. You have 1 minute to find that item.",
+      "Read Amy’s Clue, then situate yourself anywhere to start this challenge. When ready, reveal Amy’s Mystery Item. You have 1 minute to find that item.",
     cardPulls: 3,
   },
   "see-three-viewers-at-the-three-views": {
     id: "see-three-viewers-at-the-three-views",
     title: "See Three Viewers at the Three Views",
     description:
-      "The Three Views of Japan is the historic list of Japan's three most iconic sites. Visit one of these places and set up a shot where you believe exactly 3 people will enter the shot in a period of 60 seconds. You have unlimited attempts.",
+      "The Three Views of Japan is the historic list of Japan’s three most iconic sites. Visit one of these places and set up a shot where you believe exactly 3 people will enter the shot in a period of 60 seconds. You have unlimited attempts.",
     cardPulls: 4,
   },
   "eat-your-prefectures-signature-dish": {
     id: "eat-your-prefectures-signature-dish",
     title: "Eat Your Prefecture's Signature Dish",
     description:
-      "Each prefecture of Japan has its own signature dish. Within one hour of disembarking a train, find your prefecture's dish and eat at least one bite. You may not use your phone to navigate. You may use it to confirm you found the correct dish. If you fail you may reattempt starting at a different station.",
+      "Within one hour of disembarking a train, find your prefecture’s signature dish and eat at least one bite. You may not use your phone.",
     cardPulls: 2,
   },
   "go-to-a-dentoteki-kenzobutsu-gun": {
     id: "go-to-a-dentoteki-kenzobutsu-gun",
     title: "Go to a Dentōteki Kenzōbutsu-gun",
     description:
-      "Go to one of Japan's 129 Dentōteki Kenzōbutsu-gun, protected groups of traditional buildings. After 15 minutes of exploration, you must correctly guess which of the three formal designations it holds.",
+      "Go to one of Japan’s 129 Dentōteki Kenzōbutsu-gun, protected groups of traditional buildings. After 15 minutes of exploration, you must correctly guess which of three formal designations it holds.",
     cardPulls: 2,
   },
   "be-alone-at-a-restaurant": {
@@ -2613,6 +2613,128 @@ export const seasonNineteenChallenges = {
     cardPulls: 1,
   },
 } as const satisfies Record<string, SeasonNineteenChallenge>;
+
+// Later graphics sometimes expand or revise the original reveal. Keep the
+// wording printed on screen, including typos, in playback order.
+export const challengeDescriptionChanges = [
+  {
+    ...episodeOne(2798),
+    challenge: "survive-the-batting-cage",
+    description:
+      "Japan’s love affair with baseball extends to its arcades, where batting cages remain highly popular. In this challenge, you have to hit at least three out five pitches at a batting cage. If you fail, you must wait 10 minutes before trying again. You may not practice",
+  },
+  {
+    ...episodeTwo(2948),
+    challenge: "catvenger-hunt-part-deux",
+    description:
+      "Before leaving the prefecture, find four of these five cats. They must be different cats:\n• A meowing cat\n• A cat that is licking itself\n• A cat that is touching you (You may not get closer than 1 foot from the cat to begin this; the cat must cover the remaining 1 foot)\n• A cat that is all one color\n• A cat that is being pet by someone who is not you or your partner",
+  },
+  {
+    ...episodeThree(531),
+    challenge: "hide-at-japan-landscape",
+    description:
+      "At one of the 100 Landscapes of Japan, one partner must secretly generate a number 2-10 and then hide in a place where they believe it will take their partner that numbers of minutes to find them. Without knowing the intended hide time, their partner must then find the hider within one minute of that time. You may make an attempt every 10 minutes.",
+  },
+  {
+    ...episodeThree(1659),
+    challenge: "find-secret-spot-great-garden",
+    description:
+      "Kenroku-en, Kōraku-en, and Kairaku-en are considered Japan’s “three great gardens,” the most beautiful in the country. Just outside one of these gardens, reveal Amy’s Secret Location for that garden. You must now find Amy’s secret location in the next 10 minutes. You may not use your phone. For every one minute past the timer, you must wait at the garden an additional 5 minutes before leaving.",
+  },
+  {
+    ...episodeThree(1994),
+    challenge: "spot-partner-from-ropeway",
+    description:
+      "Japan is renowned for its expansive network of ropeways and gondolas. To begin this challenge, one player must secretly generate a random number 250-500, then situation themselves at least that many feet from the ropeway station. Their partner must then ride the ropeway and attempt to spot them. The moment the ropeway begins its journey, your partner may send a top-down photo of themselves. You may not collude beforehand. If you fail, you may try again on your descent. If you fail again, you must switch roles before reattempting.",
+  },
+  {
+    ...episodeThree(3400),
+    challenge: "build-house-of-cards",
+    description:
+      "Gassho-zukuri is a rare Japanese architectural style of farmhouse, featuring steeply slanted thatched roofs. Coincidentally, you can build a house of cards in a very similar shape to them. Go to any gassho-zukuri house and construct a two story house of cards. If your house falls, you must wait 30 minutes before trying again. Falling is defined as any cards tipping over and hitting their flat parts on the ground. You must use your Jet Lag cards. You may practice.",
+  },
+  {
+    ...episodeFour(1764),
+    challenge: "record-iconic-sound",
+    description:
+      "In 1996, the Japanese government compiled a list of the “100 Soundscapes of Japan,” 100 sounds most representative of the country. Record one of these sounds. Your recording must have a clearly audible sound made by whatever the source in question is, which you did not help create.",
+  },
+  {
+    ...episodeFour(2074),
+    challenge: "taste-rice-at-rice-field",
+    description:
+      "It is peak rice-growing season in Japan. Visit a field of rice terraces with some rice. One team member will randomly generate a number of grains from 3 to 20 and feed them to their teammate, who is blindfolded. They must correctly determine the number of grains in their mouth. If they fail, you must wait 10 minutes before trying again.",
+  },
+  {
+    ...episodeFive(876),
+    challenge: "photograph-a-moving-shinkansen",
+    description:
+      "Go at least two miles away from where a Shinkansen stops. This location may not be a train platform. Pointing your camera perpendicular to the track, take a picture of a moving shinkansen. The nose of the shinkansen must be in frame, and the height of the shinkansen must take up at least 1/4 of the frame. You may take one picture per train.",
+  },
+  {
+    ...episodeFive(988),
+    challenge: "smell-an-amazing-smell",
+    description:
+      "Go to one of the 100 Sites of Good Fragrance.\nAt the site, each team member must write down three adjectives to describe the smell. They must match on at least one word. If you fail, wait 30 minutes and try again. You may not repeat words.",
+  },
+  {
+    ...episodeFive(1851),
+    challenge: "draw-one-of-japans-12-original-castles",
+    description:
+      "Most of Japan’s original castles have been destroyed; only 12 Genzon Tenshu, or castles with their original keeps intact, remain, scattered across the country. Visit one of these castles and draw it, posting your drawing online with a poll asking the audience which of the 12 you drew. You may not link the audience to any specific list of the castles. Your castle’s name must be the most common answer. If you fail, you must wait 30 minutes and try again.",
+  },
+  {
+    ...episodeSix(214),
+    challenge: "mind-meld-tokubetsu-meisho",
+    description:
+      "Japan has designated 36 places as tokubetsu meishō, Special Places of Scenic Beauty. Once within 15 miles of the site and with the site in view, select a view for both team members to look at. They must each note the five most beautiful things (in one word) that they saw. Without communicating these lists to their partner ahead of time, at least three of the five words listed must match. If you fail, wait 30 minutes before trying again.",
+  },
+  {
+    ...episodeSix(1089),
+    challenge: "evaluate-a-unesco-world-heritage-site",
+    description:
+      "Japan has many UNESCO World Heritage Sites. Each UNESCO World Heritage Site qualifies under at least one of ten selection criteria. After taking in the site for at least 20 minutes, guess which criteria it qualifies under. If you are wrong, study for another 20 minutes and guess again. If it qualifies under multiple criteria, you must correctly guess all of them. Right answers will be confirmed. Your partner will tell you how many categories it qualifies under before beginning.",
+  },
+  {
+    ...episodeSix(2115),
+    challenge: "bamboozle-in-bamboo",
+    description:
+      "Bamboo grows in dense forests all over the country. Find a bamboo forest dense enough that one team member can be completely hidden by nothing other than bamboo. To verify, you must take a photo from fewer than 20 meters away. Divide this photo into four equal sections and post it online asking the audience which section they think your teammate is in. If the correct answer gets more than 50% of the vote, you fail and must wait 30 minutes before trying again.",
+  },
+  {
+    ...episodeSeven(123),
+    challenge: "go-to-an-abandoned-station",
+    description:
+      "Get off a train at a station where nobody else is getting off the train. Then get on the train when nobody else is getting on the train. These things must be done at the same station.\nMetro stops don’t count.",
+  },
+  {
+    ...episodeSeven(974),
+    challenge: "predict-your-partners-taste-at-a-market",
+    description:
+      "Go to any market with over 1,000 reviews on Google Maps. One teammate must purchase three items, stating which they believe their partner will rank as their favorite, second favorite, and least favorite. Their teammate will then do a blind taste test, and rank the items. If the rankings match, this challenge is complete. If they do not, you must wait 30 minutes, switch roles, and try again with different foods.",
+  },
+  {
+    ...episodeSeven(2166),
+    challenge: "collect-a-dam-trading-card",
+    description:
+      "In 2007, the Ministry of Land, Infrastructure, Transport, and Tourism and Water Resources Organization began handing out dam trading cards to visitors of Japan’s dams. They have since grown in popularity, with over 500 dams now providing cards. Go to a dam and get one!\n\nThe dam card IS a playable card and can be used to block the opposing team from attempting a water-based challenge when that challenge enters the board.",
+  },
+  {
+    ...episodeSeven(3613),
+    challenge: "see-the-sunset-at-one-of-the-100-most-beautiful-sunset-spots",
+    description:
+      "You must be there at the exact moment of sunset.",
+  },
+  {
+    ...finale(2109),
+    challenge: "eat-your-prefectures-signature-dish",
+    description:
+      "Each prefecture of Japan has its own signature dish. Within one hour of disembarking a train, find your prefecture’s dish and eat at least one bite.\nYou may not use your phone to navigate. You may use it to confirm you found the correct dish.\nIf you fail you may reattempt starting at a different station.",
+  },
+] as const satisfies readonly (SeasonNineteenTimestamp & {
+  challenge: SeasonNineteenChallengeId;
+  description: string;
+})[];
 
 /**
  * First clear appearance of each Challenge Completed animation, in seconds

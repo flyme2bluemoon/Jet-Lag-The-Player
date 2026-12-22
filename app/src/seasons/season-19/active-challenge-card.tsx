@@ -75,7 +75,7 @@ export function ActiveChallengeCard({
           id={descriptionId}
           className="overflow-hidden data-closed:animate-collapsible-up data-open:animate-collapsible-down"
         >
-          <p className="border-paper/15 text-card-meta border-t px-4 py-3 font-sans text-sm leading-relaxed">
+          <p className="border-paper/15 text-card-meta border-t px-4 py-3 font-sans text-sm leading-relaxed whitespace-pre-line">
             {attempt.challenge.description}
           </p>
         </CollapsibleContent>

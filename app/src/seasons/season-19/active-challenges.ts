@@ -1,11 +1,13 @@
 import { seasonNineteen } from "@/data/season-19";
 import { isReleasedEpisode } from "@/data/season-types";
 import { compareTimestamps, createTimestampProjection } from "@/lib/timestamps";
+import { resolveChallenge } from "./challenge-descriptions";
 import {
   seasonNineteenChallengeEvents,
-  seasonNineteenChallenges,
+  challengeDescriptionChanges,
   type SeasonNineteenChallenge,
   type SeasonNineteenTeamId,
+  type SeasonNineteenTimestamp,
 } from "./timeline-data";
 
 const season = {
@@ -32,27 +34,31 @@ export type SeasonNineteenActiveAttempt = {
   challenge: SeasonNineteenChallenge;
 };
 
+type AttemptStart = Extract<(typeof activeChallengeEvents)[number], { kind: "attempt-started" }>;
+
+function activeAttemptsAt(timestamp: SeasonNineteenTimestamp) {
+  const active = new Map<string, AttemptStart>();
+  for (const event of activeChallengeEvents) {
+    if (compareTimestamps(season, event, timestamp) > 0) break;
+    const key = `${event.team}:${event.challenge}`;
+    if (event.kind === "attempt-started") active.set(key, event);
+    else active.delete(key);
+  }
+  return [...active.values()];
+}
+
+// A revised graphic can precede an attempt. Only refresh attempts already on screen.
+const activeDescriptionChanges = challengeDescriptionChanges.filter((change) =>
+  activeAttemptsAt(change).some((attempt) => attempt.challenge === change.challenge),
+);
+
 export const resolveActiveChallenges = createTimestampProjection({
   season,
-  boundaries: activeChallengeEvents,
-  project: (timestamp) => {
-    const active = new Map<string, SeasonNineteenActiveAttempt>();
-
-    for (const event of activeChallengeEvents) {
-      if (compareTimestamps(season, event, timestamp) > 0) break;
-
-      const key = `${event.team}:${event.challenge}`;
-      if (event.kind === "attempt-started") {
-        active.set(key, {
-          id: event.attempt,
-          team: event.team,
-          challenge: seasonNineteenChallenges[event.challenge],
-        });
-      } else {
-        active.delete(key);
-      }
-    }
-
-    return [...active.values()];
-  },
+  boundaries: [...activeChallengeEvents, ...activeDescriptionChanges],
+  project: (timestamp): SeasonNineteenActiveAttempt[] =>
+    activeAttemptsAt(timestamp).map((event) => ({
+      id: event.attempt,
+      team: event.team,
+      challenge: resolveChallenge(event.challenge, timestamp),
+    })),
 });

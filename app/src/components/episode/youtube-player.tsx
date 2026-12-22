@@ -32,7 +32,7 @@ const YOUTUBE_PLAYER_STATE_ENDED = 0;
 const YOUTUBE_PLAYER_STATE_PLAYING = 1;
 const YOUTUBE_PLAYER_STATE_PAUSED = 2;
 const TIME_UPDATE_INTERVAL_MS = 250;
-/** How long into resumed playback starting over is still offered. */
+/** How long to keep playing before starting over is no longer offered. */
 const RESTART_OFFER_MS = 10_000;
 
 type CaptionTrack = {
@@ -347,29 +347,30 @@ export function YouTubePlayer({
                     onStateChange: (event) => {
                         if (cancelled) return;
                         isPlaying = event.data === YOUTUBE_PLAYER_STATE_PLAYING;
+                        clearTimeout(offerTimer);
                         if (isPlaying) {
                             pendingStart = null;
+                            wasPlaying = true;
                             if (!hasPlayed) {
                                 hasPlayed = true;
-                                offerTimer = setTimeout(
-                                    () => setOffersRestart(false),
-                                    RESTART_OFFER_MS,
-                                );
                                 removeStartParam();
                             }
-                            wasPlaying = true;
-                        } else if (
+                            offerTimer = setTimeout(
+                                () => setOffersRestart(false),
+                                RESTART_OFFER_MS,
+                            );
+                            startTimer();
+                            return;
+                        }
+                        if (
                             event.data === YOUTUBE_PLAYER_STATE_PAUSED ||
                             event.data === YOUTUBE_PLAYER_STATE_ENDED
                         ) {
                             wasPlaying = false;
+                            saveResume();
                         }
-                        if (isPlaying) {
-                            startTimer();
-                        } else {
-                            emitCurrentTime();
-                            stopTimer();
-                        }
+                        emitCurrentTime();
+                        stopTimer();
                     },
                 },
             });

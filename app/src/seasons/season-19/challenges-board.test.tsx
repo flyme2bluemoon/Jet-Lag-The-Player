@@ -33,14 +33,17 @@ it("renders the visible challenge titles and card-pull rewards", () => {
   expect(html).not.toContain("5 / 5");
   expect(html.match(/<li /g)).toHaveLength(5);
   for (const challenge of challenges) {
-    expect(html).toContain(challenge.title);
+    expect(html).toContain(`aria-label="${challenge.title}, ${challenge.cardPulls} card pulls"`);
+    expect(html).not.toContain(challenge.description);
     expect(html).toContain(`>${challenge.cardPulls}</span>`);
   }
+  expect(html).not.toContain("View rules");
   expect(html).not.toContain("Card pulls");
   expect(html).not.toContain("<svg");
   for (const seconds of [0, 205, 1291, 4416]) {
     const slots = renderToStaticMarkup(createElement(ChallengesBoardCard, { challenges: at(seconds) }));
     expect(slots.match(/<li /g)).toHaveLength(5);
+    expect(slots.match(/aria-expanded="false"/g) ?? []).toHaveLength(at(seconds).length);
     expect(slots).not.toContain("Empty slot");
     expect(slots.match(/>\?<\/span>/g)).toHaveLength(5 - at(seconds).length);
     expect(slots.match(/data-slot="skeleton"/g)).toHaveLength(2 * (5 - at(seconds).length));

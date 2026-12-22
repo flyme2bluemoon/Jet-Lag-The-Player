@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { formatTimestamp, parseStartTime } from "@/lib/timestamps";
+import { parseStartTime } from "@/lib/timestamps";
 import { readPlaybackResume, savePlaybackResume } from "./playback-resume";
 
 type YouTubePlayerInstance = {
@@ -32,6 +32,8 @@ const YOUTUBE_PLAYER_STATE_ENDED = 0;
 const YOUTUBE_PLAYER_STATE_PLAYING = 1;
 const YOUTUBE_PLAYER_STATE_PAUSED = 2;
 const TIME_UPDATE_INTERVAL_MS = 250;
+/** How long into resumed playback starting over is still offered. */
+const RESTART_OFFER_MS = 10_000;
 
 type CaptionTrack = {
     languageCode: string;
@@ -98,8 +100,7 @@ export function YouTubePlayer({
 }: YouTubePlayerProps) {
     const hostRef = useRef<HTMLDivElement>(null);
     const restartRef = useRef<() => void>(null);
-    /** Where a saved position will pick up, until playback starts. */
-    const [resumesAt, setResumesAt] = useState<number | null>(null);
+    const [offersRestart, setOffersRestart] = useState(false);
 
     useEffect(() => {
         let player: YouTubePlayerInstance | null = null;
@@ -116,6 +117,8 @@ export function YouTubePlayer({
             linkedStart === null ? readPlaybackResume(videoId) : null;
         const startAt = linkedStart ?? resume?.at ?? null;
         let hasPlayed = false;
+        let lastSavedAt: number | null = null;
+        let offerTimer: ReturnType<typeof setTimeout> | undefined;
         // Unlike `isPlaying`, this stays true while a playing video buffers.
         let wasPlaying = false;
         // Where playback will begin. The player reports unreliable times until
@@ -145,12 +148,11 @@ export function YouTubePlayer({
         const saveResume = () => {
             // Until it plays, the previously saved position is still current.
             if (!player || !hasPlayed) return;
-            savePlaybackResume(
-                videoId,
-                player.getCurrentTime(),
-                player.getDuration(),
-                wasPlaying,
-            );
+            const at = player.getCurrentTime();
+            // An idle tab must not overwrite newer progress from another tab.
+            if (at === lastSavedAt) return;
+            lastSavedAt = at;
+            savePlaybackResume(videoId, at, player.getDuration(), wasPlaying);
         };
 
         const handleVisibilityChange = () => {
@@ -167,6 +169,7 @@ export function YouTubePlayer({
         const seekTo = (seconds: number) => {
             if (!player) return;
             if (pendingStart !== null) pendingStart = seconds;
+            setOffersRestart(false);
             player.seekTo(seconds, true);
             // The player reports its old position until the seek completes.
             onTimeChange?.(seconds);
@@ -333,8 +336,13 @@ export function YouTubePlayer({
                             pendingStart = 0;
                         }
                         emitCurrentTime();
-                        restartRef.current = () => seekTo(0);
-                        if (resume && !resume.autoplay) setResumesAt(resume.at);
+                        restartRef.current = () => {
+                            seekTo(0);
+                            player?.playVideo();
+                        };
+                        if (resume && !resume.autoplay && pendingStart) {
+                            setOffersRestart(true);
+                        }
                     },
                     onStateChange: (event) => {
                         if (cancelled) return;
@@ -343,7 +351,10 @@ export function YouTubePlayer({
                             pendingStart = null;
                             if (!hasPlayed) {
                                 hasPlayed = true;
-                                setResumesAt(null);
+                                offerTimer = setTimeout(
+                                    () => setOffersRestart(false),
+                                    RESTART_OFFER_MS,
+                                );
                                 removeStartParam();
                             }
                             wasPlaying = true;
@@ -386,7 +397,8 @@ export function YouTubePlayer({
 
         return () => {
             saveResume();
-            setResumesAt(null);
+            clearTimeout(offerTimer);
+            setOffersRestart(false);
             cancelled = true;
             isReady = false;
             window.removeEventListener("pagehide", saveResume);
@@ -401,7 +413,7 @@ export function YouTubePlayer({
     }, [onTimeChange, videoId]);
 
     return (
-        <section className="video-panel w-full" aria-label={`${label} video player`}>
+        <section className="video-panel relative w-full" aria-label={`${label} video player`}>
             <div className="border-paper/35 bg-player tablet:rounded-lg tablet:border tablet:shadow-player relative aspect-video w-full overflow-hidden border-y">
                 <div
                     ref={hostRef}
@@ -409,20 +421,15 @@ export function YouTubePlayer({
                     title={`${label}: ${title}`}
                 />
             </div>
-            {resumesAt !== null && (
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                    <p className="text-copy-muted text-sm">
-                        Picks up where you left off at{" "}
-                        {formatTimestamp(resumesAt)}
-                    </p>
-                    <Button
-                        variant="secondary"
-                        className="font-heading font-bold uppercase"
-                        onClick={() => restartRef.current?.()}
-                    >
-                        Start from the beginning
-                    </Button>
-                </div>
+            {/* Floats below the video because YouTube forbids covering it. */}
+            {offersRestart && (
+                <Button
+                    variant="secondary"
+                    className="border-border animate-in fade-in absolute top-full right-0 z-20 mt-2 font-heading font-bold uppercase shadow-lg motion-reduce:animate-none"
+                    onClick={() => restartRef.current?.()}
+                >
+                    Start from the beginning
+                </Button>
             )}
         </section>
     );

@@ -21,6 +21,8 @@ export function savePlaybackResume(
     duration: number,
     wasPlaying: boolean,
 ) {
+    // Without a length, keep whatever was saved before.
+    if (!(duration > 0)) return;
     const [start, end] = RESUMABLE_RANGE;
     try {
         if (at > duration * start && at < duration * end) {
@@ -41,7 +43,7 @@ export function readPlaybackResume(videoId: string): PlaybackResume | null {
         const saved = JSON.parse(
             localStorage.getItem(storageKey(videoId)) ?? "null",
         );
-        if (!Number.isSafeInteger(saved?.at) || saved.at <= 0) return null;
+        if (!Number.isSafeInteger(saved?.at) || saved.at < 0) return null;
         return {
             at: saved.at,
             autoplay: isDevelopment && saved.wasPlaying === true,

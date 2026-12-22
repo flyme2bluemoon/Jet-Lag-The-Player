@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { parseStartTime } from "@/lib/timestamps";
+import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { formatTimestamp, parseStartTime } from "@/lib/timestamps";
 import { readPlaybackResume, savePlaybackResume } from "./playback-resume";
 
 type YouTubePlayerInstance = {
@@ -74,6 +75,14 @@ declare global {
     }
 }
 
+/** Drops a used `t`, so that a refresh resumes instead of jumping back to it. */
+function removeStartParam() {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("t")) return;
+    url.searchParams.delete("t");
+    window.history.replaceState(null, "", url);
+}
+
 type YouTubePlayerProps = {
     label: string;
     title: string;
@@ -88,6 +97,9 @@ export function YouTubePlayer({
     onTimeChange,
 }: YouTubePlayerProps) {
     const hostRef = useRef<HTMLDivElement>(null);
+    const restartRef = useRef<() => void>(null);
+    /** Where a saved position will pick up, until playback starts. */
+    const [resumesAt, setResumesAt] = useState<number | null>(null);
 
     useEffect(() => {
         let player: YouTubePlayerInstance | null = null;
@@ -99,12 +111,13 @@ export function YouTubePlayer({
         // Read directly rather than through `useSearchParams`, which would opt
         // the statically rendered Episode pages into a Suspense boundary.
         const startParam = new URLSearchParams(window.location.search).get("t");
-        const resume = readPlaybackResume(videoId, startParam);
-        const startAt = resume
-            ? Math.floor(resume.at)
-            : parseStartTime(startParam);
+        const linkedStart = parseStartTime(startParam);
+        const resume =
+            linkedStart === null ? readPlaybackResume(videoId) : null;
+        const startAt = linkedStart ?? resume?.at ?? null;
+        let hasPlayed = false;
         // Unlike `isPlaying`, this stays true while a playing video buffers.
-        let wasPlaying = resume?.wasPlaying ?? false;
+        let wasPlaying = false;
         // Where playback will begin. The player reports unreliable times until
         // it first plays, so this stands in for them and is then cleared.
         let pendingStart = startAt;
@@ -129,13 +142,34 @@ export function YouTubePlayer({
             timer = setInterval(emitCurrentTime, TIME_UPDATE_INTERVAL_MS);
         };
 
+        const saveResume = () => {
+            // Until it plays, the previously saved position is still current.
+            if (!player || !hasPlayed) return;
+            savePlaybackResume(
+                videoId,
+                player.getCurrentTime(),
+                player.getDuration(),
+                wasPlaying,
+            );
+        };
+
         const handleVisibilityChange = () => {
             if (document.hidden) {
+                // Mobile browsers may discard a hidden page without notice.
+                saveResume();
                 stopTimer();
                 return;
             }
 
             if (isPlaying) startTimer();
+        };
+
+        const seekTo = (seconds: number) => {
+            if (!player) return;
+            if (pendingStart !== null) pendingStart = seconds;
+            player.seekTo(seconds, true);
+            // The player reports its old position until the seek completes.
+            onTimeChange?.(seconds);
         };
 
         const seekBy = (seconds: number) => {
@@ -147,10 +181,7 @@ export function YouTubePlayer({
                 0,
                 Math.min(currentTime + seconds, duration),
             );
-            if (pendingStart !== null) pendingStart = nextTime;
-            player.seekTo(nextTime, true);
-            // The player reports its old position until the seek completes.
-            onTimeChange?.(nextTime);
+            seekTo(nextTime);
         };
 
         const changePlaybackRate = (direction: -1 | 1) => {
@@ -268,14 +299,6 @@ export function YouTubePlayer({
             if (handled) event.preventDefault();
         };
 
-        const saveResume = () => {
-            if (!player || !isReady) return;
-            const at = pendingStart ?? player.getCurrentTime();
-            if (Number.isFinite(at)) {
-                savePlaybackResume({ videoId, startParam, at, wasPlaying });
-            }
-        };
-
         window.addEventListener("pagehide", saveResume);
         document.addEventListener("visibilitychange", handleVisibilityChange);
         document.addEventListener("keydown", handleKeyDown);
@@ -294,7 +317,7 @@ export function YouTubePlayer({
                     playsinline: 1,
                     rel: 0,
                     ...(startAt !== null && { start: startAt }),
-                    ...(resume?.wasPlaying && { autoplay: 1 }),
+                    ...(resume?.autoplay && { autoplay: 1 }),
                 },
                 events: {
                     onReady: () => {
@@ -310,12 +333,19 @@ export function YouTubePlayer({
                             pendingStart = 0;
                         }
                         emitCurrentTime();
+                        restartRef.current = () => seekTo(0);
+                        if (resume && !resume.autoplay) setResumesAt(resume.at);
                     },
                     onStateChange: (event) => {
                         if (cancelled) return;
                         isPlaying = event.data === YOUTUBE_PLAYER_STATE_PLAYING;
                         if (isPlaying) {
                             pendingStart = null;
+                            if (!hasPlayed) {
+                                hasPlayed = true;
+                                setResumesAt(null);
+                                removeStartParam();
+                            }
                             wasPlaying = true;
                         } else if (
                             event.data === YOUTUBE_PLAYER_STATE_PAUSED ||
@@ -356,6 +386,7 @@ export function YouTubePlayer({
 
         return () => {
             saveResume();
+            setResumesAt(null);
             cancelled = true;
             isReady = false;
             window.removeEventListener("pagehide", saveResume);
@@ -378,6 +409,21 @@ export function YouTubePlayer({
                     title={`${label}: ${title}`}
                 />
             </div>
+            {resumesAt !== null && (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-copy-muted text-sm">
+                        Picks up where you left off at{" "}
+                        {formatTimestamp(resumesAt)}
+                    </p>
+                    <Button
+                        variant="secondary"
+                        className="font-heading font-bold uppercase"
+                        onClick={() => restartRef.current?.()}
+                    >
+                        Start from the beginning
+                    </Button>
+                </div>
+            )}
         </section>
     );
 }

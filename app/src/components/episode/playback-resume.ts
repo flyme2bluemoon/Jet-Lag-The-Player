@@ -1,63 +1,52 @@
 /**
- * Carries playback across development reloads: full page reloads and Fast
- * Refresh remounts. Production visits never resume.
+ * Remembers where the viewer left each Episode video, in this browser only.
+ *
+ * In development the exact position and playing state are kept, so playback
+ * carries straight on through page reloads and Fast Refresh remounts.
  */
-const STORAGE_KEY = "jet-lag:playback-resume";
-const isEnabled = process.env.NODE_ENV === "development";
+const isDevelopment = process.env.NODE_ENV === "development";
+const storageKey = (videoId: string) => `jetlag-resume-${videoId}`;
+
+/** Outside this share of the video, the viewer has barely begun or finished. */
+const RESUMABLE_RANGE = isDevelopment ? [0, 1] : [0.05, 0.95];
 
 type PlaybackResume = {
-    videoId: string;
-    /** The URL's `t` value, so that editing it overrides the saved position. */
-    startParam: string | null;
     at: number;
-    wasPlaying: boolean;
+    autoplay: boolean;
 };
 
-export function savePlaybackResume(resume: PlaybackResume) {
-    if (!isEnabled) return;
+export function savePlaybackResume(
+    videoId: string,
+    at: number,
+    duration: number,
+    wasPlaying: boolean,
+) {
+    const [start, end] = RESUMABLE_RANGE;
     try {
-        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(resume));
+        if (at > duration * start && at < duration * end) {
+            localStorage.setItem(
+                storageKey(videoId),
+                JSON.stringify({ at: Math.floor(at), wasPlaying }),
+            );
+        } else {
+            localStorage.removeItem(storageKey(videoId));
+        }
     } catch {
         // Storage can be unavailable; resuming is only a convenience.
     }
 }
 
-/** Reads the saved position, discarding one from another video or `t` value. */
-export function readPlaybackResume(
-    videoId: string,
-    startParam: string | null,
-): PlaybackResume | null {
-    if (!isEnabled) return null;
+export function readPlaybackResume(videoId: string): PlaybackResume | null {
     try {
-        const saved: unknown = JSON.parse(
-            sessionStorage.getItem(STORAGE_KEY) ?? "null",
+        const saved = JSON.parse(
+            localStorage.getItem(storageKey(videoId)) ?? "null",
         );
-        if (
-            isPlaybackResume(saved) &&
-            saved.videoId === videoId &&
-            saved.startParam === startParam
-        ) {
-            return saved;
-        }
-        sessionStorage.removeItem(STORAGE_KEY);
+        if (!Number.isSafeInteger(saved?.at) || saved.at <= 0) return null;
+        return {
+            at: saved.at,
+            autoplay: isDevelopment && saved.wasPlaying === true,
+        };
     } catch {
-        // Unreadable storage is equivalent to having nothing to resume.
+        return null;
     }
-    return null;
-}
-
-function isPlaybackResume(value: unknown): value is PlaybackResume {
-    return (
-        typeof value === "object" &&
-        value !== null &&
-        "videoId" in value &&
-        typeof value.videoId === "string" &&
-        "startParam" in value &&
-        (value.startParam === null || typeof value.startParam === "string") &&
-        "at" in value &&
-        typeof value.at === "number" &&
-        value.at >= 0 &&
-        "wasPlaying" in value &&
-        typeof value.wasPlaying === "boolean"
-    );
 }

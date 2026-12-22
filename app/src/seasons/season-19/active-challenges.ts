@@ -21,6 +21,8 @@ const attemptEvents = seasonNineteenChallengeEvents.filter(
 // A team's immediate retry keeps the same card visible during the penalty.
 // Other teams' attempts can start or end while that team waits.
 const activeChallengeEvents = attemptEvents.filter((event, index) => {
+  // Identifying the team before the recognition would spoil the reveal.
+  if (event.attempt === "adam-tom-recognized-1") return false;
   if (event.kind !== "attempt-ended" || event.outcome !== "failed") return true;
   const next = attemptEvents.slice(index + 1).find(
     (candidate) => candidate.team === event.team && candidate.kind === "attempt-started",

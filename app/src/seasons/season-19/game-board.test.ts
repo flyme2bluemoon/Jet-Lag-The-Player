@@ -18,13 +18,13 @@ describe("Season 19 game board projections", () => {
       kind: "stationary",
       place: "nishi-oyama-station",
       prefecture: "Kagoshima",
-      label: "Nishi-Ōyama",
+      label: "Nishi-Ōyama Station",
     });
     expect(locations["adam-tom"]).toMatchObject({
       kind: "stationary",
       place: "nishi-oyama-station",
       prefecture: "Kagoshima",
-      label: "Nishi-Ōyama",
+      label: "Nishi-Ōyama Station",
     });
     expect(unlocks.fills.size).toBe(0);
     expect(outlines["sam-ben"]).toBe("Kagoshima");
@@ -35,12 +35,19 @@ describe("Season 19 game board projections", () => {
     const labelAt = (at: number) =>
       resolveTeamLocations({ episode: "episode-1", at })["sam-ben"].label;
 
-    expect(labelAt(589)).toBe("Kagoshima-Chūō → Kagoshima Cultural Experience");
+    expect(labelAt(589)).toBe("Kagoshima-Chūō Station → Kagoshima Cultural Experience");
     expect(labelAt(914)).toBe("Kagoshima Cultural Experience");
     expect(labelAt(1435.99)).toBe("Kagoshima Cultural Experience");
-    expect(labelAt(1436)).toBe("Sengan-en");
-    expect(labelAt(1503)).toBe("Sengan-en");
-    expect(labelAt(1504)).toBe("Sengan-en → Kagoshima-Chūō");
+    expect(labelAt(1436)).toBe("Sengan-en Station");
+    expect(labelAt(1503)).toBe("Sengan-en Station");
+    expect(labelAt(1504)).toBe("Sengan-en Station → Kagoshima-Chūō Station");
+  });
+
+  it("names both ends of the Miyazaki taxi trips", () => {
+    expect(resolveTeamLocations({ episode: "episode-1", at: 4686 })["adam-tom"].label)
+      .toBe("Miyazaki Station → Miyazaki Jingu");
+    expect(resolveTeamLocations({ episode: "episode-2", at: 105 })["adam-tom"].label)
+      .toBe("Miyazaki Jingu → Miyazaki Station");
   });
 
   it("keeps both teams together on the first train through arrival", () => {
@@ -74,7 +81,7 @@ describe("Season 19 game board projections", () => {
       const trip = locationAt(at);
       expect(trip).toMatchObject({
         kind: "in-transit",
-        label: "Ōmuta → Hakata → Kokura",
+        label: "Ōmuta Station → Hakata Station → Kokura Station",
         prefecture: "Fukuoka",
         transfer: "hakata-station",
         to: "kokura-station",
@@ -87,7 +94,7 @@ describe("Season 19 game board projections", () => {
       expect(ogori.every(([lon]) => lon > 130.54)).toBe(true);
     }
     expect(locationAt(4041)).toMatchObject({ place: "hakata-station" });
-    expect(locationAt(4055)).toMatchObject({ label: "Hakata → Kokura" });
+    expect(locationAt(4055)).toMatchObject({ label: "Hakata Station → Kokura Station" });
     expect(locationAt(4306)).toMatchObject({ place: "kokura-station" });
   });
 
@@ -117,6 +124,86 @@ describe("Season 19 game board projections", () => {
     });
     expect(samBen.route.some(([lon, lat]) => lon > 130.62 && lat < 31.26)).toBe(true);
     expect(samBen.route.some(([lon, lat]) => lon < 130.51 && lat > 31.45)).toBe(true);
+  });
+
+  it("keeps the Kanmon walk and bus ride together through the transfer", () => {
+    const tripAt = (at: number) =>
+      resolveTeamLocations({ episode: "episode-2", at })["sam-ben"];
+    for (const at of [685, 715, 807, 810, 814]) {
+      expect(tripAt(at)).toMatchObject({
+        label: "Kanmon Bridge → Shimonoseki Station",
+        mode: "walking",
+        onwardMode: "bus",
+        prefecture: at < 715 ? "Fukuoka" : "Yamaguchi",
+        route: expect.arrayContaining([seasonNineteenPlaces["kanmon-tunnel-shimonoseki-exit"].coordinate]),
+      });
+    }
+    expect(tripAt(815)).toMatchObject({ kind: "stationary", place: "shimonoseki-station" });
+  });
+
+  it("shows one continuous walk from Tsuzu Station to Tsuzu Beach", () => {
+    const tripAt = (at: number) =>
+      resolveTeamLocations({ episode: "episode-2", at })["sam-ben"];
+    for (const at of [1543, 1561, 1594, 1679]) {
+      expect(tripAt(at)).toMatchObject({
+        label: "Tsuzu Station → Tsuzu Beach",
+        mode: "walking",
+      });
+    }
+    expect(tripAt(1680)).toMatchObject({ kind: "stationary", place: "tsuzu-beach" });
+  });
+
+  it("ends Sam & Ben’s walk at the first Tsuzu Station platform shot", () => {
+    const tripAt = (at: number) =>
+      resolveTeamLocations({ episode: "episode-2", at })["sam-ben"];
+
+    expect(tripAt(2676.2)).toMatchObject({ mode: "walking", label: "Sakura Ido → Tsuzu Station" });
+    for (const at of [2676.3, 2707, 2733.9]) {
+      expect(tripAt(at)).toMatchObject({ kind: "stationary", place: "tsuzu-station" });
+    }
+    expect(tripAt(2734)).toMatchObject({ mode: "train", label: "Tsuzu Station → Hiroshima Station" });
+  });
+
+  it("keeps one Hiroshima Station pin and changes its label only during the cat cafe visit", () => {
+    const station = seasonNineteenPlaces["hiroshima-station"];
+    for (const at of [2939, 2945, 2989, 2990, 3312, 3313, 3330, 3419, 2990, 2989]) {
+      expect(resolveTeamLocations({ episode: "episode-2", at })["sam-ben"]).toMatchObject({
+        kind: "stationary",
+        place: station.id,
+        coordinate: station.coordinate,
+        label: at >= 2990 && at < 3313 ? "Cat Cafe (Hiroshima Station)" : station.name,
+      });
+    }
+  });
+
+  it("uses the Episode 2 map labels on both legs of Adam & Tom’s port visit", () => {
+    const labelAt = (at: number) =>
+      resolveTeamLocations({ episode: "episode-2", at })["adam-tom"].label;
+
+    expect(labelAt(2632)).toBe("Matsuyama Station → Matsuyama Port");
+    expect(labelAt(2786)).toBe("Matsuyama Port");
+    expect(labelAt(3570)).toBe("Matsuyama Port → Matsuyama Station");
+    expect(labelAt(3669)).toBe("Matsuyama Station");
+  });
+
+  it("keeps incidental stops off the board during longer trips", () => {
+    const museum = "japanese-farmhouses-museum-house";
+    for (const [episode, at, team, from, to] of [
+      ["episode-2", 2632, "adam-tom", "matsuyama-station", "matsuyama-fishing-shore"],
+      ["episode-2", 2664, "adam-tom", "matsuyama-station", "matsuyama-fishing-shore"],
+      ["episode-3", 2069, "adam-tom", "koraku-en", "okayama-station"],
+      ["episode-3", 3368, "adam-tom", "shin-osaka-station", museum],
+      ["episode-3", 3537, "sam-ben", "shin-osaka-station", museum],
+      ["episode-4", 373, "sam-ben", museum, "minoh-qs-mall"],
+      ["episode-4", 942, "adam-tom", museum, "shin-osaka-station"],
+    ] as const) {
+      expect(resolveTeamLocations({ episode, at })[team]).toMatchObject({
+        kind: "in-transit",
+        from,
+        to,
+        transfer: undefined,
+      });
+    }
   });
 
   it("connects every transit event to its place pins along a mapped route", () => {
@@ -164,6 +251,7 @@ describe("Season 19 game board projections", () => {
     expect(opening["adam-tom"]).toMatchObject({
       kind: "stationary",
       place: "matsuyama-city-station-area",
+      label: "Matsuyama City Station",
       coordinate: [132.7636738, 33.8362664],
     });
     expect(ending["sam-ben"]).toMatchObject({

@@ -195,7 +195,7 @@ function buildTrackerState(
       kind: "stationary",
       place: event.place,
       prefecture: place.prefecture,
-      label: placeLabel(place),
+      label: event.label ?? placeLabel(place),
       coordinate: place.coordinate,
     };
   }

@@ -301,7 +301,13 @@ describe("Season 19 timeline data", () => {
         const previous = events[index - 1]!;
         expect(compareTimestamps(season, event, previous)).toBeGreaterThan(0);
         if (previous.kind === "stationary" && event.kind === "stationary") {
-          expect([previous.place, event.place]).toEqual(["sengan-en", "sengan-en-station"]);
+          if (previous.place === event.place) {
+            expect("label" in previous ? previous.label : undefined).not.toBe(
+              "label" in event ? event.label : undefined,
+            );
+          } else {
+            expect([previous.place, event.place]).toEqual(["sengan-en", "sengan-en-station"]);
+          }
           continue;
         }
         expect(event.kind).not.toBe(previous.kind);
@@ -429,7 +435,28 @@ describe("Season 19 timeline data", () => {
     }
   });
 
-  it("keeps the attempt and board visible until the graphic and restores both on rewind", () => {
+  it("keeps Get Recognized on the board without giving away the team", () => {
+    const time = { episode: "episode-2", at: 3875 } as const;
+    expect(resolveChallengesBoard(time).map((card) => card.id)).toContain("get-recognized");
+    expect(resolveActiveChallenges(time)).toEqual([]);
+    expect(resolveActiveChallenges({ ...time, at: 3941 }).map((attempt) => attempt.challenge.id))
+      .toEqual(["taste-rice-at-rice-field"]);
+    expect(resolveActiveChallenges(time)).toEqual([]);
+  });
+
+  it("ends the rice attempt when Ehime unlocks but keeps the challenge available", () => {
+    for (const at of [3992.8, 3992.9, 3996, 3992.8]) {
+      const time = { episode: "episode-2", at } as const;
+      const unlocked = resolvePrefectureUnlocks(time).byTeam["adam-tom"].has("Ehime");
+      expect(unlocked).toBe(at >= 3992.9);
+      expect(resolveActiveChallenges(time).map((attempt) => attempt.id)).toEqual(
+        unlocked ? [] : ["adam-tom-rice-1"],
+      );
+      expect(resolveChallengesBoard(time).map((card) => card.id)).toContain("taste-rice-at-rice-field");
+    }
+  });
+
+  it("synchronizes visible attempts, the board and unlocks on completion and rewind", () => {
     for (const event of seasonNineteenChallengeEvents) {
       if (event.kind !== "completed") continue;
       const before = { episode: event.episode, at: event.at - 0.01 };
@@ -443,7 +470,7 @@ describe("Season 19 timeline data", () => {
             (attempt) => attempt.team === event.team && attempt.challenge.id === event.challenge,
           ),
           event.challenge,
-        ).toBe(pending);
+        ).toBe(pending && event.challenge !== "get-recognized");
         expect(
           resolveChallengesBoard(time).some((challenge) => challenge.id === event.challenge),
           event.challenge,

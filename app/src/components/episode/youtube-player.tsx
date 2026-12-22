@@ -77,10 +77,15 @@ declare global {
     }
 }
 
+/**
+ * The `t` that already started playback. Reopening the Episode from a plain
+ * link brings it back, because Next.js caches the route under its first URL.
+ */
+let usedStartParam: string | null = null;
+
 /** Drops a used `t`, so that a refresh resumes instead of jumping back to it. */
 function removeStartParam() {
     const url = new URL(window.location.href);
-    if (!url.searchParams.has("t")) return;
     url.searchParams.delete("t");
     window.history.replaceState(null, "", url);
 }
@@ -112,7 +117,9 @@ export function YouTubePlayer({
         // Read directly rather than through `useSearchParams`, which would opt
         // the statically rendered Episode pages into a Suspense boundary.
         const startParam = new URLSearchParams(window.location.search).get("t");
-        const linkedStart = parseStartTime(startParam);
+        const isUsed = startParam !== null && startParam === usedStartParam;
+        if (isUsed) removeStartParam();
+        const linkedStart = isUsed ? null : parseStartTime(startParam);
         const resume =
             linkedStart === null ? readPlaybackResume(videoId) : null;
         const startAt = linkedStart ?? resume?.at ?? null;
@@ -353,7 +360,10 @@ export function YouTubePlayer({
                             wasPlaying = true;
                             if (!hasPlayed) {
                                 hasPlayed = true;
-                                removeStartParam();
+                                if (startParam !== null) {
+                                    usedStartParam = startParam;
+                                    removeStartParam();
+                                }
                             }
                             offerTimer = setTimeout(
                                 () => setOffersRestart(false),

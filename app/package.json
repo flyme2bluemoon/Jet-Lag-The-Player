@@ -7,7 +7,7 @@
     "check:unused-exports": "node scripts/check-unused-exports.mjs",
     "generate:geojson": "node scripts/generate-geojson-assets.mjs",
     "watch:geojson": "node scripts/watch-geojson-assets.mjs",
-    "dev": "pnpm generate:geojson && concurrently --kill-others --names geojson,next \"pnpm watch:geojson\" \"next dev\"",
+    "dev": "pnpm generate:geojson && concurrently --kill-others --names geojson,next \"pnpm watch:geojson\" \"next dev -H 127.0.0.1 -p 3000\"",
     "build": "pnpm generate:geojson && next build",
     "start": "next start",
     "lint": "eslint",

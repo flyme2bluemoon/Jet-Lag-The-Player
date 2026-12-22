@@ -1,6 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { RotateCcw } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { parseStartTime } from "@/lib/timestamps";
+import { readPlaybackResume, savePlaybackResume } from "./playback-resume";
 
 type YouTubePlayerInstance = {
     destroy: () => void;
@@ -25,8 +29,12 @@ type YouTubePlayerStateChangeEvent = {
     data: number;
 };
 
+const YOUTUBE_PLAYER_STATE_ENDED = 0;
 const YOUTUBE_PLAYER_STATE_PLAYING = 1;
+const YOUTUBE_PLAYER_STATE_PAUSED = 2;
 const TIME_UPDATE_INTERVAL_MS = 250;
+/** How long to keep playing before starting over is no longer offered. */
+const RESTART_OFFER_MS = 10_000;
 
 type CaptionTrack = {
     languageCode: string;
@@ -70,6 +78,19 @@ declare global {
     }
 }
 
+/**
+ * Videos and the `t` that already started them. Reopening an Episode from a
+ * plain link brings its `t` back, because Next.js caches its first URL.
+ */
+const usedStarts = new Set<string>();
+
+/** Drops a used `t`, so that a refresh resumes instead of jumping back to it. */
+function removeStartParam() {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("t");
+    window.history.replaceState(null, "", url);
+}
+
 type YouTubePlayerProps = {
     label: string;
     title: string;
@@ -84,6 +105,8 @@ export function YouTubePlayer({
     onTimeChange,
 }: YouTubePlayerProps) {
     const hostRef = useRef<HTMLDivElement>(null);
+    const restartRef = useRef<() => void>(null);
+    const [offersRestart, setOffersRestart] = useState(false);
 
     useEffect(() => {
         let player: YouTubePlayerInstance | null = null;
@@ -92,6 +115,26 @@ export function YouTubePlayer({
         let isReady = false;
         let isPlaying = false;
         let lastCaptionTrack: CaptionTrack | null = null;
+        // Read directly rather than through `useSearchParams`, which would opt
+        // the statically rendered Episode pages into a Suspense boundary.
+        let startParam = new URLSearchParams(window.location.search).get("t");
+        const startKey = `${videoId}:${startParam}`;
+        if (startParam !== null && usedStarts.has(startKey)) {
+            removeStartParam();
+            startParam = null;
+        }
+        const linkedStart = parseStartTime(startParam);
+        const resume =
+            linkedStart === null ? readPlaybackResume(videoId) : null;
+        const startAt = linkedStart ?? resume?.at ?? null;
+        let hasPlayed = false;
+        let lastSavedAt: number | null = null;
+        let offerTimer: ReturnType<typeof setTimeout> | undefined;
+        // Unlike `isPlaying`, this stays true while a playing video buffers.
+        let wasPlaying = false;
+        // Where playback will begin. The player reports unreliable times until
+        // it first plays, so this stands in for them and is then cleared.
+        let pendingStart = startAt;
 
         const stopTimer = () => {
             if (!timer) return;
@@ -101,7 +144,7 @@ export function YouTubePlayer({
 
         const emitCurrentTime = () => {
             if (!player || !onTimeChange) return;
-            const nextTime = player.getCurrentTime();
+            const nextTime = pendingStart ?? player.getCurrentTime();
             if (Number.isFinite(nextTime)) onTimeChange(nextTime);
         };
 
@@ -113,8 +156,20 @@ export function YouTubePlayer({
             timer = setInterval(emitCurrentTime, TIME_UPDATE_INTERVAL_MS);
         };
 
+        const saveResume = () => {
+            // Until it plays, the previously saved position is still current.
+            if (!player || !hasPlayed) return;
+            const at = player.getCurrentTime();
+            // An idle tab must not overwrite newer progress from another tab.
+            if (at === lastSavedAt) return;
+            lastSavedAt = at;
+            savePlaybackResume(videoId, at, player.getDuration(), wasPlaying);
+        };
+
         const handleVisibilityChange = () => {
             if (document.hidden) {
+                // Mobile browsers may discard a hidden page without notice.
+                saveResume();
                 stopTimer();
                 return;
             }
@@ -122,15 +177,25 @@ export function YouTubePlayer({
             if (isPlaying) startTimer();
         };
 
+        const seekTo = (seconds: number) => {
+            if (!player) return;
+            if (pendingStart !== null) pendingStart = seconds;
+            setOffersRestart(false);
+            player.seekTo(seconds, true);
+            // The player reports its old position until the seek completes.
+            onTimeChange?.(seconds);
+        };
+
         const seekBy = (seconds: number) => {
             if (!player) return;
-            const duration = player.getDuration();
+            const currentTime = pendingStart ?? player.getCurrentTime();
+            // The duration is 0 until the video's metadata loads.
+            const duration = player.getDuration() || Infinity;
             const nextTime = Math.max(
                 0,
-                Math.min(player.getCurrentTime() + seconds, duration),
+                Math.min(currentTime + seconds, duration),
             );
-            player.seekTo(nextTime, true);
-            emitCurrentTime();
+            seekTo(nextTime);
         };
 
         const changePlaybackRate = (direction: -1 | 1) => {
@@ -248,6 +313,7 @@ export function YouTubePlayer({
             if (handled) event.preventDefault();
         };
 
+        window.addEventListener("pagehide", saveResume);
         document.addEventListener("visibilitychange", handleVisibilityChange);
         document.addEventListener("keydown", handleKeyDown);
 
@@ -264,24 +330,68 @@ export function YouTubePlayer({
                     origin: window.location.origin,
                     playsinline: 1,
                     rel: 0,
+                    ...(startAt !== null && { start: startAt }),
+                    ...(resume?.autoplay && { autoplay: 1 }),
                 },
                 events: {
                     onReady: () => {
+                        if (cancelled || !player) return;
                         isReady = true;
+                        // YouTube plays from the beginning in this case.
+                        const duration = player.getDuration();
+                        if (
+                            pendingStart !== null &&
+                            duration > 0 &&
+                            pendingStart >= duration
+                        ) {
+                            pendingStart = 0;
+                        }
                         emitCurrentTime();
+                        restartRef.current = () => {
+                            seekTo(0);
+                            player?.playVideo();
+                        };
+                        if (resume && !resume.autoplay && pendingStart) {
+                            setOffersRestart(true);
+                        }
                     },
                     onStateChange: (event) => {
+                        if (cancelled) return;
                         isPlaying = event.data === YOUTUBE_PLAYER_STATE_PLAYING;
+                        clearTimeout(offerTimer);
                         if (isPlaying) {
+                            pendingStart = null;
+                            wasPlaying = true;
+                            if (!hasPlayed) {
+                                hasPlayed = true;
+                                if (startParam !== null) {
+                                    usedStarts.add(startKey);
+                                    removeStartParam();
+                                }
+                            }
+                            offerTimer = setTimeout(
+                                () => setOffersRestart(false),
+                                RESTART_OFFER_MS,
+                            );
                             startTimer();
-                        } else {
-                            emitCurrentTime();
-                            stopTimer();
+                            return;
                         }
+                        if (
+                            event.data === YOUTUBE_PLAYER_STATE_PAUSED ||
+                            event.data === YOUTUBE_PLAYER_STATE_ENDED
+                        ) {
+                            wasPlaying = false;
+                            saveResume();
+                        }
+                        emitCurrentTime();
+                        stopTimer();
                     },
                 },
             });
         };
+
+        // Show the right Game state without waiting for YouTube to load.
+        if (startAt !== null) onTimeChange?.(startAt);
 
         if (window.YT?.Player) {
             createPlayer();
@@ -301,8 +411,12 @@ export function YouTubePlayer({
         }
 
         return () => {
+            saveResume();
+            clearTimeout(offerTimer);
+            setOffersRestart(false);
             cancelled = true;
             isReady = false;
+            window.removeEventListener("pagehide", saveResume);
             document.removeEventListener(
                 "visibilitychange",
                 handleVisibilityChange,
@@ -314,14 +428,29 @@ export function YouTubePlayer({
     }, [onTimeChange, videoId]);
 
     return (
-        <section className="video-panel w-full" aria-label={`${label} video player`}>
-            <div className="border-paper/35 bg-player tablet:rounded-lg tablet:border tablet:shadow-player relative aspect-video w-full overflow-hidden border-y">
+        <section className="video-panel relative w-full" aria-label={`${label} video player`}>
+            <div className="border-paper/35 bg-player shadow-player relative aspect-video w-full overflow-hidden rounded-lg border">
                 <div
                     ref={hostRef}
                     className="absolute inset-0 size-full [&>iframe]:size-full [&>iframe]:border-0"
                     title={`${label}: ${title}`}
                 />
             </div>
+            {/*
+             * Hangs from the player like a tab, because YouTube forbids covering
+             * the video. It crosses the dashboard's gap-5 into the padding of
+             * the card below; the pseudo-element extends its tap area further.
+             */}
+            {offersRestart && (
+                <Button
+                    size="sm"
+                    className="border-paper/35 bg-player text-challenge-card-paper hover:bg-jet-lag-navy-blue animate-in fade-in font-heading absolute inset-x-0 top-full z-20 mx-auto w-fit rounded-t-none rounded-b-lg border-t-0 px-4 text-sm font-bold uppercase after:absolute after:inset-x-0 after:top-0 after:-bottom-2 active:not-aria-[haspopup]:translate-y-0 focus-visible:ring-inset motion-reduce:animate-none"
+                    onClick={() => restartRef.current?.()}
+                >
+                    <RotateCcw aria-hidden="true" />
+                    Start from the beginning
+                </Button>
+            )}
         </section>
     );
 }

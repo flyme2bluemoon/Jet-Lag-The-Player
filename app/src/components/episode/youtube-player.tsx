@@ -1,5 +1,6 @@
 "use client";
 
+import { RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { parseStartTime } from "@/lib/timestamps";
@@ -432,13 +433,18 @@ export function YouTubePlayer({
                     title={`${label}: ${title}`}
                 />
             </div>
-            {/* Floats below the video because YouTube forbids covering it. */}
+            {/*
+             * Hangs from the player like a tab, because YouTube forbids covering
+             * the video. It fills the dashboard's gap-5, so it covers no card;
+             * the pseudo-element extends its tap area below that gap.
+             */}
             {offersRestart && (
                 <Button
-                    variant="secondary"
-                    className="border-border animate-in fade-in absolute top-full right-0 z-20 mt-2 font-heading font-bold uppercase shadow-lg motion-reduce:animate-none"
+                    size="xs"
+                    className="border-paper/35 bg-player text-challenge-card-paper hover:bg-jet-lag-navy-blue animate-in fade-in font-heading absolute inset-x-0 top-full z-20 mx-auto h-5 w-fit rounded-t-none rounded-b-lg border-t-0 px-3 font-bold uppercase after:absolute after:inset-x-0 after:top-0 after:-bottom-3 active:not-aria-[haspopup]:translate-y-0 motion-reduce:animate-none"
                     onClick={() => restartRef.current?.()}
                 >
+                    <RotateCcw aria-hidden="true" />
                     Start from the beginning
                 </Button>
             )}

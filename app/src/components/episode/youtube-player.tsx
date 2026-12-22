@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { parseStartTime } from "@/lib/timestamps";
+import { readPlaybackResume, savePlaybackResume } from "./playback-resume";
 
 type YouTubePlayerInstance = {
     destroy: () => void;
@@ -25,7 +27,9 @@ type YouTubePlayerStateChangeEvent = {
     data: number;
 };
 
+const YOUTUBE_PLAYER_STATE_ENDED = 0;
 const YOUTUBE_PLAYER_STATE_PLAYING = 1;
+const YOUTUBE_PLAYER_STATE_PAUSED = 2;
 const TIME_UPDATE_INTERVAL_MS = 250;
 
 type CaptionTrack = {
@@ -92,6 +96,16 @@ export function YouTubePlayer({
         let isReady = false;
         let isPlaying = false;
         let lastCaptionTrack: CaptionTrack | null = null;
+        // Read directly rather than through `useSearchParams`, which would opt
+        // the statically rendered Episode pages into a Suspense boundary.
+        const startParam = new URLSearchParams(window.location.search).get("t");
+        const resume = readPlaybackResume(videoId, startParam);
+        const startAt = resume?.at ?? parseStartTime(startParam);
+        // Unlike `isPlaying`, this stays true while a playing video buffers.
+        let wasPlaying = resume?.wasPlaying ?? false;
+        // Where playback will begin. The player reports unreliable times until
+        // it first plays, so this stands in for them and is then cleared.
+        let pendingStart = startAt;
 
         const stopTimer = () => {
             if (!timer) return;
@@ -101,7 +115,7 @@ export function YouTubePlayer({
 
         const emitCurrentTime = () => {
             if (!player || !onTimeChange) return;
-            const nextTime = player.getCurrentTime();
+            const nextTime = pendingStart ?? player.getCurrentTime();
             if (Number.isFinite(nextTime)) onTimeChange(nextTime);
         };
 
@@ -129,8 +143,14 @@ export function YouTubePlayer({
                 0,
                 Math.min(player.getCurrentTime() + seconds, duration),
             );
+            if (pendingStart !== null) {
+                // Seeking a video that has never played also starts it.
+                pendingStart = nextTime;
+                wasPlaying = true;
+            }
             player.seekTo(nextTime, true);
-            emitCurrentTime();
+            // The player reports its old position until the seek completes.
+            onTimeChange?.(nextTime);
         };
 
         const changePlaybackRate = (direction: -1 | 1) => {
@@ -248,6 +268,15 @@ export function YouTubePlayer({
             if (handled) event.preventDefault();
         };
 
+        const saveResume = () => {
+            if (!player || !isReady) return;
+            const at = pendingStart ?? player.getCurrentTime();
+            if (Number.isFinite(at)) {
+                savePlaybackResume({ videoId, startParam, at, wasPlaying });
+            }
+        };
+
+        window.addEventListener("pagehide", saveResume);
         document.addEventListener("visibilitychange", handleVisibilityChange);
         document.addEventListener("keydown", handleKeyDown);
 
@@ -264,14 +293,26 @@ export function YouTubePlayer({
                     origin: window.location.origin,
                     playsinline: 1,
                     rel: 0,
+                    ...(startAt !== null && { start: Math.floor(startAt) }),
+                    ...(resume?.wasPlaying && { autoplay: 1 }),
                 },
                 events: {
                     onReady: () => {
+                        if (cancelled || !player) return;
                         isReady = true;
                         emitCurrentTime();
                     },
                     onStateChange: (event) => {
                         isPlaying = event.data === YOUTUBE_PLAYER_STATE_PLAYING;
+                        if (isPlaying) {
+                            pendingStart = null;
+                            wasPlaying = true;
+                        } else if (
+                            event.data === YOUTUBE_PLAYER_STATE_PAUSED ||
+                            event.data === YOUTUBE_PLAYER_STATE_ENDED
+                        ) {
+                            wasPlaying = false;
+                        }
                         if (isPlaying) {
                             startTimer();
                         } else {
@@ -301,8 +342,10 @@ export function YouTubePlayer({
         }
 
         return () => {
+            saveResume();
             cancelled = true;
             isReady = false;
+            window.removeEventListener("pagehide", saveResume);
             document.removeEventListener(
                 "visibilitychange",
                 handleVisibilityChange,

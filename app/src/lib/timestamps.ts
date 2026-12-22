@@ -36,6 +36,18 @@ export function formatTimestamp(seconds: number) {
 }
 
 /**
+ * Parses a YouTube-style `t` URL value, such as `754`, `754s`, `12m34s`, or
+ * `1h2m3s`, into elapsed video seconds. Returns `null` for anything else.
+ */
+export function parseStartTime(value: string | null) {
+    const match = value?.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/);
+    if (!match?.[0]) return null;
+
+    const [, hours = 0, minutes = 0, seconds = 0] = match;
+    return Number(hours) * 3600 + Number(minutes) * 60 + Number(seconds);
+}
+
+/**
  * Compares two timestamps using their episode order within a season.
  *
  * Returns a negative number when `left` is earlier, a positive number when

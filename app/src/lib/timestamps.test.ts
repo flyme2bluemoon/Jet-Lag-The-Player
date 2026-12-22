@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
     compareTimestamps,
     createTimestampProjection,
+    parseStartTime,
     type EpisodeTimestamp,
 } from "./timestamps";
 
@@ -111,4 +112,25 @@ describe("createTimestampProjection", () => {
             project: () => ({}),
         })).toThrow(RangeError);
     });
+});
+
+describe("parseStartTime", () => {
+    it.each([
+        ["754", 754],
+        ["754s", 754],
+        ["12m34s", 754],
+        ["12m", 720],
+        ["1h2m3s", 3723],
+        ["1h3s", 3603],
+        ["0", 0],
+    ])("reads %j as %d seconds", (value, seconds) => {
+        expect(parseStartTime(value)).toBe(seconds);
+    });
+
+    it.each([null, "", "abc", "-5", "1.5", "12:34", "3s2m"])(
+        "rejects %j",
+        (value) => {
+            expect(parseStartTime(value)).toBeNull();
+        },
+    );
 });

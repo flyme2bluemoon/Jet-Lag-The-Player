@@ -311,7 +311,9 @@ describe("Season 19 timeline data", () => {
         }
 
         if (event.kind === "stationary" && previous.kind === "in-transit") {
-          expect(event.place).toBe(previous.to);
+          // A transfer can have its own stationary event (Hakata) or stay within the trip.
+          const stops = "onward" in previous ? [previous.to, previous.onward.to] : [previous.to];
+          expect(stops).toContain(event.place);
           if ("prefectureEntries" in previous) {
             let last: SeasonNineteenTimestamp = previous;
             for (const entry of previous.prefectureEntries) {

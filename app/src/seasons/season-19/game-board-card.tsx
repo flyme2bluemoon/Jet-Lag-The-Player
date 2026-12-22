@@ -197,7 +197,9 @@ function teamLocationCopy(state: TeamTrackerState): {
 
   return {
     primary: state.label,
-    secondary: TRANSIT_MODE_LABELS[state.mode],
+    secondary: state.onwardMode && state.onwardMode !== state.mode
+      ? `${TRANSIT_MODE_LABELS[state.mode]} + ${TRANSIT_MODE_LABELS[state.onwardMode]}`
+      : TRANSIT_MODE_LABELS[state.mode],
   };
 }
 

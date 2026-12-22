@@ -127,7 +127,7 @@ describe("Season 19 game board projections", () => {
         expect(state.kind).toBe("in-transit");
         if (state.kind !== "in-transit") continue;
         expect(state.route[0]).toEqual(seasonNineteenPlaces[event.from].coordinate);
-        const destination = "onwardTo" in event ? event.onwardTo : event.to;
+        const destination = "onward" in event ? event.onward.to : event.to;
         expect(state.route.at(-1)).toEqual(seasonNineteenPlaces[destination].coordinate);
         expect(state.route.length).toBeGreaterThan(2);
       }

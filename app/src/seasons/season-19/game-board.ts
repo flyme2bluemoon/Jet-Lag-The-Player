@@ -12,6 +12,7 @@ import {
   type SeasonNineteenTeamId,
   type SeasonNineteenTeamLocationEvent,
   type SeasonNineteenTimestamp,
+  type TransitMode,
 } from "./timeline-data";
 import travelRoutes from "./travel-routes.json";
 import railRoutes from "./rail-routes.json";
@@ -34,10 +35,8 @@ export type TeamTrackerState = {
     }
   | {
       kind: "in-transit";
-      mode: Extract<
-        SeasonNineteenTeamLocationEvent,
-        { kind: "in-transit" }
-      >["mode"];
+      mode: TransitMode;
+      onwardMode?: TransitMode;
       from: SeasonNineteenPlaceId;
       to: SeasonNineteenPlaceId;
       transfer?: SeasonNineteenPlaceId;
@@ -175,6 +174,15 @@ const railShapes: RouteShapes =
 const travelShapes: RouteShapes =
   travelRoutes as Record<keyof typeof travelRoutes, [number, number][]>;
 
+function routeFor(mode: TransitMode, from: SeasonNineteenPlaceId, to: SeasonNineteenPlaceId) {
+  const key = `${from}:${to}`;
+  const route = mode === "train" || mode === "shinkansen"
+    ? railShapes[key]
+    : travelShapes[`${mode}:${key}`];
+  if (!route) throw new Error(`Missing Season 19 ${mode} route for ${key}`);
+  return route;
+}
+
 function buildTrackerState(
   team: SeasonNineteenTeamId,
   event: SeasonNineteenTeamLocationEvent,
@@ -193,17 +201,13 @@ function buildTrackerState(
   }
 
   const from = seasonNineteenPlaces[event.from];
-  const to = seasonNineteenPlaces[event.to];
-  const key = `${event.from}:${event.to}`;
-  const route =
-    event.mode === "train" || event.mode === "shinkansen"
-      ? railShapes[key]
-      : travelShapes[`${event.mode}:${key}`];
-  if (!route) throw new Error(`Missing Season 19 ${event.mode} route for ${key}`);
-
-  const onwardKey = `${event.to}:${event.onwardTo}`;
-  const onward = event.onwardTo && railShapes[onwardKey];
-  if (event.onwardTo && !onward) throw new Error(`Missing Season 19 train route for ${onwardKey}`);
+  const destination = event.onward?.to ?? event.to;
+  const route = routeFor(event.mode, event.from, event.to);
+  const onward = event.onward && routeFor(event.onward.mode, event.to, destination);
+  const transfer = event.onward?.showTransfer ? event.to : undefined;
+  const stops = [from];
+  if (transfer) stops.push(seasonNineteenPlaces[transfer]);
+  stops.push(seasonNineteenPlaces[destination]);
 
   const entry = event.prefectureEntries?.findLast(
     (crossing) => compareTimestamps(season, timestamp, crossing) >= 0,
@@ -213,12 +217,11 @@ function buildTrackerState(
     kind: "in-transit",
     mode: event.mode,
     from: event.from,
-    to: event.onwardTo ?? event.to,
-    transfer: event.onwardTo ? event.to : undefined,
+    onwardMode: event.onward?.mode,
+    to: destination,
+    transfer,
     prefecture: entry?.prefecture ?? from.prefecture,
-    label: (event.onwardTo ? [from, to, seasonNineteenPlaces[event.onwardTo]] : [from, to])
-      .map(placeLabel)
-      .join(" → "),
+    label: stops.map(placeLabel).join(" → "),
     route: onward ? [...route, ...onward.slice(1)] : route,
   };
 }

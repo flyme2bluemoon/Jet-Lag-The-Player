@@ -24,6 +24,8 @@ export type SeasonNineteenPlace = {
 
 export type SeasonNineteenPlaceId = keyof typeof seasonNineteenPlaces;
 
+export type TransitMode = "train" | "shinkansen" | "bus" | "taxi" | "walking" | "ferry";
+
 export type SeasonNineteenTeamLocationEvent = SeasonNineteenTimestamp &
   (
     | {
@@ -32,11 +34,10 @@ export type SeasonNineteenTeamLocationEvent = SeasonNineteenTimestamp &
       }
     | {
         kind: "in-transit";
-        mode: "train" | "shinkansen" | "bus" | "taxi" | "walking" | "ferry";
+        mode: TransitMode;
         from: SeasonNineteenPlaceId;
         to: SeasonNineteenPlaceId;
-        /** Onward train destination shown before arriving at the transfer station. */
-        onwardTo?: SeasonNineteenPlaceId;
+        onward?: { mode: TransitMode; to: SeasonNineteenPlaceId; showTransfer: boolean };
         /** On-screen border crossings, including intermediate prefectures, in order. */
         prefectureEntries?: readonly (SeasonNineteenTimestamp & { prefecture: string })[];
       }
@@ -915,7 +916,7 @@ export const seasonNineteenTeamLocations = {
       mode: "train",
       from: "omuta-station",
       to: "hakata-station",
-      onwardTo: "kokura-station",
+      onward: { mode: "train", to: "kokura-station", showTransfer: true },
     },
     { ...episodeOne(4041), kind: "stationary", place: "hakata-station" },
     {

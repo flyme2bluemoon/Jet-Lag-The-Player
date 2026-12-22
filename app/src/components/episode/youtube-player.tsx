@@ -100,7 +100,9 @@ export function YouTubePlayer({
         // the statically rendered Episode pages into a Suspense boundary.
         const startParam = new URLSearchParams(window.location.search).get("t");
         const resume = readPlaybackResume(videoId, startParam);
-        const startAt = resume?.at ?? parseStartTime(startParam);
+        const startAt = resume
+            ? Math.floor(resume.at)
+            : parseStartTime(startParam);
         // Unlike `isPlaying`, this stays true while a playing video buffers.
         let wasPlaying = resume?.wasPlaying ?? false;
         // Where playback will begin. The player reports unreliable times until
@@ -138,16 +140,14 @@ export function YouTubePlayer({
 
         const seekBy = (seconds: number) => {
             if (!player) return;
-            const duration = player.getDuration();
+            const currentTime = pendingStart ?? player.getCurrentTime();
+            // The duration is 0 until the video's metadata loads.
+            const duration = player.getDuration() || Infinity;
             const nextTime = Math.max(
                 0,
-                Math.min(player.getCurrentTime() + seconds, duration),
+                Math.min(currentTime + seconds, duration),
             );
-            if (pendingStart !== null) {
-                // Seeking a video that has never played also starts it.
-                pendingStart = nextTime;
-                wasPlaying = true;
-            }
+            if (pendingStart !== null) pendingStart = nextTime;
             player.seekTo(nextTime, true);
             // The player reports its old position until the seek completes.
             onTimeChange?.(nextTime);
@@ -293,16 +293,26 @@ export function YouTubePlayer({
                     origin: window.location.origin,
                     playsinline: 1,
                     rel: 0,
-                    ...(startAt !== null && { start: Math.floor(startAt) }),
+                    ...(startAt !== null && { start: startAt }),
                     ...(resume?.wasPlaying && { autoplay: 1 }),
                 },
                 events: {
                     onReady: () => {
                         if (cancelled || !player) return;
                         isReady = true;
+                        // YouTube plays from the beginning in this case.
+                        const duration = player.getDuration();
+                        if (
+                            pendingStart !== null &&
+                            duration > 0 &&
+                            pendingStart >= duration
+                        ) {
+                            pendingStart = 0;
+                        }
                         emitCurrentTime();
                     },
                     onStateChange: (event) => {
+                        if (cancelled) return;
                         isPlaying = event.data === YOUTUBE_PLAYER_STATE_PLAYING;
                         if (isPlaying) {
                             pendingStart = null;
@@ -323,6 +333,9 @@ export function YouTubePlayer({
                 },
             });
         };
+
+        // Show the right Game state without waiting for YouTube to load.
+        if (startAt !== null) onTimeChange?.(startAt);
 
         if (window.YT?.Player) {
             createPlayer();

@@ -44,7 +44,9 @@ export function parseStartTime(value: string | null) {
     if (!match?.[0]) return null;
 
     const [, hours = 0, minutes = 0, seconds = 0] = match;
-    return Number(hours) * 3600 + Number(minutes) * 60 + Number(seconds);
+    const total =
+        Number(hours) * 3600 + Number(minutes) * 60 + Number(seconds);
+    return Number.isSafeInteger(total) ? total : null;
 }
 
 /**

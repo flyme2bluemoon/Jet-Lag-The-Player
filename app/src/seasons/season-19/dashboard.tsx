@@ -18,6 +18,10 @@ import {
   resolveTeamLocations,
 } from "./game-board";
 
+// The video spans both left tracks. Shift 1/12 of the wide grid from the sidebar.
+const extraWidth = (1 + 1.15 + 1) / 12;
+const WIDE_COLUMN_RATIO = [1, 1.15 + extraWidth, 1 - extraWidth] as const;
+
 export function SeasonNineteenDashboard({
   episodeSlug,
   label,
@@ -39,6 +43,8 @@ export function SeasonNineteenDashboard({
 
   return (
     <DashboardGrid
+      className="lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]"
+      wideColumnRatio={WIDE_COLUMN_RATIO}
       video={
         <>
           <YouTubePlayer

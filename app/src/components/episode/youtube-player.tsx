@@ -119,7 +119,7 @@ export function YouTubePlayer({
         // the statically rendered Episode pages into a Suspense boundary.
         let startParam = new URLSearchParams(window.location.search).get("t");
         const startKey = `${videoId}:${startParam}`;
-        if (usedStarts.has(startKey)) {
+        if (startParam !== null && usedStarts.has(startKey)) {
             removeStartParam();
             startParam = null;
         }
@@ -444,7 +444,7 @@ export function YouTubePlayer({
             {offersRestart && (
                 <Button
                     size="sm"
-                    className="border-paper/35 bg-player text-challenge-card-paper hover:bg-jet-lag-navy-blue animate-in fade-in font-heading absolute inset-x-0 top-full z-20 mx-auto w-fit rounded-t-none rounded-b-lg border-t-0 px-4 text-sm font-bold uppercase after:absolute after:inset-x-0 after:top-0 after:-bottom-2 active:not-aria-[haspopup]:translate-y-0 motion-reduce:animate-none"
+                    className="border-paper/35 bg-player text-challenge-card-paper hover:bg-jet-lag-navy-blue animate-in fade-in font-heading absolute inset-x-0 top-full z-20 mx-auto w-fit rounded-t-none rounded-b-lg border-t-0 px-4 text-sm font-bold uppercase after:absolute after:inset-x-0 after:top-0 after:-bottom-2 active:not-aria-[haspopup]:translate-y-0 focus-visible:ring-inset motion-reduce:animate-none"
                     onClick={() => restartRef.current?.()}
                 >
                     <RotateCcw aria-hidden="true" />

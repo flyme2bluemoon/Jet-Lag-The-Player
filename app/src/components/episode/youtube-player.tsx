@@ -435,13 +435,13 @@ export function YouTubePlayer({
             </div>
             {/*
              * Hangs from the player like a tab, because YouTube forbids covering
-             * the video. It fills the dashboard's gap-5, so it covers no card;
-             * the pseudo-element extends its tap area below that gap.
+             * the video. It crosses the dashboard's gap-5 into the padding of
+             * the card below; the pseudo-element extends its tap area further.
              */}
             {offersRestart && (
                 <Button
-                    size="xs"
-                    className="border-paper/35 bg-player text-challenge-card-paper hover:bg-jet-lag-navy-blue animate-in fade-in font-heading absolute inset-x-0 top-full z-20 mx-auto h-5 w-fit rounded-t-none rounded-b-lg border-t-0 px-3 font-bold uppercase after:absolute after:inset-x-0 after:top-0 after:-bottom-3 active:not-aria-[haspopup]:translate-y-0 motion-reduce:animate-none"
+                    size="sm"
+                    className="border-paper/35 bg-player text-challenge-card-paper hover:bg-jet-lag-navy-blue animate-in fade-in font-heading absolute inset-x-0 top-full z-20 mx-auto w-fit rounded-t-none rounded-b-lg border-t-0 px-4 text-sm font-bold uppercase after:absolute after:inset-x-0 after:top-0 after:-bottom-2 active:not-aria-[haspopup]:translate-y-0 motion-reduce:animate-none"
                     onClick={() => restartRef.current?.()}
                 >
                     <RotateCcw aria-hidden="true" />

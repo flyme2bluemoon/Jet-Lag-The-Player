@@ -4,6 +4,10 @@ const isDevelopment = process.env.NODE_ENV === "development";
 
 const nextConfig: NextConfig = {
     reactCompiler: true,
+    // The root AGENTS.md is maintained by hand, so skip Next.js's general agent
+    // instructions. Security upgrade reminders stay on; `next dev` writes their
+    // short note to app/AGENTS.md, which is gitignored.
+    agentRules: false,
     allowedDevOrigins: ["**.ts.net"],
     images: {
         // Optimized variants are safe to retain because thumbnail changes use

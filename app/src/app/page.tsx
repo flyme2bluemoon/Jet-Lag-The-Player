@@ -32,7 +32,7 @@ function TrailerCard({ trailer }: { trailer: SeasonTrailer }) {
   return (
     <a className="border-paper/60 bg-panel hover:border-signal hover:shadow-card-hover focus-visible:border-signal focus-visible:shadow-card-hover group relative min-w-0 overflow-hidden rounded-lg border transition duration-200 hover:-translate-y-1 focus-visible:-translate-y-1 focus-visible:outline-none" href={`/${trailer.slug}`} aria-label={`Season ${trailer.number}${trailer.name ? `: ${trailer.name}` : ""} — watch the trailer`}>
       <div className="border-paper/45 bg-surface relative aspect-video overflow-hidden border-b">
-        <Image className="object-cover transition-[transform,filter] duration-500 group-hover:scale-(--season-card-hover-scale) group-hover:saturate-(--thumbnail-hover-saturation)" src={trailer.thumbnail} alt={`Trailer thumbnail for Season ${trailer.number}`} fill sizes="(max-width: 700px) 100vw, (max-width: 1000px) 50vw, (max-width: 1280px) 33vw, (max-width: 1536px) 25vw, 20vw" priority />
+        <Image className="object-cover transition-[transform,filter] duration-500 group-hover:scale-(--season-card-hover-scale) group-hover:saturate-(--thumbnail-hover-saturation)" src={trailer.thumbnail} alt={`Trailer thumbnail for Season ${trailer.number}`} fill sizes="(max-width: 700px) 100vw, (max-width: 1000px) 50vw, (max-width: 1280px) 33vw, (max-width: 1536px) 25vw, 20vw" preload />
       </div>
       <div className="tablet:min-h-32 flex min-h-28 flex-col px-4.5 pt-4 pb-4">
         <h2 className="wide:text-xl max-w-9/10 font-sans text-lg leading-tight font-bold tracking-tight text-balance">Season {trailer.number}{trailer.name ? `: ${trailer.name}` : ""}</h2>

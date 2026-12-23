@@ -43,7 +43,9 @@ yarn-debug.log*
 # Build and tool caches
 .turbo/
 .cache/
-.eslintcache
+
+# Written by `next dev` for upgrade reminders; the root AGENTS.md is tracked
+/app/AGENTS.md
 
 # Generated GeoJSON manifest
 /app/src/generated/geojson-assets.ts

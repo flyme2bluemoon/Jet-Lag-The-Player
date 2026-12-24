@@ -7,10 +7,6 @@ import {
     type GameBoardState,
 } from "./game-data";
 import {
-    getMapFrame,
-    type MapFrame,
-} from "./map-frame-data";
-import {
     getSeasonEighteenScore,
     type SeasonEighteenScore,
 } from "./score-data";
@@ -24,7 +20,6 @@ type SeasonEighteenGameState = {
     budgetTransactions: readonly BudgetTransaction[];
     gameBoard: GameBoardState;
     tracker: TrackerState;
-    mapFrame: MapFrame;
     score: SeasonEighteenScore;
 };
 
@@ -37,7 +32,6 @@ export function getSeasonEighteenGameState(
     const budgetTransactions = getVisibleBudgetTransactions(timestamp);
     const gameBoard = getGameBoardState(timestamp);
     const tracker = getTrackerState(timestamp);
-    const mapFrame = getMapFrame(timestamp);
     const score = getSeasonEighteenScore(timestamp);
 
     if (
@@ -45,7 +39,6 @@ export function getSeasonEighteenGameState(
         && latestGameState.budgetTransactions === budgetTransactions
         && latestGameState.gameBoard === gameBoard
         && latestGameState.tracker === tracker
-        && latestGameState.mapFrame === mapFrame
         && latestGameState.score === score
     ) {
         return latestGameState;
@@ -55,7 +48,6 @@ export function getSeasonEighteenGameState(
         budgetTransactions,
         gameBoard,
         tracker,
-        mapFrame,
         score,
     };
     return latestGameState;

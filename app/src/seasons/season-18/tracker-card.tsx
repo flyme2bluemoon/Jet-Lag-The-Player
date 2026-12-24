@@ -164,13 +164,20 @@ const overviewOptions = {
 function TrackerCamera({
     bounds,
     cameraUpdate,
+    focusRequest,
 }: {
     bounds: [Coordinate, Coordinate];
     cameraUpdate: string;
+    focusRequest: TeamFocusRequest | null;
 }) {
     const { map } = useMap();
     const lastInteractionAt = useRef(Number.NEGATIVE_INFINITY);
     const lastHandledUpdate = useRef<string | null>(null);
+
+    // Team focus buttons live outside the map's interaction listeners.
+    useEffect(() => {
+        if (focusRequest) lastInteractionAt.current = Date.now();
+    }, [focusRequest]);
 
     useEffect(() => {
         if (!map) return;
@@ -1017,6 +1024,7 @@ export function TrackerCard({
                 >
                     <TrackerCamera
                         bounds={bounds}
+                        focusRequest={focusRequest}
                         cameraUpdate={teamStates.map((state) => state.interval.id).join(":")}
                     />
                     <TeamFocusController request={focusRequest} />

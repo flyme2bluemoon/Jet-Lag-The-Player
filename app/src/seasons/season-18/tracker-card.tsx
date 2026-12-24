@@ -2,6 +2,7 @@
 
 import {
     useEffect,
+    useEffectEvent,
     useId,
     useMemo,
     useRef,
@@ -40,16 +41,17 @@ import {
     type TrackerInterval,
     type TrackerState,
 } from "./tracker-data";
-import type { MapFrame } from "./map-frame-data";
 import type { SeasonEighteenEpisodeTimestamp } from "./types";
 import {
     coordinatesAreColocated,
-    coordinatesMatch,
     getAverageCoordinate,
     getCoordinateBounds,
     getEndpointLabelDirection,
     getEndpointLabelPlacement,
     getFullTrajectoryCoordinates,
+    getTrackerBounds,
+    getTrackerLabelShift,
+    isTrackerInView,
     getTrajectoryDistanceMiles,
     getTrajectoryLabelMinZoom,
     LABEL_MAX_ZOOM,
@@ -62,7 +64,6 @@ type TrackerCardProps = {
     episodeSlug: SeasonEighteenEpisodeTimestamp["episode"];
     currentTime: number;
     intervals: TrackerState;
-    mapFrame: MapFrame;
     className?: string;
 };
 
@@ -153,23 +154,23 @@ function endpointMatchesStationaryState(
         && coordinatesAreColocated(endpoint.coordinate, state.position);
 }
 
+// Pins extend 72 px above their coordinates. Leave extra space after a fit
+// so small movements near the edge don't immediately trigger another one.
+const overviewOptions = {
+    padding: { top: 96, bottom: 64, left: 72, right: 72 },
+    maxZoom: 11,
+};
+
 function TrackerCamera({
-    frame,
-    states,
+    bounds,
+    cameraUpdate,
 }: {
-    frame: MapFrame;
-    states: ResolvedTeamState[];
+    bounds: [Coordinate, Coordinate];
+    cameraUpdate: string;
 }) {
     const { map } = useMap();
     const lastInteractionAt = useRef(Number.NEGATIVE_INFINITY);
     const lastHandledUpdate = useRef<string | null>(null);
-    const previousFrame = useRef<string | null>(null);
-    const previousStates = useRef<ResolvedTeamState[] | null>(null);
-    const frameKey = `${frame.center.join(",")}:${frame.zoom}`;
-    const cameraUpdate = [
-        frameKey,
-        ...states.map((state) => state.interval.id),
-    ].join(":");
 
     useEffect(() => {
         if (!map) return;
@@ -197,84 +198,49 @@ function TrackerCamera({
         };
     }, [map]);
 
+    const reframe = useEffectEvent((duration: number) => {
+        if (
+            !map || map.isMoving()
+            || Date.now() - lastInteractionAt.current < CAMERA_INTERACTION_GRACE_MS
+        ) return;
+
+        // Leave room for the pins. Only tighten the view when the journeys
+        // would appear at least twice as large (one full zoom level).
+        const { clientWidth, clientHeight } = map.getContainer();
+        const points = bounds.map((coordinate) => map.project(coordinate));
+        if (isTrackerInView(points, clientWidth, clientHeight)) {
+            const target = map.cameraForBounds(bounds, overviewOptions);
+            if (target?.zoom === undefined || target.zoom < map.getZoom() + 1) return;
+        }
+
+        map.fitBounds(bounds, { ...overviewOptions, duration });
+    });
+
+    // A narrower container can strand both pins off screen even while paused.
+    useEffect(() => {
+        if (!map) return;
+        const onResize = () => reframe(0);
+        map.on("resize", onResize);
+        return () => {
+            map.off("resize", onResize);
+        };
+    }, [map]);
+
     useEffect(() => {
         if (!map || lastHandledUpdate.current === cameraUpdate) return;
 
-        const priorStates = previousStates.current;
-        const frameChanged = previousFrame.current !== null
-            && previousFrame.current !== frameKey;
-        const changedStates = states.flatMap((state, index) => {
-            const previousState = priorStates?.[index];
-            return previousState?.interval.id === state.interval.id
-                ? []
-                : [{ state, previousState }];
-        });
-
-        // Consume each discrete tracker update once. If user interaction or an
-        // in-progress movement suppresses it, later position ticks must not
-        // replay the update after the grace period expires.
+        const initial = lastHandledUpdate.current === null;
+        // Consume suppressed updates too. Position ticks must never replay them.
         lastHandledUpdate.current = cameraUpdate;
-        previousFrame.current = frameKey;
-        previousStates.current = states;
 
-        // The Map itself already receives the correct initial center and zoom.
-        if (!priorStates) return;
-
-        if (map.isMoving()) return;
-
-        if (
-            Date.now() - lastInteractionAt.current
-            < CAMERA_INTERACTION_GRACE_MS
-        ) {
+        // The player can report a linked or resumed start after Map construction.
+        if (initial) {
+            map.fitBounds(bounds, { ...overviewOptions, duration: 0 });
             return;
         }
 
-        if (frameChanged) {
-            map.easeTo({
-                center: frame.center,
-                zoom: frame.zoom,
-                duration: 900,
-            });
-            return;
-        }
-
-        const visibleBounds = map.getBounds();
-        const trackerCoordinates = changedStates.flatMap(({ state, previousState }) => [
-            state.position,
-            ...(
-                state.originCoordinate
-                && !coordinatesMatch(state.originCoordinate, previousState?.originCoordinate ?? null)
-                    ? [state.originCoordinate]
-                    : []
-            ),
-            ...(
-                state.destinationCoordinate
-                && !coordinatesMatch(
-                    state.destinationCoordinate,
-                    previousState?.destinationCoordinate ?? null,
-                )
-                    ? [state.destinationCoordinate]
-                    : []
-            ),
-        ]);
-
-        if (trackerCoordinates.every((coordinate) => visibleBounds.contains(coordinate))) {
-            return;
-        }
-
-        const currentCenter = map.getCenter().toArray() as Coordinate;
-        const bounds = getCoordinateBounds([
-            currentCenter,
-            ...trackerCoordinates,
-        ]);
-        if (!bounds) return;
-
-        map.fitBounds(bounds, {
-            padding: 56,
-            maxZoom: map.getZoom(),
-            duration: 900,
-        });
-    }, [cameraUpdate, map, frame, frameKey, states]);
+        reframe(900);
+    }, [bounds, cameraUpdate, map]);
 
     return null;
 }
@@ -417,6 +383,38 @@ function TrackerMarkerLabel({
     className?: string;
     children: ReactNode;
 }) {
+    const { map } = useMap();
+    const label = useRef<HTMLDivElement>(null);
+    const [longitude, latitude] = coordinate;
+    const { anchor, offset: [offsetX] } = placement;
+
+    useEffect(() => {
+        const element = label.current;
+        if (!map || !element) return;
+
+        // A route can fit while its outward-facing label runs off the edge.
+        // Keep the preferred placement when possible, otherwise tuck it below.
+        const placeLabel = () => {
+            const { x } = map.project([longitude, latitude]);
+            const [dx, dy] = getTrackerLabelShift(
+                x, anchor, offsetX, element.offsetWidth, element.offsetHeight,
+                map.getContainer().clientWidth,
+            );
+            element.style.translate = `${dx}px ${dy}px`;
+        };
+
+        placeLabel();
+        const observer = new ResizeObserver(placeLabel);
+        observer.observe(element);
+        map.on("moveend", placeLabel);
+        map.on("resize", placeLabel);
+        return () => {
+            observer.disconnect();
+            map.off("moveend", placeLabel);
+            map.off("resize", placeLabel);
+        };
+    }, [map, longitude, latitude, anchor, offsetX]);
+
     return (
         <MapMarker
             longitude={coordinate[0]}
@@ -427,6 +425,7 @@ function TrackerMarkerLabel({
         >
             <MarkerContent className={cn("pointer-events-none", contentClassName)}>
                 <div
+                    ref={label}
                     className={cn(
                         "w-max rounded-md border border-border bg-card text-center text-card-foreground",
                         className,
@@ -939,7 +938,6 @@ export function TrackerCard({
     episodeSlug,
     currentTime,
     intervals,
-    mapFrame,
     className,
 }: TrackerCardProps) {
     const titleId = useId();
@@ -983,6 +981,7 @@ export function TrackerCard({
                 : interval.display.waypointLabels,
         } satisfies ResolvedTeamState;
     }), [intervals, trackerTime]);
+    const bounds = useMemo(() => getTrackerBounds(teamStates), [teamStates]);
     const [focusRequest, setFocusRequest] = useState<TeamFocusRequest | null>(null);
 
     const focusTeam = (state: ResolvedTeamState) => {
@@ -1011,20 +1010,20 @@ export function TrackerCard({
 
             <div className="relative h-124 sm:h-144">
                 <Map
-                    center={mapFrame.center}
-                    zoom={mapFrame.zoom}
+                    bounds={bounds}
+                    fitBoundsOptions={overviewOptions}
                     minZoom={MAP_MIN_ZOOM}
                     maxZoom={16}
                 >
                     <TrackerCamera
-                        frame={mapFrame}
-                        states={teamStates}
+                        bounds={bounds}
+                        cameraUpdate={teamStates.map((state) => state.interval.id).join(":")}
                     />
                     <TeamFocusController request={focusRequest} />
                     <MapControls
                         position="bottom-right"
                         showCompass={false}
-                        resetView={mapFrame}
+                        resetView={{ bounds, ...overviewOptions }}
                     />
 
                     <TrajectoryRoutes states={teamStates} />

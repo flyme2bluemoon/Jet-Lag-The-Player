@@ -1,4 +1,3 @@
-import type { TeamId } from "./team-data";
 import {
     cropPath,
     getPointAlongPath,
@@ -41,14 +40,6 @@ export function getTrackerState(
 ): TrackerState {
     const at = clampTrackerTime(timestamp.episode, timestamp.at);
     return getTrackerStateAt(timestamp.episode, at);
-}
-
-export function resolveTrackerInterval(
-    episodeSlug: SeasonEighteenEpisodeTimestamp["episode"],
-    currentTime: number,
-    team: TeamId,
-) {
-    return getTrackerState({ episode: episodeSlug, at: currentTime })[team];
 }
 
 export function resolveTrackerProgress(

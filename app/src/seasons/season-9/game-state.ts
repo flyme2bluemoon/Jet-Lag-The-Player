@@ -2,7 +2,7 @@ import { getSeekersTrackerState, type SeekersTrackerState } from "./seekers-trac
 import { getSeasonNineState, type SeasonNineState } from "./timeline-data";
 import type { SeasonNineEpisodeTimestamp } from "./types";
 
-export type SeasonNineGameState = {
+type SeasonNineGameState = {
     timeline: SeasonNineState;
     seekersTracker: SeekersTrackerState;
 };

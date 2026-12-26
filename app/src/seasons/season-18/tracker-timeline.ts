@@ -34,8 +34,6 @@ export const trackerEpisodeRanges = {
     finale: { start: FINALE_TRACKER_START, end: FINALE_TRACKER_END },
 } as const satisfies Record<EpisodeSlug, { start: number; end: number }>;
 
-export type TrackerEpisodeSlug = EpisodeSlug;
-
 function time(episode: EpisodeSlug, at: number): TrackerTimestamp {
     return { episode, at };
 }

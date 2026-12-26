@@ -25,8 +25,8 @@ describe("timeline", () => {
     expect(one(38).timeline).toMatchObject({ status: "seeking", endgame: false });
     expect(one(3600).timeline.status).toBe("resting");
     expect(one(3606).timeline.status).toBe("seeking");
-    expect(one(4054).timeline.endgame).toBe(false);
-    expect(one(4055).timeline.endgame).toBe(true);
+    expect(one(4050).timeline.endgame).toBe(false);
+    expect(one(4051).timeline.endgame).toBe(true);
     expect(one(4725).timeline.status).toBe("found");
     expect(one(4760).timeline).toMatchObject({
       status: "hiding", endgame: false, questions: [], run: { hider: "adam" },
@@ -125,8 +125,9 @@ describe("timeline", () => {
     ]);
   });
 
-  it("shows the countdown, running clock and final time for the matching phase", () => {
-    expect(one(4790).clock).toEqual({ label: "Time left", seconds: 14395, lastKnown: true });
+  it("hides the countdown and shows elapsed time once seeking begins", () => {
+    expect(one(4790).clock).toBeNull();
+    expect(two(4565).clock).toBeNull();
     expect(two(10).clock).toBeNull();
     expect(two(56).clock).toMatchObject({ label: "Hiding time", seconds: 0 });
     expect(two(4450).clock).toEqual({ label: "Final hiding time", seconds: 36608, lastKnown: false });
@@ -195,7 +196,7 @@ describe("seekers tracker", () => {
     expect(trail(4468)?.at(-1)).toEqual(trail(4643)?.at(-1));
     const complete = trail(4724.766667)!;
     expect(complete.slice(0, detour.length)).toEqual(detour);
-    expect(complete.at(-1)).toEqual([14.73274, 40.67219]);
+    expect(complete.at(-1)).toEqual([14.73274, 40.67214]);
     expect(trail(4724.76)).not.toContainEqual(complete.at(-1));
     const earlier = trail(4319)!;
     expect(earlier.length).toBeLessThan(detour.length);
@@ -204,7 +205,9 @@ describe("seekers tracker", () => {
 
   it("carries the overpass location into Episode 2 without revealing it before the catch", () => {
     const caught = one(4724.766667).seekersTracker;
-    expect(caught).toMatchObject({ kind: "point", coordinate: [14.73274, 40.67219] });
+    expect(caught).toMatchObject({
+      kind: "point", label: "Vietri sul Mare", coordinate: [14.73274, 40.67214],
+    });
     expect(one(4830).seekersTracker).toEqual(caught);
     expect(two(0).seekersTracker).toEqual(caught);
     expect(two(52).seekersTracker).toEqual(caught);
@@ -219,6 +222,7 @@ describe("seekers tracker", () => {
     if (start?.kind !== "point" || walk?.kind !== "transit" || arrival?.kind !== "point") {
       throw new Error("Expected two stops connected by a walking route");
     }
+    expect(walk.label).toBe("Vietri sul Mare → Vietri sul Mare-Amalfi");
     expect(walk.route[0]).toEqual(start.coordinate);
     expect(walk.route.at(-1)).toEqual(arrival.coordinate);
     expect(walk.route.some(([lng, lat]) => lng < 14.729 && lat < 40.672)).toBe(true);
@@ -368,6 +372,46 @@ describe("investigation map", () => {
 
   it("does not turn vetoes into eliminations", () => {
     expect(investigate(one(1695))).toEqual(investigate(one(1500)));
+  });
+
+  it("fits the one-mile-wide hiding zone when the graphic appears, including on rewind", () => {
+    expect(two(2751).investigation.zone).toBeNull(); // A missing interior gives a null answer.
+    for (const [stateAt, reveal, arrival, station] of [
+      [one, 4051, 4054.033333, "Vietri sul Mare-Amalfi"],
+      [two, 3472.733333, 3517.566667, "Positano"],
+    ] as const) {
+      const [lng, lat] = STATIONS[station]!;
+      const state = stateAt(reveal);
+      expect(state.timeline.endgame).toBe(true);
+      const zone = state.investigation.zone!;
+      const [[west, south], [east, north]] = zone.bounds;
+      expect((west + east) / 2).toBeCloseTo(lng, 5);
+      expect((south + north) / 2).toBeCloseTo(lat, 5);
+      expect((north - south) * 69.1).toBeCloseTo(1, 2);
+      expect(zone.outline.at(-1)).toEqual(zone.outline[0]);
+      expect(state.investigation.constraints).toContainEqual({ areas: [zone.ring], eliminates: "outside" });
+      expect(stateAt(arrival).investigation.zone).toBe(zone);
+      const before = stateAt(reveal - 0.001);
+      expect(before.timeline.endgame).toBe(false);
+      expect(before.investigation.zone).toBeNull();
+    }
+    expect(one(4760).investigation.zone).toBeNull();
+    expect(two(4499).investigation.zone).toBeNull();
+  });
+
+  it("cuts the quarter-mile miss out of the west side only after the answer", () => {
+    const west: Coordinate = [14.479, 40.6295];
+    const waiting = two(4040).investigation;
+    expect(two(4220.64).investigation).toBe(waiting);
+    const answered = two(4220.65);
+    expect(answered.investigation.zone?.bounds).toEqual(waiting.zone?.bounds);
+    const area = investigate(answered);
+    expect(eliminates(area, west)).toBe(true);
+    // Check the eastern edge of the circle at about 400 m from its center.
+    expect(eliminates(area, [14.4834, 40.6295])).toBe(true);
+    expect(eliminates(area, [14.484, 40.6295])).toBe(false);
+    expect(eliminates(area, [14.49, 40.6295])).toBe(false);
+    expect(eliminates(investigate(two(4220.64)), west)).toBe(false);
   });
 
   it("leaves a ring around Salerno, then the hiding zone, on Adam's map", () => {

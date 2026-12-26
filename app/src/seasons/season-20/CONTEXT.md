@@ -20,10 +20,10 @@ The four hours the **Hider** has to reach a hiding zone before the **Seekers** a
 The time from the **Seekers**' release until they find the **Hider**, excluding overnight rests and **Time bonuses**.
 
 **Hiding zone**:
-The half-mile circle around the station the **Hider** chose.
+The circle with a half-mile radius (one mile across) around the station the **Hider** chose.
 
 **Endgame**:
-The part of a **Run** after the **Seekers** reach the **Hider**'s station.
+The part of a **Run** when the **Seekers** search the **Hiding zone**. The dashboard shows **Endgame** and restricts the Investigation Book together when the **Episode** confirms it with the search-zone graphic or an explicit ruling. A station arrival or a null answer alone is insufficient.
 
 **Question**:
 A Matching, Radar, Thermometer, Weather, or Photo request the **Seekers** make about the **Hider**'s location. The **Hider** may answer, veto, or randomize it.

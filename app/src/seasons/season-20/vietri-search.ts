@@ -108,8 +108,9 @@ const toHidingSpot: TrackerCoordinate[] = [
   [14.73265, 40.67199],
   [14.73268, 40.67202],
   [14.73272, 40.67207],
-  [14.73273, 40.67211],
-  [14.73274, 40.67219],
+  // Bollards at the foot of the steps, then the first few treads under the ramp.
+  [14.7327324, 40.6721081],
+  [14.73274, 40.67214],
 ];
 
 export const VIETRI_RETURN = [
@@ -161,7 +162,7 @@ const searchLegs: Record<string, TrackerCoordinate[]> = {
   "Via Madonna degli Angeli": toSteps,
   "Highway path": toHighway,
   "Curved wall": toCurve,
-  "Sam’s hiding spot (approx.)": toHidingSpot,
+  "Vietri sul Mare": toHidingSpot,
 };
 
 // Each location event exposes only the walk completed by that shot.

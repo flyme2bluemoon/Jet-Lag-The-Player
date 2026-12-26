@@ -51,7 +51,7 @@ function ExclusionPattern() {
 }
 
 export function InvestigationMap({
-  investigation: { constraints, isNearestTyrrhenian },
+  investigation: { constraints, isNearestTyrrhenian, zone },
   weatherAreas,
   run,
   seekersTrackerState,
@@ -85,19 +85,21 @@ export function InvestigationMap({
   }, [constraints, country, isNearestTyrrhenian, nonTyrrhenian]);
 
   const resetBounds = useMemo(() => {
+    // The inbound route can still span many miles when the graphic appears.
+    if (zone) return zone.bounds;
     if (!geometry) return null;
     return seekersTrackerState
       ? getInvestigationMapResetBounds(geometry.playableBounds, seekersTrackerState)
       : geometry.playableBounds;
-  }, [geometry, seekersTrackerState]);
+  }, [geometry, seekersTrackerState, zone]);
 
   return (
     <div className="bg-map-canvas relative h-80 overflow-hidden sm:h-96">
       {country && geometry && resetBounds && (
         <Map
-          key={run.id}
-          bounds={country.bounds}
-          fitBoundsOptions={{ padding: 24 }}
+          key={zone ? `${run.id}-zone` : run.id}
+          bounds={zone?.bounds ?? country.bounds}
+          fitBoundsOptions={{ padding: zone ? { top: 72, right: 56, bottom: 32, left: 24 } : 24 }}
           minZoom={3.5}
           maxZoom={INVESTIGATION_MAP_MAX_ZOOM}
           dragRotate={false}
@@ -133,6 +135,15 @@ export function InvestigationMap({
                 "fill-opacity": 0.84,
               }}
               linePaint={false}
+            />
+          )}
+          {zone && (
+            <MapRoute
+              id="hiding-zone"
+              coordinates={zone.outline}
+              color={MAPLIBRE_COLORS.jetLagBlue}
+              width={2}
+              interactive={false}
             />
           )}
           {trail && (

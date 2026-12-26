@@ -28,14 +28,7 @@ function readHidingClock(
   if (status === "found" && run.durationSeconds !== undefined) {
     return { label: "Final hiding time", seconds: run.durationSeconds, lastKnown: false };
   }
-  if (status === "hiding") {
-    const reading = run.hideTimeRemaining.findLast(({ timestamp }) =>
-      timestamp.episode === current.episode && timestamp.at <= current.at,
-    );
-    return reading
-      ? { label: "Time left", seconds: reading.seconds, lastKnown: true }
-      : null;
-  }
+  if (status === "hiding") return null;
   const reading = readRunClock(run.clockAnchors, current);
   return reading && {
     label: "Hiding time",

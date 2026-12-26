@@ -43,21 +43,10 @@ function PlayerTile({
   );
 }
 
-function HidingTime({
-  clock,
-  status,
-}: {
-  clock: HidingClock | null;
-  status: SeasonTwentyState["status"];
-}) {
-  const showLabel = clock !== null && status === "hiding";
-  const caption = [showLabel && clock.label, clock?.lastKnown && "Last shown"]
-    .filter(Boolean)
-    .join(" · ");
-
+function HidingTime({ clock }: { clock: HidingClock | null }) {
   return (
     <div className="ml-auto text-right">
-      {!showLabel && <span className="sr-only">{clock?.label ?? "Hiding time"}</span>}
+      <span className="sr-only">{clock?.label ?? "Hiding time"}</span>
       <p
         className={cn(
           "flex items-center justify-end gap-2 font-display text-2xl leading-none font-bold tabular-nums sm:text-3xl",
@@ -70,14 +59,13 @@ function HidingTime({
       {/* The caption line stays when empty so the time does not move as the clock goes live.
           The negative margin cancels the letter spacing after the last character. */}
       <p className="text-challenge-card-ink/60 dark:text-card-meta mt-1 -mr-[0.05em] min-h-lh font-heading text-sm font-bold tracking-wider uppercase">
-        {caption}
+        {clock?.lastKnown && "Last shown"}
       </p>
     </div>
   );
 }
 
 const ALERTS = {
-  hiding: { label: "Hiding period", className: "border-paper/30 bg-paper/10 text-foreground" },
   resting: { label: "Overnight rest", className: "border-paper/30 bg-paper/10 text-foreground" },
   endgame: {
     label: "Endgame",
@@ -87,6 +75,7 @@ const ALERTS = {
 } as const;
 
 function getAlert({ endgame, status }: SeasonTwentyState) {
+  if (status === "hiding") return null;
   if (status !== "seeking") return ALERTS[status];
   return endgame ? ALERTS.endgame : null;
 }
@@ -127,7 +116,7 @@ export function CurrentRunCard({
 
       <div className="space-y-3 p-5 sm:p-6">
         <PlayerTile label="Hider" players={[state.run.hider]}>
-          <HidingTime clock={clock} status={state.status} />
+          {state.status !== "hiding" && <HidingTime clock={clock} />}
         </PlayerTile>
         <PlayerTile label="Seekers" players={state.run.seekers} />
       </div>

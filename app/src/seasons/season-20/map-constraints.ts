@@ -1,7 +1,7 @@
 import { seasonTwenty } from "@/data/season-20";
-import { circleCoordinates, type Coordinate } from "@/lib/region-geometry";
+import { circleCoordinates, playableAreaBounds, type Coordinate } from "@/lib/region-geometry";
 import { createTimestampProjection } from "@/lib/timestamps";
-import { events, getRun } from "./episode-records";
+import { events } from "./episode-records";
 import { STATIONS } from "./seekers-tracker-data";
 import { SEEKERS_ROUTES } from "./seekers-routes";
 import { getSeasonTwentyState } from "./timeline-data";
@@ -81,8 +81,9 @@ function radar(center: Coordinate, miles: number, result: "hit" | "miss"): MapCo
   };
 }
 
-function hidingZone(station: string): MapConstraint {
-  return radar(STATIONS[station]!, HIDING_ZONE_RADIUS_MILES, "hit");
+function hidingZone(station: string) {
+  const ring = circleCoordinates(STATIONS[station]!, HIDING_ZONE_RADIUS_MILES);
+  return { ring, outline: [...ring, ring[0]!], bounds: playableAreaBounds(ring) };
 }
 
 /**
@@ -111,19 +112,23 @@ const MAP_CONSTRAINTS: Readonly<Record<string, MapConstraint>> = {
   },
   "adam-1-radar-10": radar(STATIONS.Salerno!, 10, "miss"),
   "adam-1-radar-25-2": radar(STATIONS.Salerno!, 25, "hit"),
+  // Episode 2, 1:10:23. The radar center is about 89 px west and 38 px north
+  // of the landing on a board with a 115 px half-mile radius.
+  "adam-1-radar-quarter": radar([14.47896, 40.62954], 0.25, "miss"),
 };
 
 export type InvestigationConstraints = {
+  zone: ReturnType<typeof hidingZone> | null;
   constraints: readonly MapConstraint[];
   /** Also eliminate the areas whose nearest sea is not the Tyrrhenian. */
   isNearestTyrrhenian: boolean;
 };
 
 const boundaries = events
-  .filter(({ askId = "", kind, runId, seekersAt }, index) =>
+  .filter(({ askId = "", kind, runId, confirmsEndgame }, index) =>
     events[index - 1]?.runId !== runId
-    || (kind === "answer" && (askId in MAP_CONSTRAINTS || askId === WATER_ASK_ID))
-    || (seekersAt !== undefined && seekersAt === getRun(runId).hidingStation),
+    || confirmsEndgame
+    || (kind === "answer" && (askId in MAP_CONSTRAINTS || askId === WATER_ASK_ID)),
   )
   .map(({ timestamp }) => timestamp);
 
@@ -137,12 +142,13 @@ function deriveInvestigationConstraints(
   const constraints = Object.entries(MAP_CONSTRAINTS)
     .filter(([askId]) => answered.has(askId))
     .map(([, constraint]) => constraint);
-  if (endgame && run.hidingStation) constraints.push(hidingZone(run.hidingStation));
+  const zone = endgame && run.hidingStation ? hidingZone(run.hidingStation) : null;
+  if (zone) constraints.push({ areas: [zone.ring], eliminates: "outside" });
 
-  return { constraints, isNearestTyrrhenian: answered.has(WATER_ASK_ID) };
+  return { zone, constraints, isNearestTyrrhenian: answered.has(WATER_ASK_ID) };
 }
 
-/** A separate projection, so the map is only rebuilt when an answer changes it. */
+/** A separate projection, so the map is only rebuilt when an answer or zone reveal changes it. */
 export const getInvestigationConstraints = createTimestampProjection({
   season: seasonTwenty,
   boundaries,

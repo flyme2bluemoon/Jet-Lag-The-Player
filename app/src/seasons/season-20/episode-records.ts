@@ -48,6 +48,7 @@ type SeasonTwentyEvent = {
     | "card" | "deduction" | "rest" | "resume" | "caught" | "score";
   detail: string;
   seekersAt?: string;
+  confirmsEndgame?: boolean;
   players?: readonly string[];
   transport?: string;
   from?: string;

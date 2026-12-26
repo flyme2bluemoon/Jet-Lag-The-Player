@@ -55,7 +55,7 @@
   "coverage": {
     "videoFrames": 144740,
     "framesPerSecond": 30,
-    "clockFramesMatched": 72884,
+    "clockFramesMatched": 73385,
     "captionCuesRead": 1838,
     "visualSampleSeconds": 4,
     "audioReviewed": true
@@ -276,6 +276,8 @@
         {"timestamp": {"episode": "episode-2", "at": 566.1}, "elapsedSeconds": 2774, "continuousUntil": {"episode": "episode-2", "at": 568.766667}},
         {"timestamp": {"episode": "episode-2", "at": 568.766667}, "elapsedSeconds": 2780, "continuousUntil": {"episode": "episode-2", "at": 568.966667}},
         {"timestamp": {"episode": "episode-2", "at": 568.966667}, "elapsedSeconds": 2781, "continuousUntil": {"episode": "episode-2", "at": 570.266667}},
+        {"timestamp": {"episode": "episode-2", "at": 570.266667}, "elapsedSeconds": 2778, "continuousUntil": {"episode": "episode-2", "at": 570.966667}},
+        {"timestamp": {"episode": "episode-2", "at": 570.966667}, "elapsedSeconds": 2779, "continuousUntil": {"episode": "episode-2", "at": 573.966667}},
         {"timestamp": {"episode": "episode-2", "at": 573.966667}, "elapsedSeconds": 2782, "continuousUntil": {"episode": "episode-2", "at": 575.866667}},
         {"timestamp": {"episode": "episode-2", "at": 575.866667}, "elapsedSeconds": 2791, "continuousUntil": {"episode": "episode-2", "at": 576.7}},
         {"timestamp": {"episode": "episode-2", "at": 576.7}, "elapsedSeconds": 2792, "continuousUntil": {"episode": "episode-2", "at": 595.966667}},
@@ -429,6 +431,16 @@
         {"timestamp": {"episode": "episode-2", "at": 1047.933333}, "elapsedSeconds": 9639, "continuousUntil": {"episode": "episode-2", "at": 1049.066667}},
         {"timestamp": {"episode": "episode-2", "at": 1049.066667}, "elapsedSeconds": 9670, "continuousUntil": {"episode": "episode-2", "at": 1049.933333}},
         {"timestamp": {"episode": "episode-2", "at": 1049.933333}, "elapsedSeconds": 9671, "continuousUntil": {"episode": "episode-2", "at": 1051.433333}},
+        {"timestamp": {"episode": "episode-2", "at": 1057.466667}, "elapsedSeconds": 9636, "continuousUntil": {"episode": "episode-2", "at": 1057.833333}},
+        {"timestamp": {"episode": "episode-2", "at": 1057.833333}, "elapsedSeconds": 9637, "continuousUntil": {"episode": "episode-2", "at": 1061.966667}},
+        {"timestamp": {"episode": "episode-2", "at": 1061.966667}, "elapsedSeconds": 9642, "continuousUntil": {"episode": "episode-2", "at": 1062.766667}},
+        {"timestamp": {"episode": "episode-2", "at": 1062.766667}, "elapsedSeconds": 9643, "continuousUntil": {"episode": "episode-2", "at": 1063.266667}},
+        {"timestamp": {"episode": "episode-2", "at": 1063.266667}, "elapsedSeconds": 9645, "continuousUntil": {"episode": "episode-2", "at": 1063.666667}},
+        {"timestamp": {"episode": "episode-2", "at": 1063.666667}, "elapsedSeconds": 9646, "continuousUntil": {"episode": "episode-2", "at": 1066.333333}},
+        {"timestamp": {"episode": "episode-2", "at": 1066.333333}, "elapsedSeconds": 9650, "continuousUntil": {"episode": "episode-2", "at": 1066.633333}},
+        {"timestamp": {"episode": "episode-2", "at": 1066.633333}, "elapsedSeconds": 9651, "continuousUntil": {"episode": "episode-2", "at": 1068.866667}},
+        {"timestamp": {"episode": "episode-2", "at": 1068.866667}, "elapsedSeconds": 9654, "continuousUntil": {"episode": "episode-2", "at": 1068.9}},
+        {"timestamp": {"episode": "episode-2", "at": 1068.9}, "elapsedSeconds": 9655, "continuousUntil": {"episode": "episode-2", "at": 1070.466667}},
         {"timestamp": {"episode": "episode-2", "at": 1070.466667}, "elapsedSeconds": 10136, "continuousUntil": {"episode": "episode-2", "at": 1070.9}},
         {"timestamp": {"episode": "episode-2", "at": 1070.9}, "elapsedSeconds": 10137, "continuousUntil": {"episode": "episode-2", "at": 1071.766667}},
         {"timestamp": {"episode": "episode-2", "at": 1071.766667}, "elapsedSeconds": 10138, "continuousUntil": {"episode": "episode-2", "at": 1072.2}},
@@ -1342,7 +1354,7 @@
         {"timestamp": {"episode": "episode-2", "at": 4384.2}, "elapsedSeconds": 36590, "continuousUntil": {"episode": "episode-2", "at": 4384.533333}},
         {"timestamp": {"episode": "episode-2", "at": 4384.533333}, "elapsedSeconds": 36591, "continuousUntil": {"episode": "episode-2", "at": 4402.533333}}
       ],
-      "clockEvidence": "30 fps overlay readings. Grouped uninterrupted one-second ticks. Hold the last confirmed value across obscured frames, cuts, freeze frames and rest. Two passages where the edit steps back in time are excluded: 2782 back to 2778 seconds at 570.27, and 9672 back to 9636 seconds from 1057.47 to 1070."
+      "clockEvidence": "30 fps overlay readings. Grouped uninterrupted one-second ticks. Hold the last confirmed value across obscured frames, cuts, freeze frames and rest. Follow the visible timer when the edit cuts back to earlier footage at 570.266667 and 1057.466667 seconds."
     },
     {
       "id": "ben-1",
@@ -1385,7 +1397,7 @@
     {"timestamp": {"episode": "episode-2", "at": 28}, "runId": "adam-1", "kind": "score", "detail": "Sam leads with 17:33:24. Ben and Adam have yet to score."},
     {"timestamp": {"episode": "episode-2", "at": 52}, "runId": "adam-1", "kind": "location", "detail": "Ben and Sam start the search in Vietri sul Mare at 2:33 PM CEST.", "players": ["Ben", "Sam"], "localTime": "2026-09-16T14:33:00+02:00"},
     {"timestamp": {"episode": "episode-2", "at": 55.766667}, "runId": "adam-1", "kind": "resume", "detail": "Adam’s four-hour hiding period ends. The seekers are released and his clock starts.", "localTime": "2026-09-16T14:33:00+02:00"},
-    {"timestamp": {"episode": "episode-2", "at": 63}, "runId": "adam-1", "kind": "travel", "detail": "Ben and Sam set off on foot from Sam’s hiding spot for the station.", "players": ["Ben", "Sam"], "from": "Sam’s hiding spot (approx.)", "to": "Vietri sul Mare-Amalfi", "transport": "walking"},
+    {"timestamp": {"episode": "episode-2", "at": 63}, "runId": "adam-1", "kind": "travel", "detail": "Ben and Sam set off on foot from Sam’s hiding spot for the station.", "players": ["Ben", "Sam"], "from": "Vietri sul Mare", "to": "Vietri sul Mare-Amalfi", "transport": "walking"},
     {"timestamp": {"episode": "episode-2", "at": 65}, "runId": "adam-1", "kind": "deduction", "detail": "Ben wants to return to Salerno first and choose a direction from there."},
     {"timestamp": {"episode": "episode-2", "at": 88}, "runId": "adam-1", "kind": "location", "detail": "Adam is on a beach below a steep hillside town.", "players": ["Adam"], "audience": "viewer"},
     {"timestamp": {"episode": "episode-2", "at": 94}, "runId": "adam-1", "kind": "deduction", "detail": "Adam fears a photo of the station platform most. Mountain and building photos would also reveal a lot.", "audience": "viewer"},
@@ -1526,6 +1538,7 @@
     {"timestamp": {"episode": "episode-2", "at": 3361}, "runId": "adam-1", "kind": "deduction", "detail": "With the ferry near Amalfi, Adam decides against Curse of the Rail Tycoon. A random discard would probably cost more than the half hour it could gain.", "audience": "viewer"},
     {"timestamp": {"episode": "episode-2", "at": 3439}, "runId": "adam-1", "kind": "deduction", "detail": "From the ferry the seekers match a yellow building and the trees in front of it to the tree photos.", "questionId": "three-trees", "askId": "adam-1-three-trees", "areas": [{"area": "Positano", "status": "seekers-hypothesis", "reason": "The waterfront matches the tree photos."}]},
     {"timestamp": {"episode": "episode-2", "at": 3465}, "runId": "adam-1", "kind": "location", "detail": "Adam welcomes the seekers to Positano. The map then shows him in the town above the port.", "players": ["Adam"], "audience": "viewer"},
+    {"timestamp": {"episode": "episode-2", "at": 3472.733333}, "runId": "adam-1", "kind": "rule", "confirmsEndgame": true, "detail": "The map draws the hiding zone around the ferry landing before the seekers disembark."},
     {"timestamp": {"episode": "episode-2", "at": 3487}, "runId": "adam-1", "kind": "ask", "detail": "Send a photo of the tallest structure in your sightline.", "questionId": "structure", "askId": "adam-1-structure"},
     {"timestamp": {"episode": "episode-2", "at": 3506}, "runId": "adam-1", "kind": "deduction", "detail": "Adam says his best hope is to draw a 60 Minute Bonus and duplicate it twice.", "audience": "viewer"},
     {"timestamp": {"episode": "episode-2", "at": 3517.566667}, "runId": "adam-1", "kind": "location", "detail": "Ben and Sam disembark in Positano.", "seekersAt": "Positano", "players": ["Ben", "Sam"]},
@@ -1567,7 +1580,7 @@
     {"timestamp": {"episode": "episode-2", "at": 4145.5}, "runId": "adam-1", "kind": "card", "detail": "The second raises it to eight.", "cardId": "draw-1-expand-hand", "action": "play"},
     {"timestamp": {"episode": "episode-2", "at": 4170}, "runId": "adam-1", "kind": "card", "detail": "The first expansion draws a Random Time Bonus worth ten minutes per pip on a six-sided die.", "cardId": "random-time-bonus", "action": "keep"},
     {"timestamp": {"episode": "episode-2", "at": 4179}, "runId": "adam-1", "kind": "card", "detail": "The second draws Discard 1, Draw 2. It fills his eighth slot and he saves it.", "cardId": "discard-1-draw-2", "action": "keep"},
-    {"timestamp": {"episode": "episode-2", "at": 4220}, "runId": "adam-1", "kind": "answer", "detail": "Miss. Adam is not within a quarter mile of the seekers on the west side of Positano.", "questionId": "radar-quarter", "askId": "adam-1-radar-quarter", "areas": [{"area": "Within a quarter mile of the seekers on the west side of Positano", "status": "ambiguous", "reason": "The miss excludes the radar circle, but the board gives no exact center. Preserve locations near its mapped edge."}]},
+    {"timestamp": {"episode": "episode-2", "at": 4220.65}, "runId": "adam-1", "kind": "answer", "detail": "Miss. Adam is not within a quarter mile of the seekers on the west side of Positano. The radar center is approximate.", "questionId": "radar-quarter", "askId": "adam-1-radar-quarter", "areas": [{"area": "Within a quarter mile of the seekers on the west side of Positano", "status": "excluded", "reason": "The miss rules out a quarter mile around the Seekers. The center is estimated from the two circles on the investigation board."}]},
     {"timestamp": {"episode": "episode-2", "at": 4238}, "runId": "adam-1", "kind": "travel", "detail": "Ben and Sam go back down and across to the other side of town.", "players": ["Ben", "Sam"], "from": "West side of Positano", "to": "Other side of Positano", "transport": "walking"},
     {"timestamp": {"episode": "episode-2", "at": 4261}, "runId": "adam-1", "kind": "deduction", "detail": "Adam plans to trade a 20 Minute Bonus for two cards if the seekers get close without asking another question.", "audience": "viewer"},
     {"timestamp": {"episode": "episode-2", "at": 4290}, "runId": "adam-1", "kind": "location", "detail": "Ben and Sam reach the other side of Positano.", "players": ["Ben", "Sam"]},
@@ -1598,5 +1611,5 @@
     {"timestamp": {"episode": "episode-2", "at": 4570}, "runId": "ben-1", "kind": "location", "detail": "Ben is beside the train with 29 seconds remaining.", "players": ["Ben"], "audience": "viewer"},
     {"timestamp": {"episode": "episode-2", "at": 4571}, "runId": "ben-1", "kind": "location", "detail": "Ben walks through an old stone gateway. The episode does not name the place or establish his final hiding spot.", "players": ["Ben"], "audience": "viewer"}
   ],
-  "reviewNotes": "The initial reviews covered all captions, a frame-by-frame timer scan and visual samples every four seconds. The final audit covered the full soundtrack in accelerated segments (1.85×), normal-speed replays of disputed passages, five-second visual samples throughout and closer frame sequences for cards, maps, timer overlaps, the catch and Ben’s montage. Visual review was sampled, not continuous. Times approximate viewer reveals. The thermometer at 508 marks the decision, confirmed by Adam before boarding. No distinct send cue establishes the exact transmission time. The cuts at 570.27 and 1057.47 overlap earlier footage, so the clock holds its later reading. The weather provider and observation times, the two closed line names, an exact quarter-mile radar center and a compass label for the other side of Positano remain unconfirmed. The dates are inferred from Episode 1. No legible date, sign or clear announcement identifies the filming dates, Ben’s later stations, the stone gateway or his final hiding spot."
+  "reviewNotes": "The initial reviews covered all captions, a frame-by-frame timer scan and visual samples every four seconds. The final audit covered the full soundtrack in accelerated segments (1.85×), normal-speed replays of disputed passages, five-second visual samples throughout and closer frame sequences for cards, maps, timer overlaps, the catch and Ben’s montage. Visual review was sampled, not continuous. Times approximate viewer reveals. The thermometer at 508 marks the decision, confirmed by Adam before boarding. No distinct send cue establishes the exact transmission time. The weather provider and observation times, the two closed line names, an exact quarter-mile radar center and a compass label for the other side of Positano remain unconfirmed. The dates are inferred from Episode 1. No legible date, sign or clear announcement identifies the filming dates, Ben’s later stations, the stone gateway or his final hiding spot."
 }

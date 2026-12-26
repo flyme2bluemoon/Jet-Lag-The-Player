@@ -3378,10 +3378,11 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 4052
+        "at": 4051
       },
       "runId": "sam-1",
       "kind": "rule",
+      "confirmsEndgame": true,
       "detail": "The map shows the half-mile search zone around Vietri sul Mare station."
     },
     {
@@ -3782,7 +3783,7 @@
       "runId": "sam-1",
       "kind": "caught",
       "detail": "Ben and Adam find Sam beside the white wall. His clock stops at 15:13:24.",
-      "seekersAt": "Sam’s hiding spot (approx.)"
+      "seekersAt": "Vietri sul Mare"
     },
     {
       "timestamp": {

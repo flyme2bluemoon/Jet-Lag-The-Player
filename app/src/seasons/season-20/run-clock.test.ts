@@ -18,6 +18,24 @@ it("advances with footage, holds the last visible second at a cut and rewinds", 
   expect(readRunClock(anchors, { episode: "episode-2", at: 12 })).toBeNull();
 });
 
+it("holds the last visible tick without flashing Last shown in sub-second gaps across both episodes", () => {
+  for (const record of [episode, episodeTwo]) {
+    const readings = record.runs[0].clockAnchors;
+    for (const [index, reading] of readings.entries()) {
+      const end = reading.continuousUntil;
+      const next = readings[index + 1]?.timestamp;
+      if (!next || next.at <= end.at) continue;
+      const previous = readRunClock(readings, { ...end, at: end.at - 1 / 30 });
+      for (const at of [end.at, next.at - 1 / 30]) {
+        expect(readRunClock(readings, { ...end, at })).toEqual({
+          elapsedSeconds: previous?.elapsedSeconds,
+          lastKnown: Math.round((next.at - end.at) * 30) >= 30,
+        });
+      }
+    }
+  }
+});
+
 it("keeps Sam's elapsed time through both flashbacks and excludes bonuses", () => {
   const [sam] = episode.runs;
   const clock = (seconds: number) => readRunClock(sam.clockAnchors, at(seconds));
@@ -65,18 +83,31 @@ it("matches each visible tick and holds it through the next cut", () => {
 
 const at2 = (at: number) => ({ episode: "episode-2", at });
 
-it("matches Adam's visible ticks in order and never runs backwards", () => {
+it("follows the visible timer through overlapping shots and holds only during the gap", () => {
+  const clock = (frame: number) => readRunClock(episodeTwo.runs[0].clockAnchors, at2(frame / 30));
+  expect(clock(17107)).toEqual({ elapsedSeconds: 2782, lastKnown: false });
+  expect(clock(17108)).toEqual({ elapsedSeconds: 2778, lastKnown: false });
+  expect(clock(17129)).toEqual({ elapsedSeconds: 2779, lastKnown: false });
+  expect(clock(17219)).toEqual({ elapsedSeconds: 2782, lastKnown: false });
+  expect(clock(31723)).toEqual({ elapsedSeconds: 9672, lastKnown: true });
+  expect(clock(31724)).toEqual({ elapsedSeconds: 9636, lastKnown: false });
+  expect(clock(1064 * 30)).toEqual({ elapsedSeconds: 9646, lastKnown: false });
+  expect(clock(32113)).toEqual({ elapsedSeconds: 9656, lastKnown: false });
+});
+
+it("matches Adam's visible ticks and steps back only at the two verified cuts", () => {
   const [adam] = episodeTwo.runs;
   const fps = episodeTwo.coverage.framesPerSecond;
   let matched = 0;
   let previousFrame = -1;
   let previousElapsed = -1;
+  const backwardCuts: number[] = [];
   for (const anchor of adam.clockAnchors) {
     const first = Math.round(anchor.timestamp.at * fps);
     const end = Math.round(anchor.continuousUntil.at * fps);
     expect(first).toBeGreaterThanOrEqual(previousFrame);
     expect(end).toBeGreaterThan(first);
-    expect(anchor.elapsedSeconds).toBeGreaterThanOrEqual(previousElapsed);
+    if (anchor.elapsedSeconds < previousElapsed) backwardCuts.push(first);
     for (let frame = first; frame < end; frame += fps) {
       expect(readRunClock(adam.clockAnchors, at2(frame / fps))).toEqual({
         elapsedSeconds: anchor.elapsedSeconds + (frame - first) / fps, lastKnown: false,
@@ -86,16 +117,15 @@ it("matches Adam's visible ticks in order and never runs backwards", () => {
     previousFrame = end;
     previousElapsed = anchor.elapsedSeconds + Math.floor((end - 1 - first) / fps);
   }
+  expect(backwardCuts).toEqual([17108, 31724]);
   expect(matched).toBe(episodeTwo.coverage.clockFramesMatched);
 });
 
-it("holds Adam's clock through rewound footage, the overnight rest and the catch", () => {
+it("holds Adam's clock through the overnight rest and the catch", () => {
   const [adam, ben] = episodeTwo.runs;
   const clock = (seconds: number) => readRunClock(adam.clockAnchors, at2(seconds));
   expect(clock(adam.start!.at - 1 / 30)).toBeNull();
   expect(clock(adam.start!.at)).toEqual({ elapsedSeconds: 0, lastKnown: false });
-  expect(clock(571)).toEqual({ elapsedSeconds: 2782, lastKnown: true });
-  expect(clock(1064)).toEqual({ elapsedSeconds: 9672, lastKnown: true });
   for (const second of [1996, 2020, 2024]) {
     expect(clock(second)?.elapsedSeconds).toBe(4 * 3600 + 26 * 60 + 48);
   }

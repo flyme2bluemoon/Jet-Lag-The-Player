@@ -300,7 +300,7 @@ export const seasons = [
         ],
       },
       {
-        label: "Sea and weather",
+        label: "Sea, weather and radar",
         parts: [
           "Approximate areas adapted from the investigation graphics in ",
           { text: "Jet Lag: The Game, Episode 1", href: "https://www.youtube.com/watch?v=PKdZJl1kkuY" },

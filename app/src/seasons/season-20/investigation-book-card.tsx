@@ -44,6 +44,7 @@ function QuestionResponse({ question }: { question: InvestigationQuestion }) {
     );
   }
 
+  const threePhotos = question.askId === "adam-1-three-trees";
   const { icon: Icon, iconClass, textClass } = RESPONSE_STYLES[question.status];
   return (
     <div className="mt-3">
@@ -60,16 +61,23 @@ function QuestionResponse({ question }: { question: InvestigationQuestion }) {
                 View photo response
               </span>
             </AccordionTrigger>
-            <AccordionContent className="pt-2 pb-0">
-              {/* The 854×480 frames show one centered photo or three prints together. */}
-              <svg
-                role="img"
-                aria-label={question.photoAlt ?? question.prompt}
-                viewBox={question.askId === "adam-1-three-trees" ? "90 26 458 424" : "300 84 256 256"}
-                className="border-paper/20 bg-surface mx-auto block h-auto w-full max-w-sm overflow-hidden rounded-lg border"
+            <AccordionContent className="h-auto pt-2 pb-0">
+              {/* Reserve the crop's height before the accordion measures its contents. */}
+              <div
+                className={cn(
+                  "border-paper/20 bg-surface relative mx-auto w-full max-w-sm overflow-hidden rounded-lg border",
+                  threePhotos ? "aspect-[458/424]" : "aspect-square",
+                )}
               >
-                <image href={question.photoPath} width="854" height="480" />
-              </svg>
+                <svg
+                  role="img"
+                  aria-label={question.photoAlt ?? question.prompt}
+                  viewBox={threePhotos ? "90 26 458 424" : "300 84 256 256"}
+                  className="absolute inset-0 size-full"
+                >
+                  <image href={question.photoPath} width="854" height="480" />
+                </svg>
+              </div>
             </AccordionContent>
           </AccordionItem>
         </Accordion>
@@ -125,6 +133,12 @@ export function InvestigationBookCard({
         />
         {(hasExclusions || state.weatherAreas.length > 0 || trail) && (
           <ul aria-label="Map legend" className="flex flex-wrap gap-x-5 gap-y-2 px-5 py-3 text-xs font-medium">
+            {investigation.zone && (
+              <li className="flex items-center gap-2">
+                <span aria-hidden="true" className="border-jet-lag-blue size-4 rounded-full border-2" />
+                Hiding zone · ½-mile radius
+              </li>
+            )}
             {trail && (
               <li className="flex items-center gap-2">
                 <span aria-hidden="true" className="bg-jet-lag-green flex h-1.5 w-6 items-center rounded-full">

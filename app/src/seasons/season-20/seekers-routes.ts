@@ -505,7 +505,7 @@ export const SEEKERS_ROUTES: Readonly<Record<string, readonly TrackerCoordinate[
   ],
   // Approximate walk via Via Madonna degli Angeli, Corso Umberto I and the station lift.
   // © OpenStreetMap contributors (ODbL), API v0.6. Footage skips several connections.
-  "Sam’s hiding spot (approx.) → Vietri sul Mare-Amalfi": VIETRI_RETURN,
+  "Vietri sul Mare → Vietri sul Mare-Amalfi": VIETRI_RETURN,
   "Vietri sul Mare-Amalfi → Napoli Centrale": [
     [14.72808, 40.67418],
     [14.72523, 40.67591],

@@ -76,6 +76,7 @@
           "localTime": { "type": "string", "format": "date-time" },
           "audience": { "enum": ["viewer", "seekers"] },
           "players": { "type": "array", "items": { "type": "string" } },
+          "confirmsEndgame": { "type": "boolean", "description": "Mark the first explicit Endgame confirmation, such as the search-zone graphic or a question refused specifically because Endgame has begun. Arrival or a null answer alone is insufficient." },
           "seekersAt": { "type": "string", "description": "Confirmed tracker location, usually a station, from this event on." },
           "from": { "type": "string" },
           "to": { "type": "string" },

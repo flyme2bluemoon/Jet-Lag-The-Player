@@ -55,7 +55,7 @@ type CompletedRun = {
 export type SeasonTwentyState = {
   run: Run;
   status: "hiding" | "seeking" | "resting" | "found";
-  /** Set once the Seekers reach the Hider's station, for the rest of the Run. */
+  /** Set when the Episode explicitly confirms Endgame, for the rest of the Run. */
   endgame: boolean;
   questions: readonly InvestigationQuestion[];
   weatherAreas: readonly WeatherArea[];
@@ -105,7 +105,7 @@ function deriveSeasonTwentyState(current: SeasonTwentyEpisodeTimestamp): SeasonT
       cardPlays = [];
       pendingDiscard = undefined;
     }
-    if (event.seekersAt !== undefined && event.seekersAt === run.hidingStation) endgame = true;
+    if (event.confirmsEndgame) endgame = true;
 
     switch (event.kind) {
       case "resume":

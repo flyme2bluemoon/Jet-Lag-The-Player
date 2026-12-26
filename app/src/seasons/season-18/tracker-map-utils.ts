@@ -30,7 +30,8 @@ const LABEL_DIRECTION_SAMPLE_FRACTION = 0.05;
 const LABEL_DIRECTION_MIN_SAMPLE_MILES = 0.25;
 const EARTH_RADIUS_MILES = 3_958.8;
 
-export const MAP_MIN_ZOOM = 3;
+// Narrow maps need room for cross-country journeys plus marker padding.
+export const MAP_MIN_ZOOM = 2;
 export const LABEL_MAX_ZOOM = 8;
 
 const ENDPOINT_LABEL_CANDIDATES = {
@@ -81,13 +82,6 @@ export function coordinatesAreColocated(
         <= COLOCATED_MARKER_DISTANCE_MILES;
 }
 
-export function coordinatesMatch(
-    left: Coordinate | null,
-    right: Coordinate | null,
-) {
-    return left?.[0] === right?.[0] && left?.[1] === right?.[1];
-}
-
 export function getAverageCoordinate(
     coordinates: readonly Coordinate[],
 ): Coordinate {
@@ -124,6 +118,19 @@ export function getCoordinateBounds(
         ],
         [firstCoordinate, firstCoordinate],
     );
+}
+
+/** Fit the rendered paths only, so unrevealed destinations cannot affect the camera. */
+export function getTrackerBounds(states: readonly {
+    position: Coordinate;
+    trajectoryCoordinates: readonly Coordinate[];
+}[]): [Coordinate, Coordinate] {
+    const bounds = getCoordinateBounds(states.flatMap((state) => [
+        state.position,
+        ...state.trajectoryCoordinates,
+    ]));
+    if (!bounds) throw new Error("Tracker requires at least one team");
+    return bounds;
 }
 
 export function getFullTrajectoryCoordinates(
@@ -265,4 +272,40 @@ export function getEndpointLabelPlacement(
             score: Number.NEGATIVE_INFINITY,
         },
     ).placement;
+}
+
+export function getTrackerLabelShift(
+    x: number,
+    anchor: EndpointLabelPlacement["anchor"],
+    offsetX: number,
+    width: number,
+    height: number,
+    mapWidth: number,
+): [number, number] {
+    // A manual pan should take the label off screen with its marker.
+    if (x < 0 || x > mapWidth) return [0, 0];
+
+    const right = mapWidth - width - 8;
+    const side = anchor === "left" || anchor === "right";
+    const anchorX = side ? (anchor === "left" ? 0 : width) : width / 2;
+    const left = x + offsetX - anchorX;
+    if (left >= 8 && left <= right) return [0, 0];
+
+    const target = Math.max(8, Math.min(right, x - width / 2));
+    return [target - left, side ? height / 2 + 12 : 0];
+}
+
+/** Leave the camera alone unless a pin risks clipping or an entire journey
+ * has collapsed into an outer third of the map after an arrival. */
+export function isTrackerInView(
+    points: readonly { x: number; y: number }[],
+    width: number,
+    height: number,
+) {
+    return points.every(({ x, y }) => x >= 40 && x <= width - 40
+        && y >= 80 && y <= height - 40)
+        && points.some(({ x }) => x >= width / 3)
+        && points.some(({ x }) => x <= width * 2 / 3)
+        && points.some(({ y }) => y >= height / 3)
+        && points.some(({ y }) => y <= height * 2 / 3);
 }

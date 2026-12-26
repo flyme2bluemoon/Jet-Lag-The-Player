@@ -40,7 +40,7 @@ export default async function SeasonPage({ params }: SeasonPageProps) {
             const content = (
               <>
                 <div className="bg-surface relative aspect-video overflow-hidden rounded-lg">
-                  <Image className="object-contain transition-[filter] duration-200 group-hover:saturate-(--thumbnail-hover-saturation) group-focus-visible:saturate-(--thumbnail-hover-saturation)" src={episode.image} alt={`Thumbnail for ${episode.label}`} fill sizes="(max-width: 800px) 105px, 225px" priority={index < 2} />
+                  <Image className="object-contain transition-[filter] duration-200 group-hover:saturate-(--thumbnail-hover-saturation) group-focus-visible:saturate-(--thumbnail-hover-saturation)" src={episode.image} alt={`Thumbnail for ${episode.label}`} fill sizes="(max-width: 800px) 105px, 225px" preload={index < 2} />
                 </div>
                 <div className="relative min-w-0 md:py-2 md:pr-14">
                   <h2 className="text-sm leading-snug font-medium tracking-tight md:text-[clamp(1.1875rem,1.6vw,1.5625rem)]"><span className="text-meta font-semibold">{episode.label}:</span> {episode.title}</h2>

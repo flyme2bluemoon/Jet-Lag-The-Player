@@ -41,11 +41,16 @@ export const MAPLIBRE_SCOREBOARD_COLORS = {
 export const MAPLIBRE_INVESTIGATION_COLORS = {
     eliminated: "#6C8591",
     outside: {
-        light: "#e6e3dc",
-        dark: "#071722",
+        light: "#858585",
+        dark: "#666666",
+    },
+    border: {
+        light: MAPLIBRE_COLORS.jetLagNavyBlue,
+        dark: MAPLIBRE_COLORS.contrast,
     },
 } as const satisfies {
     eliminated: MapHexColor;
+    border: Record<"light" | "dark", MapHexColor>;
     outside: Record<"light" | "dark", MapHexColor>;
 };
 

@@ -1,39 +1,18 @@
 import markup from "./events.json";
+import type { SeekersTrackerState, TrackerCoordinate } from "@/components/episode/hide-and-seek/types";
 import { seasonNine } from "@/data/season-9";
 import {
     compareTimestamps,
     createTimestampProjection,
-    type EpisodeTimestamp,
 } from "@/lib/timestamps";
 import { SEEKERS_RAIL_ROUTES } from "./seekers-rail-routes";
 import type { SeasonNineEpisodeTimestamp } from "./types";
-
-export type TrackerCoordinate = [longitude: number, latitude: number];
-
-type TrackerWaypoint = {
-    label: string;
-    coordinate: TrackerCoordinate;
-};
 
 type SeekersLocationEvent = SeasonNineEpisodeTimestamp & {
     id: string;
     type: "seekers-location";
     metadata: { location: string };
 };
-
-export type SeekersTrackerState = {
-    id: string;
-    label: string;
-    startedAt: EpisodeTimestamp;
-    endsAt: EpisodeTimestamp | null;
-} & (
-    | { kind: "point"; coordinate: TrackerCoordinate }
-    | {
-        kind: "transit";
-        route: readonly TrackerCoordinate[];
-        waypoints: readonly TrackerWaypoint[];
-    }
-);
 
 type Station = { name: string; coordinate: TrackerCoordinate };
 

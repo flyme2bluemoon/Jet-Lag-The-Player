@@ -2,7 +2,7 @@
 // Sources: https://data.sbb.ch/explore/dataset/linie-mit-polygon/
 //          https://www.openstreetmap.org/copyright
 // Only the simplified track polylines used by the Season 9 seekers tracker are retained.
-import type { TrackerCoordinate } from "./seekers-tracker-data";
+import type { TrackerCoordinate } from "@/components/episode/hide-and-seek/types";
 
 const seekersRailRoutes = {
     "e0248f8b-3ea0-4f30-b050-2179341437e5": [

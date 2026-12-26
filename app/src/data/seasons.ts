@@ -265,6 +265,41 @@ export const seasons = [
     number: 20,
     name: "Hide and Seek: Italy",
     playlistUrl: "https://www.youtube.com/playlist?list=PLEwT9_lQOGB0",
+    attribution: [
+      {
+        parts: [
+          "Basemap tiles from ",
+          { text: "CARTO", href: "https://carto.com/attribution/" },
+          " · Basemap data from © ",
+          {
+            text: "OpenStreetMap contributors",
+            href: "https://www.openstreetmap.org/copyright",
+          },
+        ],
+      },
+      {
+        label: "Italy",
+        parts: [
+          "National boundary data from ISTAT via ",
+          { text: "geoBoundaries", href: "https://www.geoboundaries.org/" },
+          ", licensed under ",
+          { text: "CC BY 3.0", href: "https://creativecommons.org/licenses/by/3.0/" },
+          " and modified for this application · Rail geometry from ",
+          {
+            text: "Rete ferroviaria (DBPrior10k), Ministero dell’Ambiente e della Sicurezza Energetica – Geoportale Nazionale",
+            href: "https://geodati.gov.it/resource/id/m_amte:299FN3:ad5f561e-1e56-4b2b-f504-fe4ff7a9e446",
+          },
+          ", licensed under ",
+          { text: "CC BY 4.0", href: "https://creativecommons.org/licenses/by/4.0/" },
+          " and modified: routes extracted, joined, and simplified · Newer rail lines and ferry geometry from © ",
+          {
+            text: "OpenStreetMap contributors",
+            href: "https://www.openstreetmap.org/copyright",
+          },
+          " via Overpass API",
+        ],
+      },
+    ],
     liveDashboard: seasonTwenty,
   },
 ] as const satisfies readonly SeasonDefinition[];

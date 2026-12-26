@@ -1,4 +1,5 @@
-import { getSeekersTrackerState, type SeekersTrackerState } from "./seekers-tracker-data";
+import type { SeekersTrackerState } from "@/components/episode/hide-and-seek/types";
+import { getSeekersTrackerState } from "./seekers-tracker-data";
 import { getSeasonNineState, type SeasonNineState } from "./timeline-data";
 import type { SeasonNineEpisodeTimestamp } from "./types";
 

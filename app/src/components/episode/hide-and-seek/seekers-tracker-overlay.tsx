@@ -9,17 +9,16 @@ import {
 } from "@/components/ui/map";
 import { MAPLIBRE_COLORS } from "@/components/ui/map-colors";
 import { cn } from "@/lib/utils";
-import type { SeekersTrackerState, TrackerCoordinate } from "./seekers-tracker-data";
-import type { PlayerId } from "./timeline-data";
+import type { HideAndSeekPlayerId, SeekersTrackerState, TrackerCoordinate } from "./types";
 
 /** The earlier of the two seekers in this order paints the base line, the other the dashes. */
-const PLAYER_ORDER = ["adam", "sam", "ben"] as const satisfies readonly PlayerId[];
+const PLAYER_ORDER = ["adam", "sam", "ben"] as const satisfies readonly HideAndSeekPlayerId[];
 
 const PLAYER_MAP_COLORS = {
     sam: MAPLIBRE_COLORS.jetLagYellow,
     adam: MAPLIBRE_COLORS.jetLagGreen,
     ben: MAPLIBRE_COLORS.jetLagRed,
-} as const satisfies Record<PlayerId, string>;
+} as const satisfies Record<HideAndSeekPlayerId, string>;
 
 const DASH_LENGTH = 1.6;
 const GAP_LENGTH = 2.2;
@@ -315,7 +314,7 @@ export function SeekersTrackerOverlay({
     currentHider,
     state,
 }: {
-    currentHider: PlayerId;
+    currentHider: HideAndSeekPlayerId;
     state: SeekersTrackerState;
 }) {
     const seekerColors = useMemo(

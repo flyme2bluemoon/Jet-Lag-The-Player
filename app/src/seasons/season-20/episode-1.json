@@ -313,6 +313,7 @@
   "runs": [
     {
       "id": "sam-1",
+      "hidingStation": "Vietri sul Mare-Amalfi",
       "hider": "Sam",
       "seekers": [
         "Ben",
@@ -1696,6 +1697,7 @@
       "runId": "sam-1",
       "kind": "location",
       "detail": "Ben and Adam start at Narni-Amelia at 7:00 AM CEST.",
+      "seekersAt": "Narni-Amelia",
       "players": [
         "Ben",
         "Adam"
@@ -2116,7 +2118,8 @@
       },
       "runId": "sam-1",
       "kind": "location",
-      "detail": "The seekers change trains in Rome."
+      "detail": "The seekers change trains in Rome.",
+      "seekersAt": "Roma Termini"
     },
     {
       "timestamp": {
@@ -2237,7 +2240,8 @@
       },
       "runId": "sam-1",
       "kind": "location",
-      "detail": "Ben and Adam arrive in Naples at 10:36 AM CEST."
+      "detail": "Ben and Adam arrive in Naples at 10:36 AM CEST.",
+      "seekersAt": "Napoli Centrale"
     },
     {
       "timestamp": {
@@ -2615,7 +2619,7 @@
       },
       "runId": "sam-1",
       "kind": "answer",
-      "detail": "The platform picture shows a close-up of a metal door. The seekers later recognize it at Vietri sul Mare.",
+      "detail": "The platform picture shows a close-up of a metal door.",
       "questionId": "platform",
       "askId": "sam-1-platform",
       "photoFrame": {
@@ -2785,7 +2789,8 @@
       },
       "runId": "sam-1",
       "kind": "location",
-      "detail": "The seekers get off at Maddaloni Inferiore."
+      "detail": "The seekers get off at Maddaloni Inferiore.",
+      "seekersAt": "Maddaloni Inferiore"
     },
     {
       "timestamp": {
@@ -2839,7 +2844,8 @@
       },
       "runId": "sam-1",
       "kind": "location",
-      "detail": "The seekers are back at Napoli Centrale."
+      "detail": "The seekers are back at Napoli Centrale.",
+      "seekersAt": "Napoli Centrale"
     },
     {
       "timestamp": {
@@ -3026,6 +3032,7 @@
       "runId": "sam-1",
       "kind": "location",
       "detail": "The seekers get off at Pompei Santuario.",
+      "seekersAt": "Pompei Santuario",
       "players": [
         "Ben",
         "Adam"
@@ -3070,7 +3077,8 @@
       },
       "runId": "sam-1",
       "kind": "location",
-      "detail": "The seekers return to Napoli Centrale."
+      "detail": "The seekers return to Napoli Centrale.",
+      "seekersAt": "Napoli Centrale"
     },
     {
       "timestamp": {
@@ -3198,6 +3206,7 @@
       "runId": "sam-1",
       "kind": "location",
       "detail": "Ben and Adam are at Napoli Centrale at 7 AM CEST on day two.",
+      "seekersAt": "Napoli Centrale",
       "players": [
         "Ben",
         "Adam"
@@ -3272,6 +3281,7 @@
       "runId": "sam-1",
       "kind": "location",
       "detail": "Ben and Adam reach Salerno and have seven minutes to connect.",
+      "seekersAt": "Salerno",
       "players": [
         "Ben",
         "Adam"
@@ -3342,7 +3352,8 @@
       },
       "runId": "sam-1",
       "kind": "location",
-      "detail": "Ben and Adam arrive in Vietri sul Mare at 8:15 AM CEST."
+      "detail": "Ben and Adam arrive in Vietri sul Mare at 8:15 AM CEST.",
+      "seekersAt": "Vietri sul Mare-Amalfi"
     },
     {
       "timestamp": {
@@ -3387,7 +3398,7 @@
       },
       "runId": "sam-1",
       "kind": "answer",
-      "detail": "The image shows a concrete wall. The seekers cannot initially identify the highway overpass.",
+      "detail": "The image shows a concrete wall.",
       "questionId": "structure",
       "askId": "sam-1-structure",
       "photoFrame": {

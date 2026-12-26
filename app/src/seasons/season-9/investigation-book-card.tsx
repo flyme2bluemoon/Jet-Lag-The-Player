@@ -8,9 +8,9 @@ import {
     AccordionItem,
     AccordionTrigger,
 } from "@/components/ui/accordion";
+import type { SeekersTrackerState } from "@/components/episode/hide-and-seek/types";
 import { cn } from "@/lib/utils";
 import { InvestigationMap } from "./investigation-map";
-import type { SeekersTrackerState } from "./seekers-tracker-data";
 import {
     formatSeasonNineTimestamp,
     type InvestigationQuestion,

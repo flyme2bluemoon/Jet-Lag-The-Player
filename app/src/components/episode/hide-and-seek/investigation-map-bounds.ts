@@ -1,4 +1,4 @@
-import type { SeekersTrackerState, TrackerCoordinate } from "./seekers-tracker-data";
+import type { SeekersTrackerState, TrackerCoordinate } from "./types";
 
 export type InvestigationMapBounds = [TrackerCoordinate, TrackerCoordinate];
 type InvestigationMapPadding = {

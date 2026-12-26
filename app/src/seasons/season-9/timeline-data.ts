@@ -1,4 +1,5 @@
 import markup from "./events.json";
+import type { HideAndSeekPlayerId } from "@/components/episode/hide-and-seek/types";
 import { seasonNine } from "@/data/season-9";
 import {
     compareTimestamps,
@@ -9,7 +10,7 @@ import {
 } from "@/lib/timestamps";
 import type { SeasonNineEpisodeTimestamp } from "./types";
 
-export type PlayerId = "sam" | "adam" | "ben";
+export type PlayerId = HideAndSeekPlayerId;
 export type QuestionCategory = "relative" | "radar" | "photo" | "oddball" | "precision" | "unknown";
 
 const TIMELINE_EVENT_TYPES = new Set([

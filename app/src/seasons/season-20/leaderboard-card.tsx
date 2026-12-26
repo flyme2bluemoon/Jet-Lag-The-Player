@@ -73,11 +73,6 @@ export function LeaderboardCard({ state }: { state: SeasonTwentyState }) {
             seconds={run.totalSeconds}
           >
             <span className="text-card-meta mt-1 block text-xs">
-              {run.bonusSeconds === null
-                ? "Time bonuses not added yet"
-                : `${formatRunTime(run.hidingSeconds)} hiding + ${formatRunTime(run.bonusSeconds)} bonus`}
-            </span>
-            <span className="text-card-meta mt-0.5 block text-xs">
               Found in {formatEpisodeLabel(run.caughtAt.episode)} at {formatTimestamp(run.caughtAt.at)}
             </span>
           </LeaderboardRow>

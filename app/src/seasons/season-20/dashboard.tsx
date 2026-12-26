@@ -7,6 +7,7 @@ import { YouTubePlayer } from "@/components/episode/youtube-player";
 import { seasonTwenty } from "@/data/season-20";
 import { CurrentRunCard } from "./current-run-card";
 import { getSeasonTwentyGameState } from "./game-state";
+import { HiderHandCard } from "./hider-hand-card";
 import { InvestigationBookCard } from "./investigation-book-card";
 import { LeaderboardCard } from "./leaderboard-card";
 
@@ -20,7 +21,7 @@ export function SeasonTwentyDashboard({ episodeSlug, label, title, videoId }: Ep
     throw new RangeError(`Episode "${episodeSlug}" does not belong to Season 20.`);
   }
 
-  const { clock, investigation, seekersTracker, timeline } = getSeasonTwentyGameState({
+  const { clock, hand, investigation, seekersTracker, timeline } = getSeasonTwentyGameState({
     episode: episode.slug,
     at: currentTime,
   });
@@ -39,7 +40,12 @@ export function SeasonTwentyDashboard({ episodeSlug, label, title, videoId }: Ep
         />
       )}
       left={<CurrentRunCard clock={clock} state={timeline} />}
-      middle={<LeaderboardCard state={timeline} />}
+      middle={(
+        <>
+          <HiderHandCard hand={hand} hider={timeline.run.hider} />
+          <LeaderboardCard state={timeline} />
+        </>
+      )}
       right={(
         <InvestigationBookCard
           investigation={investigation}

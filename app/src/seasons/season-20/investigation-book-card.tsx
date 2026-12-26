@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { BookOpen, Check, Clock3, ImageIcon, Layers, Shuffle, X } from "lucide-react";
 import type { SeekersTrackerState } from "@/components/episode/hide-and-seek/types";
 import {
@@ -15,6 +14,7 @@ import type { QuestionCategory } from "./episode-records";
 import { InvestigationMap } from "./investigation-map";
 import type { InvestigationConstraints } from "./map-constraints";
 import type { InvestigationQuestion, SeasonTwentyState } from "./timeline-data";
+import { VIETRI_SEARCH } from "./vietri-search";
 
 const CATEGORY_STYLES: Record<QuestionCategory, string> = {
   Matching: "border-italy-question-matching/60 bg-italy-question-matching/20 dark:bg-italy-question-matching",
@@ -61,15 +61,15 @@ function QuestionResponse({ question }: { question: InvestigationQuestion }) {
               </span>
             </AccordionTrigger>
             <AccordionContent className="pt-2 pb-0">
-              <div className="border-paper/20 bg-surface relative mx-auto aspect-video w-full max-w-sm overflow-hidden rounded-lg border">
-                <Image
-                  src={question.photoPath}
-                  alt={question.response ?? question.prompt}
-                  fill
-                  sizes="(max-width: 640px) calc(100vw - 5rem), 24rem"
-                  className="object-cover"
-                />
-              </div>
+              {/* The 854×480 frames show one centered photo or three prints together. */}
+              <svg
+                role="img"
+                aria-label={question.photoAlt ?? question.prompt}
+                viewBox={question.askId === "adam-1-three-trees" ? "90 26 458 424" : "300 84 256 256"}
+                className="border-paper/20 bg-surface mx-auto block h-auto w-full max-w-sm overflow-hidden rounded-lg border"
+              >
+                <image href={question.photoPath} width="854" height="480" />
+              </svg>
             </AccordionContent>
           </AccordionItem>
         </Accordion>
@@ -96,6 +96,10 @@ export function InvestigationBookCard({
   seekersTrackerState: SeekersTrackerState | null;
   state: SeasonTwentyState;
 }) {
+  const trail = state.run.id === "sam-1" && seekersTrackerState?.kind === "point"
+    ? VIETRI_SEARCH.get(seekersTrackerState.label)
+    : undefined;
+  const hasExclusions = investigation.isNearestTyrrhenian || investigation.constraints.length > 0;
   return (
     <section
       className="border-paper/25 bg-panel w-full overflow-hidden rounded-lg border"
@@ -114,9 +118,43 @@ export function InvestigationBookCard({
       <div className="border-paper/20 border-b">
         <InvestigationMap
           investigation={investigation}
+          weatherAreas={state.weatherAreas}
           run={state.run}
           seekersTrackerState={seekersTrackerState}
+          trail={trail}
         />
+        {(hasExclusions || state.weatherAreas.length > 0 || trail) && (
+          <ul aria-label="Map legend" className="flex flex-wrap gap-x-5 gap-y-2 px-5 py-3 text-xs font-medium">
+            {trail && (
+              <li className="flex items-center gap-2">
+                <span aria-hidden="true" className="bg-jet-lag-green flex h-1.5 w-6 items-center rounded-full">
+                  <span className="border-jet-lag-red w-full border-t-2 border-dashed" />
+                </span>
+                Approximate walking route
+              </li>
+            )}
+            {hasExclusions && (
+              <li className="flex items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  className="bg-map-line h-4 w-6 rounded-sm bg-[repeating-linear-gradient(135deg,var(--color-jet-lag-navy-blue)_0_2px,transparent_2px_7px)]"
+                />
+                Ruled out
+              </li>
+            )}
+            {state.weatherAreas.length > 0 && (
+              <li className="flex items-center gap-2">
+                <span aria-hidden="true" className="from-map-line/80 h-4 w-6 bg-radial to-transparent" />
+                <span>
+                  Less likely based on weather
+                  <span className="text-card-meta block font-normal">
+                    {state.weatherAreas.map(({ label }) => label).join(" · ")}
+                  </span>
+                </span>
+              </li>
+            )}
+          </ul>
+        )}
       </div>
 
       <div className="space-y-7 p-5 sm:p-6">
@@ -167,14 +205,17 @@ export function InvestigationBookCard({
               No cards played.
             </p>
           ) : (
-            <ol className="space-y-3">
+            <ol className="divide-paper/15 divide-y">
               {state.cardPlays.toReversed().map((play, index) => (
                 <li
                   key={state.cardPlays.length - index}
-                  className="border-paper/15 bg-paper/3.5 rounded-lg border px-4 py-3"
+                  className="flex items-baseline justify-between gap-3 py-2.5"
                 >
-                  <p className="text-sm font-medium">{play.detail}</p>
-                  <p className="text-card-meta mt-1 font-display text-xs font-bold uppercase">
+                  <div className="min-w-0 text-sm font-medium">
+                    {play.name}
+                    {play.usage && <p className="text-card-meta text-xs font-normal">{play.usage}</p>}
+                  </div>
+                  <p className="text-card-meta shrink-0 font-display text-xs font-bold uppercase tabular-nums">
                     {formatPlayedAt(play.playedAt)}
                   </p>
                 </li>

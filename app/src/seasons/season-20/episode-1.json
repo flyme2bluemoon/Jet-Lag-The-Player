@@ -1692,7 +1692,7 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 24
+        "at": 21
       },
       "runId": "sam-1",
       "kind": "location",
@@ -1805,7 +1805,8 @@
       "kind": "card",
       "detail": "Sam already holds a Veto Question card.",
       "cardId": "veto-question",
-      "action": "reveal"
+      "action": "reveal",
+      "adds": ["veto-question"]
     },
     {
       "timestamp": {
@@ -1879,7 +1880,7 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 467
+        "at": 468
       },
       "runId": "sam-1",
       "kind": "ask",
@@ -1955,7 +1956,7 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 530
+        "at": 541
       },
       "runId": "sam-1",
       "kind": "ask",
@@ -1999,7 +2000,7 @@
         {
           "area": "Locations nearest a different major external body of water",
           "status": "excluded",
-          "reason": "Match with Tyrrhenian Sea. Leave disputed sea boundaries unresolved."
+          "reason": "The investigation board shades the areas excluded by the Tyrrhenian Sea match."
         }
       ]
     },
@@ -2044,7 +2045,7 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 724
+        "at": 727
       },
       "runId": "sam-1",
       "kind": "ask",
@@ -2073,7 +2074,8 @@
       "kind": "card",
       "detail": "Sam duplicates Veto Question and retains one veto after the play.",
       "cardId": "duplicate-another-card",
-      "action": "duplicate"
+      "action": "duplicate",
+      "adds": ["veto-question"]
     },
     {
       "timestamp": {
@@ -2114,17 +2116,17 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 940
+        "at": 933
       },
       "runId": "sam-1",
       "kind": "location",
-      "detail": "The seekers change trains in Rome.",
+      "detail": "The arrival graphic shows Rome at 8:57 AM CEST as the seekers get off the train.",
       "seekersAt": "Roma Termini"
     },
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 1038
+        "at": 1027.933333
       },
       "runId": "sam-1",
       "kind": "travel",
@@ -2140,7 +2142,7 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 1071
+        "at": 1072
       },
       "runId": "sam-1",
       "kind": "ask",
@@ -2236,7 +2238,7 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 1460
+        "at": 1456.833333
       },
       "runId": "sam-1",
       "kind": "location",
@@ -2333,7 +2335,8 @@
       "kind": "card",
       "detail": "Sam duplicates Veto Question again before vetoing the airport question.",
       "cardId": "duplicate-another-card",
-      "action": "duplicate"
+      "action": "duplicate",
+      "adds": ["veto-question"]
     },
     {
       "timestamp": {
@@ -2381,7 +2384,7 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 1802
+        "at": 1803
       },
       "runId": "sam-1",
       "kind": "ask",
@@ -2432,7 +2435,7 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 1903
+        "at": 1901
       },
       "runId": "sam-1",
       "kind": "ask",
@@ -2480,7 +2483,7 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 1987
+        "at": 1986
       },
       "runId": "sam-1",
       "kind": "ask",
@@ -2637,7 +2640,8 @@
       "kind": "card",
       "detail": "The montage shows Draw 1, Expand Maximum Hand Size by 1 and two 10 Minute Bonuses alongside Discard 2, Draw 3 and two Random Time Bonuses.",
       "cardId": "draw-1-expand-hand",
-      "action": "reveal"
+      "action": "reveal",
+      "adds": ["draw-1-expand-hand", "10-minute-bonus", "10-minute-bonus"]
     },
     {
       "timestamp": {
@@ -2659,7 +2663,8 @@
       "kind": "card",
       "detail": "A 15 Minute Bonus appears in the hand.",
       "cardId": "15-minute-bonus",
-      "action": "draw"
+      "action": "draw",
+      "adds": ["15-minute-bonus"]
     },
     {
       "timestamp": {
@@ -2670,23 +2675,46 @@
       "kind": "card",
       "detail": "Sam spends Discard 2, Draw 3 and discards both 10 Minute Bonuses.",
       "cardId": "discard-2-draw-3",
-      "action": "play"
+      "action": "play",
+      "removes": ["10-minute-bonus", "10-minute-bonus"]
     },
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 2170
+        "at": 2166
       },
       "runId": "sam-1",
       "kind": "card",
-      "detail": "The three replacements are 15, 30 and 10 Minute Bonuses.",
-      "cardId": "30-minute-bonus",
-      "action": "reveal"
+      "detail": "The first replacement is a 15 Minute Bonus.",
+      "cardId": "15-minute-bonus",
+      "action": "keep"
     },
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 2180
+        "at": 2167
+      },
+      "runId": "sam-1",
+      "kind": "card",
+      "detail": "Sam adds a 30 Minute Bonus.",
+      "cardId": "30-minute-bonus",
+      "action": "keep"
+    },
+    {
+      "timestamp": {
+        "episode": "episode-1",
+        "at": 2167
+      },
+      "runId": "sam-1",
+      "kind": "card",
+      "detail": "A 10 Minute Bonus completes the three replacements.",
+      "cardId": "10-minute-bonus",
+      "action": "keep"
+    },
+    {
+      "timestamp": {
+        "episode": "episode-1",
+        "at": 2179.2
       },
       "runId": "sam-1",
       "kind": "travel",
@@ -2723,7 +2751,7 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 2290
+        "at": 2291
       },
       "runId": "sam-1",
       "kind": "ask",
@@ -2785,7 +2813,7 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 2379
+        "at": 2371
       },
       "runId": "sam-1",
       "kind": "location",
@@ -2795,7 +2823,7 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 2420
+        "at": 2407
       },
       "runId": "sam-1",
       "kind": "travel",
@@ -2840,7 +2868,7 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 2485
+        "at": 2475.933333
       },
       "runId": "sam-1",
       "kind": "location",
@@ -2860,7 +2888,7 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 2620
+        "at": 2611.233333
       },
       "runId": "sam-1",
       "kind": "travel",
@@ -3010,7 +3038,8 @@
       "kind": "card",
       "detail": "Sam replaces the 10 Minute Bonus with a veto. He now has two vetoes, two random bonuses, two 15 Minute Bonuses and one 30 Minute Bonus.",
       "cardId": "veto-question",
-      "action": "keep"
+      "action": "keep",
+      "removes": ["10-minute-bonus"]
     },
     {
       "timestamp": {
@@ -3027,7 +3056,7 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 2978
+        "at": 2975.633333
       },
       "runId": "sam-1",
       "kind": "location",
@@ -3041,7 +3070,7 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 3025
+        "at": 3012
       },
       "kind": "travel",
       "runId": "sam-1",
@@ -3057,7 +3086,17 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 3105
+        "at": 3091.733333
+      },
+      "runId": "sam-1",
+      "kind": "location",
+      "detail": "Ben and Adam reach Pompei Scavi Villa dei Misteri on foot.",
+      "seekersAt": "Pompei Scavi Villa dei Misteri"
+    },
+    {
+      "timestamp": {
+        "episode": "episode-1",
+        "at": 3101.333333
       },
       "runId": "sam-1",
       "kind": "travel",
@@ -3073,7 +3112,7 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 3168
+        "at": 3164.766667
       },
       "runId": "sam-1",
       "kind": "location",
@@ -3201,7 +3240,7 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 3629
+        "at": 3626.9
       },
       "runId": "sam-1",
       "kind": "location",
@@ -3215,7 +3254,7 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 3714
+        "at": 3704
       },
       "runId": "sam-1",
       "kind": "travel",
@@ -3276,7 +3315,7 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 3880
+        "at": 3873
       },
       "runId": "sam-1",
       "kind": "location",
@@ -3290,7 +3329,7 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 3930
+        "at": 3926.1
       },
       "runId": "sam-1",
       "kind": "travel",
@@ -3348,7 +3387,7 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 4055
+        "at": 4054.033333
       },
       "runId": "sam-1",
       "kind": "location",
@@ -3358,7 +3397,7 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 4067
+        "at": 4069
       },
       "runId": "sam-1",
       "kind": "ask",
@@ -3381,12 +3420,13 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 4171
+        "at": 4170
       },
       "runId": "sam-1",
       "kind": "card",
       "detail": "Sam draws a 10 Minute Bonus for the overpass photo.",
       "action": "draw",
+      "adds": ["10-minute-bonus"],
       "cardId": "10-minute-bonus",
       "askId": "sam-1-structure",
       "questionId": "structure"
@@ -3428,13 +3468,23 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 4240
+        "at": 4239
       },
       "runId": "sam-1",
       "kind": "ask",
       "detail": "Send a selfie from in front.",
       "questionId": "selfie",
       "askId": "sam-1-selfie"
+    },
+    {
+      "timestamp": {
+        "episode": "episode-1",
+        "at": 4284
+      },
+      "runId": "sam-1",
+      "kind": "location",
+      "detail": "The seekers reach the traffic lights near the station.",
+      "seekersAt": "Via Roma junction"
     },
     {
       "timestamp": {
@@ -3451,6 +3501,26 @@
       "transport": "walking",
       "from": "Vietri sul Mare station",
       "to": "Path toward the neighboring town"
+    },
+    {
+      "timestamp": {
+        "episode": "episode-1",
+        "at": 4319
+      },
+      "runId": "sam-1",
+      "kind": "location",
+      "detail": "The map shows the seekers heading toward Molina.",
+      "seekersAt": "Toward Molina"
+    },
+    {
+      "timestamp": {
+        "episode": "episode-1",
+        "at": 4384
+      },
+      "runId": "sam-1",
+      "kind": "location",
+      "detail": "The seekers search along the road toward Molina.",
+      "seekersAt": "Molina road (approx.)"
     },
     {
       "timestamp": {
@@ -3519,6 +3589,16 @@
     {
       "timestamp": {
         "episode": "episode-1",
+        "at": 4468
+      },
+      "runId": "sam-1",
+      "kind": "location",
+      "detail": "The seekers return to the lift entrance.",
+      "seekersAt": "Station lift"
+    },
+    {
+      "timestamp": {
+        "episode": "episode-1",
         "at": 4475
       },
       "runId": "sam-1",
@@ -3529,6 +3609,16 @@
         "Adam"
       ],
       "transport": "elevator"
+    },
+    {
+      "timestamp": {
+        "episode": "episode-1",
+        "at": 4496
+      },
+      "runId": "sam-1",
+      "kind": "location",
+      "detail": "The seekers inspect the road above the lift.",
+      "seekersAt": "Elevated road"
     },
     {
       "timestamp": {
@@ -3544,7 +3634,7 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 4515
+        "at": 4516
       },
       "runId": "sam-1",
       "kind": "ask",
@@ -3613,6 +3703,16 @@
     {
       "timestamp": {
         "episode": "episode-1",
+        "at": 4642.066667
+      },
+      "runId": "sam-1",
+      "kind": "location",
+      "detail": "The seekers return to street level.",
+      "seekersAt": "Back at the lift"
+    },
+    {
+      "timestamp": {
+        "episode": "episode-1",
         "at": 4648
       },
       "runId": "sam-1",
@@ -3627,11 +3727,62 @@
     {
       "timestamp": {
         "episode": "episode-1",
+        "at": 4666.7
+      },
+      "runId": "sam-1",
+      "kind": "location",
+      "detail": "The seekers walk through town.",
+      "seekersAt": "Corso Umberto I"
+    },
+    {
+      "timestamp": {
+        "episode": "episode-1",
+        "at": 4672.7
+      },
+      "runId": "sam-1",
+      "kind": "location",
+      "detail": "The seekers cross the road.",
+      "seekersAt": "Via Roma"
+    },
+    {
+      "timestamp": {
+        "episode": "episode-1",
+        "at": 4676.7
+      },
+      "runId": "sam-1",
+      "kind": "location",
+      "detail": "The seekers climb the steps.",
+      "seekersAt": "Via Madonna degli Angeli"
+    },
+    {
+      "timestamp": {
+        "episode": "episode-1",
+        "at": 4701.566667
+      },
+      "runId": "sam-1",
+      "kind": "location",
+      "detail": "The seekers reach the path beside the highway.",
+      "seekersAt": "Highway path"
+    },
+    {
+      "timestamp": {
+        "episode": "episode-1",
+        "at": 4712.633333
+      },
+      "runId": "sam-1",
+      "kind": "location",
+      "detail": "The seekers follow the bend in the wall.",
+      "seekersAt": "Curved wall"
+    },
+    {
+      "timestamp": {
+        "episode": "episode-1",
         "at": 4724.766667
       },
       "runId": "sam-1",
       "kind": "caught",
-      "detail": "Ben and Adam find Sam beside the white wall. His clock stops at 15:13:24."
+      "detail": "Ben and Adam find Sam beside the white wall. His clock stops at 15:13:24.",
+      "seekersAt": "Sam’s hiding spot (approx.)"
     },
     {
       "timestamp": {
@@ -3642,7 +3793,9 @@
       "kind": "card",
       "detail": "The two random bonuses resolve to 40 and 30 minutes. The fixed bonuses are 30, 15, 15 and 10 minutes.",
       "cardId": "random-time-bonus",
-      "action": "reveal"
+      "action": "reveal",
+      "removes": ["random-time-bonus", "random-time-bonus"],
+      "adds": ["40-minute-bonus", "30-minute-bonus"]
     },
     {
       "timestamp": {

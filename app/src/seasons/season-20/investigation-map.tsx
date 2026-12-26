@@ -1,7 +1,7 @@
 "use client";
 
 import type * as GeoJSON from "geojson";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { ITALY_GEOJSON_URL, ITALY_NON_TYRRHENIAN_URL } from "@/generated/geojson-assets";
 import { CountryMask, createCountryMap } from "@/components/episode/hide-and-seek/country-mask";
 import { getInvestigationMapResetBounds } from "@/components/episode/hide-and-seek/investigation-map-bounds";
@@ -10,25 +10,58 @@ import {
   InvestigationMapResetControls,
 } from "@/components/episode/hide-and-seek/investigation-map-controls";
 import { SeekersTrackerOverlay } from "@/components/episode/hide-and-seek/seekers-tracker-overlay";
-import type { SeekersTrackerState } from "@/components/episode/hide-and-seek/types";
-import { Map, MapGeoJSON } from "@/components/ui/map";
-import { MAPLIBRE_INVESTIGATION_COLORS } from "@/components/ui/map-colors";
+import type { SeekersTrackerState, TrackerCoordinate } from "@/components/episode/hide-and-seek/types";
+import { Map, MapGeoJSON, MapRoute, useMap } from "@/components/ui/map";
+import { MAPLIBRE_COLORS, MAPLIBRE_INVESTIGATION_COLORS } from "@/components/ui/map-colors";
 import { useGeoJson } from "@/lib/geojson";
 import { polygonOuterRings } from "@/lib/region-geometry";
 import { getEliminatedArea } from "./eliminated-area";
 import type { Run } from "./episode-records";
 import type { InvestigationConstraints, MapConstraint } from "./map-constraints";
+import { WEATHER_BANDS, type WeatherArea } from "./weather-areas";
 
 type Boundary = GeoJSON.FeatureCollection<GeoJSON.MultiPolygon, { name: string }>;
 
+const EXCLUSION_PATTERN = "season-twenty-exclusion";
+
+// Register before the fill layer mounts, including after a basemap style change.
+function ExclusionPattern() {
+  const { map, isLoaded } = useMap();
+  useEffect(() => {
+    if (!isLoaded || !map || map.hasImage(EXCLUSION_PATTERN)) return;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 32;
+    canvas.height = 32;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Unable to draw investigation map hatching.");
+    context.fillStyle = MAPLIBRE_INVESTIGATION_COLORS.eliminated;
+    context.fillRect(0, 0, 32, 32);
+    context.strokeStyle = MAPLIBRE_COLORS.jetLagNavyBlue;
+    context.lineWidth = 5;
+    // Extend each stroke past the tile so the diagonal repeats without seams.
+    for (const x of [0, 32, 64]) {
+      context.moveTo(x + 4, -4);
+      context.lineTo(x - 36, 36);
+    }
+    context.stroke();
+    map.addImage(EXCLUSION_PATTERN, context.getImageData(0, 0, 32, 32), { pixelRatio: 2 });
+  }, [isLoaded, map]);
+  return null;
+}
+
 export function InvestigationMap({
   investigation: { constraints, isNearestTyrrhenian },
+  weatherAreas,
   run,
   seekersTrackerState,
+  trail,
 }: {
   investigation: InvestigationConstraints;
+  weatherAreas: readonly WeatherArea[];
   run: Run;
   seekersTrackerState: SeekersTrackerState | null;
+  trail: readonly TrackerCoordinate[] | undefined;
 }) {
   const italy = useGeoJson<Boundary>(ITALY_GEOJSON_URL);
   const country = useMemo(
@@ -70,22 +103,56 @@ export function InvestigationMap({
           dragRotate={false}
           touchPitch={false}
         >
+          <ExclusionPattern />
           <CountryMask
             id="season-twenty-italy-mask"
             mask={country.mask}
             cityFilters={country.cityFilters}
           />
+          {weatherAreas.map(({ label, data }) => (
+            <MapGeoJSON
+              key={label}
+              data={data}
+              beforeId="geojson-fill-season-twenty-italy-mask"
+              fillPaint={{
+                "fill-color": MAPLIBRE_INVESTIGATION_COLORS.eliminated,
+                // Overlapping bands build to 46% opacity at the center.
+                "fill-opacity": 1 - Math.pow(0.54, 1 / WEATHER_BANDS),
+                "fill-antialias": false,
+              }}
+              linePaint={false}
+            />
+          ))}
           {geometry.eliminatedArea && (
             <MapGeoJSON
               id="season-twenty-eliminated-area"
               data={geometry.eliminatedArea}
               beforeId="place_city_r6"
               fillPaint={{
-                "fill-color": MAPLIBRE_INVESTIGATION_COLORS.eliminated,
-                "fill-opacity": 0.62,
+                "fill-pattern": EXCLUSION_PATTERN,
+                "fill-opacity": 0.84,
               }}
               linePaint={false}
             />
+          )}
+          {trail && (
+            <>
+              <MapRoute
+                id="vietri-search"
+                coordinates={trail}
+                color={MAPLIBRE_COLORS.jetLagGreen}
+                width={6}
+                interactive={false}
+              />
+              <MapRoute
+                id="vietri-search-dashes"
+                coordinates={trail}
+                color={MAPLIBRE_COLORS.jetLagRed}
+                width={3}
+                dashArray={[2, 2]}
+                interactive={false}
+              />
+            </>
           )}
           {seekersTrackerState && (
             <SeekersTrackerOverlay

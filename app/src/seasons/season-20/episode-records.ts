@@ -54,6 +54,8 @@ type SeasonTwentyEvent = {
   to?: string;
   action?: string;
   cardId?: string;
+  adds?: readonly string[];
+  removes?: readonly string[];
   questionId?: string;
   askId?: string;
   replacedByAskId?: string;

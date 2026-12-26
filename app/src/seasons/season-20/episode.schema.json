@@ -64,7 +64,7 @@
     },
     "events": {
       "type": "array",
-      "description": "Separate each reveal, including question, response and later deduction. Link them with askId.",
+      "description": "Separate each reveal, including question, response and later deduction. Link them with askId. Timestamp an ask when the Sending graphic appears. If it is omitted, use the first confirmation that the thermometer started or the Hider received the question. Browsing the question menu does not count.",
       "items": {
         "type": "object",
         "required": ["timestamp", "runId", "kind", "detail"],
@@ -76,11 +76,13 @@
           "localTime": { "type": "string", "format": "date-time" },
           "audience": { "enum": ["viewer", "seekers"] },
           "players": { "type": "array", "items": { "type": "string" } },
-          "seekersAt": { "type": "string", "description": "Station the seekers occupy from this event on. Drives the seekers tracker." },
+          "seekersAt": { "type": "string", "description": "Confirmed tracker location, usually a station, from this event on." },
           "from": { "type": "string" },
           "to": { "type": "string" },
           "transport": { "type": "string" },
           "cardId": { "type": "string" },
+          "adds": { "type": "array", "items": { "type": "string" }, "description": "Additional cards entering the hand beyond the keep action. Repeat IDs for multiple copies." },
+          "removes": { "type": "array", "items": { "type": "string" }, "description": "Additional cards leaving the hand beyond the played, duplicated or discarded card." },
           "action": { "enum": ["draw", "keep", "discard", "play", "duplicate", "reveal"] },
           "questionId": { "type": "string" },
           "askId": { "type": "string" },

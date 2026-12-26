@@ -9,6 +9,8 @@
 // episodes do not show which parallel line a train used. The walk through Pompei is a straight line.
 import type { TrackerCoordinate } from "@/components/episode/hide-and-seek/types";
 
+import { VIETRI_RETURN } from "./vietri-search";
+
 /** Seeker journeys, keyed by the `from → to` of their travel event. */
 export const SEEKERS_ROUTES: Readonly<Record<string, readonly TrackerCoordinate[]>> = {
   "Narni-Amelia → Roma Termini": [
@@ -501,6 +503,9 @@ export const SEEKERS_ROUTES: Readonly<Record<string, readonly TrackerCoordinate[
     [14.73004, 40.67218],
     [14.72808, 40.67418],
   ],
+  // Approximate walk via Via Madonna degli Angeli, Corso Umberto I and the station lift.
+  // © OpenStreetMap contributors (ODbL), API v0.6. Footage skips several connections.
+  "Sam’s hiding spot (approx.) → Vietri sul Mare-Amalfi": VIETRI_RETURN,
   "Vietri sul Mare-Amalfi → Napoli Centrale": [
     [14.72808, 40.67418],
     [14.72523, 40.67591],

@@ -1,4 +1,5 @@
 import type { SeekersTrackerState } from "@/components/episode/hide-and-seek/types";
+import { getHiderHand, type HiderHand } from "./hider-hand";
 import { getInvestigationConstraints, type InvestigationConstraints } from "./map-constraints";
 import { readRunClock } from "./run-clock";
 import { getSeekersTrackerState } from "./seekers-tracker-data";
@@ -14,6 +15,7 @@ export type HidingClock = {
 
 type SeasonTwentyGameState = {
   timeline: SeasonTwentyState;
+  hand: HiderHand;
   investigation: InvestigationConstraints;
   seekersTracker: SeekersTrackerState | null;
   clock: HidingClock | null;
@@ -31,7 +33,7 @@ function readHidingClock(
       timestamp.episode === current.episode && timestamp.at <= current.at,
     );
     return reading
-      ? { label: "Time left to hide", seconds: reading.seconds, lastKnown: true }
+      ? { label: "Time left", seconds: reading.seconds, lastKnown: true }
       : null;
   }
   const reading = readRunClock(run.clockAnchors, current);
@@ -49,6 +51,7 @@ export function getSeasonTwentyGameState(
   const timeline = getSeasonTwentyState(timestamp);
   return {
     timeline,
+    hand: getHiderHand(timestamp),
     investigation: getInvestigationConstraints(timestamp),
     seekersTracker: getSeekersTrackerState(timestamp),
     clock: readHidingClock(timeline, timestamp),

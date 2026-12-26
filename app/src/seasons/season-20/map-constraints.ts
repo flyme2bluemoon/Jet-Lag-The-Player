@@ -20,8 +20,8 @@ const HIDING_ZONE_RADIUS_MILES = 0.5;
 
 const WATER_ASK_ID = "sam-1-water";
 
-/** The episode's own board places the end of the 50-mile thermometer at 41°32′53″N 13°19′49″E. */
-const THERMOMETER_50_END: Coordinate = [13.3303, 41.5481];
+// Episode 1 investigation board, read to whole seconds. Keep longitude first.
+const THERMOMETER_50_END: Coordinate = [13 + 19 / 60 + 49 / 3600, 41 + 32 / 60 + 53 / 3600];
 
 type Vector = [x: number, y: number, z: number];
 
@@ -58,8 +58,10 @@ function closerTo(near: Coordinate, far: Coordinate): Coordinate[] {
     towardNear[2] * middle[0] - towardNear[0] * middle[2],
     towardNear[0] * middle[1] - towardNear[1] * middle[0],
   ];
-  const bisector = Array.from({ length: 31 }, (_unused, index) =>
-    travel(middle, alongBisector, index - 15),
+  // Short chords keep the straight GeoJSON segments close to the spherical bisector.
+  const stepsPerDegree = 20;
+  const bisector = Array.from({ length: 30 * stepsPerDegree + 1 }, (_unused, index) =>
+    travel(middle, alongBisector, index / stepsPerDegree - 15),
   );
 
   return [
@@ -85,8 +87,8 @@ function hidingZone(station: string): MapConstraint {
 
 /**
  * Answers with a boundary the evidence supports, by `askId`. The water answer
- * is a GeoJSON asset instead. Weather, photo, null and ¼-mile radar answers
- * have no fixed boundary, so they change the question log but not the map.
+ * is a GeoJSON asset instead. Approximate weather areas are drawn separately
+ * so they never eliminate locations or change the playable bounds.
  */
 const MAP_CONSTRAINTS: Readonly<Record<string, MapConstraint>> = {
   "sam-1-thermometer-50": {

@@ -1,7 +1,7 @@
 "use client";
 
 import type * as GeoJSON from "geojson";
-import type { FilterSpecification, Map as MapLibreMap } from "maplibre-gl";
+import type { Map as MapLibreMap } from "maplibre-gl";
 import { useEffect, useMemo } from "react";
 import {
     CENTRE_PARTY_CANTONS_URL,
@@ -119,56 +119,16 @@ const RADAR_CONSTRAINTS_BY_EVENT_ID: Readonly<Record<string, RadarConstraintDefi
     },
 };
 
-function swissCityFilters(
-    switzerlandFeature: GeoJSON.Feature<GeoJSON.Polygon>,
-): Record<string, FilterSpecification> {
-    const withinSwitzerland: FilterSpecification = ["within", switzerlandFeature];
-
-    return {
-        place_city_r6: [
-            "all",
-            ["==", ["get", "class"], "city"],
-            [">=", ["number", ["get", "rank"], 0], 6],
-            withinSwitzerland,
-        ],
-        place_city_r5: [
-            "all",
-            ["==", ["get", "class"], "city"],
-            [">=", ["number", ["get", "rank"], 0], 0],
-            ["<=", ["number", ["get", "rank"], 0], 5],
-            withinSwitzerland,
-        ],
-        place_city_dot_r7: [
-            "all",
-            ["==", ["get", "class"], "city"],
-            ["<=", ["number", ["get", "rank"], 0], 7],
-            withinSwitzerland,
-        ],
-        place_city_dot_r4: [
-            "all",
-            ["==", ["get", "class"], "city"],
-            ["<=", ["number", ["get", "rank"], 0], 4],
-            withinSwitzerland,
-        ],
-        place_city_dot_r2: [
-            "all",
-            ["==", ["get", "class"], "city"],
-            ["<=", ["number", ["get", "rank"], 0], 2],
-            withinSwitzerland,
-        ],
-        place_city_dot_z7: [
-            "all",
-            ["!", ["has", "capital"]],
-            ["!", ["in", ["get", "class"], ["literal", ["country", "state"]]]],
-            withinSwitzerland,
-        ],
-        place_capital_dot_z7: [
-            "all",
-            [">", ["number", ["get", "capital"], 0], 0],
-            withinSwitzerland,
-        ],
-    };
-}
+const CITY_LABEL_LAYER_IDS = [
+    "place_city_r6",
+    "place_city_r5",
+    "place_city_dot_r7",
+    "place_city_dot_r4",
+    "place_city_dot_r2",
+    "place_city_dot_z7",
+    "place_capital_dot_z7",
+] as const;
+const SWITZERLAND_BORDER_ID = "season-nine-switzerland-border";
 
 function closeRing(coordinates: Coordinate[]) {
     const first = coordinates[0];
@@ -767,11 +727,13 @@ function createSwitzerlandMask(switzerlandOutline: Coordinate[]) {
 }
 
 function SwitzerlandMask({
+    border,
     mask,
-    cityFilters,
+    switzerland,
 }: {
+    border: GeoJSON.Feature<GeoJSON.LineString>;
     mask: GeoJSON.Feature<GeoJSON.Polygon, { id: string }>;
-    cityFilters: Record<string, FilterSpecification>;
+    switzerland: GeoJSON.Feature<GeoJSON.Polygon>;
 }) {
     const { map, isLoaded, resolvedTheme } = useMap();
 
@@ -781,22 +743,37 @@ function SwitzerlandMask({
         for (const layerId of COUNTRY_LABEL_LAYER_IDS) {
             if (map.getLayer(layerId)) map.setLayoutProperty(layerId, "visibility", "none");
         }
-        for (const [layerId, filter] of Object.entries(cityFilters)) {
-            if (map.getLayer(layerId)) map.setFilter(layerId, filter);
+        const labelOpacity = ["case", ["within", switzerland], 1, 0.45];
+        for (const layerId of CITY_LABEL_LAYER_IDS) {
+            if (!map.getLayer(layerId)) continue;
+            map.setPaintProperty(layerId, "text-opacity", labelOpacity);
+            map.setPaintProperty(layerId, "icon-opacity", labelOpacity);
         }
-    }, [cityFilters, isLoaded, map]);
+    }, [switzerland, isLoaded, map]);
 
     return (
-        <MapGeoJSON
-            id="season-nine-switzerland-mask"
-            data={mask}
-            beforeId="place_city_r6"
-            fillPaint={{
-                "fill-color": MAPLIBRE_INVESTIGATION_COLORS.outside[resolvedTheme],
-                "fill-opacity": 1,
-            }}
-            linePaint={false}
-        />
+        <>
+            <MapGeoJSON
+                id="season-nine-switzerland-mask"
+                data={mask}
+                beforeId="place_city_r6"
+                fillPaint={{
+                    "fill-color": MAPLIBRE_INVESTIGATION_COLORS.outside[resolvedTheme],
+                    "fill-opacity": 0.48,
+                }}
+                linePaint={false}
+            />
+            <MapGeoJSON
+                id={SWITZERLAND_BORDER_ID}
+                data={border}
+                beforeId="place_city_r6"
+                fillPaint={false}
+                linePaint={{
+                    "line-color": MAPLIBRE_INVESTIGATION_COLORS.border[resolvedTheme],
+                    "line-width": 1.5,
+                }}
+            />
+        </>
     );
 }
 
@@ -862,8 +839,13 @@ export function InvestigationMap({
             ([longitude, latitude]) => [longitude!, latitude!] as Coordinate,
         );
         return {
+            border: {
+                type: "Feature",
+                properties: {},
+                geometry: { type: "LineString", coordinates: closeRing(outline) },
+            } satisfies GeoJSON.Feature<GeoJSON.LineString>,
             bounds: playableAreaBounds(outline),
-            cityFilters: swissCityFilters(feature),
+            feature,
             mask: createSwitzerlandMask(outline),
             outline,
         };
@@ -1036,14 +1018,15 @@ export function InvestigationMap({
                     touchPitch={false}
                 >
                     <SwitzerlandMask
+                        border={switzerlandMap.border}
                         mask={switzerlandMap.mask}
-                        cityFilters={switzerlandMap.cityFilters}
+                        switzerland={switzerlandMap.feature}
                     />
                     {mapGeometry.eliminatedArea && (
                         <MapGeoJSON
                             id="season-nine-eliminated-area"
                             data={mapGeometry.eliminatedArea}
-                            beforeId="place_city_r6"
+                            beforeId={`geojson-line-${SWITZERLAND_BORDER_ID}`}
                             fillPaint={{
                                 "fill-color": MAPLIBRE_INVESTIGATION_COLORS.eliminated,
                                 "fill-opacity": 0.62,

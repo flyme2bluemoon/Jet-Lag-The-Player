@@ -1,3 +1,4 @@
+import { seasonTwenty } from "./season-20";
 import { seasonEighteen } from "./season-18";
 import { seasonFour } from "./season-4";
 import { seasonNine } from "./season-9";
@@ -258,6 +259,13 @@ export const seasons = [
       },
     ],
     liveDashboard: seasonEighteen,
+  },
+  {
+    slug: "season-20",
+    number: 20,
+    name: "Hide and Seek: Italy",
+    playlistUrl: "https://www.youtube.com/playlist?list=PLEwT9_lQOGB0",
+    liveDashboard: seasonTwenty,
   },
 ] as const satisfies readonly SeasonDefinition[];
 

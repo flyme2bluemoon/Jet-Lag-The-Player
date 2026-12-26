@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hide and Seek Italy episode evidence",
+  "type": "object",
+  "required": ["episode", "videoId", "reviewStatus", "questionBank", "runs", "events"],
+  "properties": {
+    "episode": { "type": "string" },
+    "videoId": { "type": "string" },
+    "reviewStatus": { "enum": ["awaiting-video", "partial", "reviewed"] },
+    "researchLeads": { "type": "object", "description": "Unverified. Never project into playback." },
+    "questionBank": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "category", "prompt", "timestamp"],
+        "properties": {
+          "id": { "type": "string" },
+          "category": { "type": "string" },
+          "prompt": { "type": "string" },
+          "timestamp": { "$ref": "#/$defs/time" },
+          "reward": { "type": "string" }
+        }
+      }
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "hider", "seekers", "clockAnchors"],
+        "properties": {
+          "id": { "type": "string" },
+          "hider": { "type": "string" },
+          "seekers": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+          "start": { "$ref": "#/$defs/time" },
+          "caught": { "$ref": "#/$defs/time" },
+          "durationSeconds": { "type": "integer", "minimum": 0 },
+          "bonusSeconds": { "type": "integer" },
+          "hideTimeRemaining": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["timestamp", "seconds"],
+              "properties": {
+                "timestamp": { "$ref": "#/$defs/time" },
+                "seconds": { "type": "integer", "minimum": 0 }
+              }
+            }
+          },
+          "clockAnchors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["timestamp", "elapsedSeconds"],
+              "properties": {
+                "timestamp": { "$ref": "#/$defs/time" },
+                "elapsedSeconds": { "type": "integer", "minimum": 0 },
+                "continuousUntil": { "$ref": "#/$defs/time" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "description": "Separate each reveal, including question, response and later deduction. Link them with askId.",
+      "items": {
+        "type": "object",
+        "required": ["timestamp", "runId", "kind", "detail"],
+        "properties": {
+          "timestamp": { "$ref": "#/$defs/time" },
+          "runId": { "type": "string" },
+          "kind": { "enum": ["rule", "location", "travel", "ask", "answer", "veto", "card", "deduction", "rest", "resume", "caught", "score"] },
+          "detail": { "type": "string" },
+          "localTime": { "type": "string", "format": "date-time" },
+          "audience": { "enum": ["viewer", "seekers"] },
+          "players": { "type": "array", "items": { "type": "string" } },
+          "from": { "type": "string" },
+          "to": { "type": "string" },
+          "transport": { "type": "string" },
+          "cardId": { "type": "string" },
+          "action": { "enum": ["draw", "keep", "discard", "play", "duplicate", "reveal"] },
+          "questionId": { "type": "string" },
+          "askId": { "type": "string" },
+          "replacedByAskId": { "type": "string", "description": "On a randomized answer: the askId of the question drawn in its place." },
+          "replacesAskId": { "type": "string", "description": "On an ask drawn by Randomize Question: the askId it replaced." },
+          "photoFrame": { "$ref": "#/$defs/time" },
+          "photoPath": { "type": "string" },
+          "weather": {
+            "type": "object",
+            "description": "Value is the seekers’ reference reading. Keep the spoken comparison separate from the displayed bound. Supply observedAt only when the observation instant is known.",
+            "required": ["source", "metric", "unit", "date", "comparison", "value", "referenceLocation", "referenceFrame"],
+            "properties": {
+              "source": { "type": "string" },
+              "metric": { "type": "string" },
+              "unit": { "type": "string" },
+              "date": { "type": "string", "format": "date" },
+              "comparison": { "enum": ["higher", "lower"] },
+              "boardOperator": { "enum": ["<=", ">="] },
+              "referenceLocation": { "type": "string" },
+              "referenceFrame": { "$ref": "#/$defs/time" },
+              "observedAt": { "type": "string", "format": "date-time" },
+              "value": { "type": "number" }
+            }
+          },
+          "areas": {
+            "type": "array",
+            "description": "Exclude only where all plausible interpretations agree. Preserve disputed boundaries and seeker guesses separately.",
+            "items": {
+              "type": "object",
+              "required": ["area", "status", "reason"],
+              "properties": {
+                "area": { "type": "string" },
+                "status": { "enum": ["excluded", "ambiguous", "seekers-hypothesis"] },
+                "reason": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "time": {
+      "type": "object",
+      "required": ["episode", "at"],
+      "properties": {
+        "episode": { "type": "string" },
+        "at": { "type": "number", "minimum": 0 }
+      }
+    }
+  }
+}

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { FastForward, Rewind } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EpisodeDashboard } from "@/components/episode/episode-dashboard";
-import { getSupportedSeason, isReleasedEpisode, supportedSeasons } from "@/data/seasons";
+import { type Episode, getSupportedSeason, isReleasedEpisode, supportedSeasons } from "@/data/seasons";
 import { EpisodeSwitcher } from "./episode-switcher";
 
 type EpisodePageProps = { params: Promise<{ season: string; episode: string }> };
@@ -42,7 +42,8 @@ export default async function EpisodeDashboardPage({ params }: EpisodePageProps)
   );
   if (!episode || !isReleasedEpisode(episode)) notFound();
 
-  const releasedEpisodes = season.liveDashboard.episodes.filter(isReleasedEpisode);
+  const episodes: readonly Episode[] = season.liveDashboard.episodes;
+  const releasedEpisodes = episodes.filter(isReleasedEpisode);
   const episodeIndex = releasedEpisodes.findIndex((item) => item.slug === episode.slug);
   const previousEpisode = releasedEpisodes[episodeIndex - 1];
   const nextEpisode = releasedEpisodes[episodeIndex + 1];

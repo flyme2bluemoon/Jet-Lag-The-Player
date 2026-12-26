@@ -23,4 +23,9 @@ export const dashboardRegistry: Record<SupportedSeasonSlug, DashboardComponent> 
             (module) => module.SeasonEighteenDashboard,
         ),
     ),
+    "season-20": dynamic(() =>
+        import("@/seasons/season-20/dashboard").then(
+            (module) => module.SeasonTwentyDashboard,
+        ),
+    ),
 };

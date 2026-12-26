@@ -1,6 +1,6 @@
 import type { EpisodeTimestamp } from "@/lib/timestamps";
 
-export type ClockAnchor = {
+type ClockAnchor = {
   timestamp: EpisodeTimestamp;
   elapsedSeconds: number;
   // First frame after verified continuous footage. Omit for isolated readings.

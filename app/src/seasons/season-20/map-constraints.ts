@@ -92,6 +92,17 @@ function hidingZone(station: string) {
  * so they never eliminate locations or change the playable bounds.
  */
 const MAP_CONSTRAINTS: Readonly<Record<string, MapConstraint>> = {
+  // Episode 3's graphic at 26:12 names the four airports bounding the Naples
+  // match. Approximate their equal-distance lines using OSM aerodrome centers.
+  "ben-1-airport": {
+    areas: ([
+      [12.25076, 41.81508], // Rome Fiumicino
+      [14.18244, 42.43129], // Abruzzo
+      [15.53455, 41.43323], // Foggia Gino Lisa
+      [14.90886, 40.61775], // Salerno Costa d’Amalfi
+    ] satisfies Coordinate[]).map((airport) => closerTo([14.28919, 40.88395], airport)),
+    eliminates: "outside",
+  },
   "sam-1-thermometer-50": {
     areas: [closerTo(STATIONS["Roma Termini"]!, THERMOMETER_50_END)],
     eliminates: "inside",

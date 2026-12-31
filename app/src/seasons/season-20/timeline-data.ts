@@ -33,6 +33,7 @@ type CardPlay = { name: string; usage?: string; playedAt: EpisodeTimestamp };
 
 const questionLabels: Partial<Record<string, string>> = {
   mountain: "Tallest mountain",
+  "thermometer-25": "25-mile thermometer",
   "radar-25": "25-mile radar",
   airport: "Nearest commercial airport",
   "three-buildings": "Three buildings",

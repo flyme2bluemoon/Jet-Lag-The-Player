@@ -11,6 +11,7 @@ export const hiderCards = {
   "discard-2-draw-3": "Discard 2, Draw 3",
   "draw-1-expand-hand": "Draw 1, Expand Maximum Hand Size by 1",
   "curse-of-the-bermuda-triangle": "Curse of the Bermuda Triangle",
+  "curse-of-fortuna": "Curse of Fortuna",
   "curse-of-rochambeau": "Curse of Rochambeau",
   "curse-of-the-rail-tycoon": "Curse of the Rail Tycoon",
   "curse-of-the-snack-zone": "Curse of the Snack Zone",

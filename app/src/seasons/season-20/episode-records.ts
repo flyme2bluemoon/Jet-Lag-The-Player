@@ -3,6 +3,7 @@ import { seasonTwenty } from "@/data/season-20";
 import { compareTimestamps } from "@/lib/timestamps";
 import episodeOne from "./episode-1.json";
 import episodeTwo from "./episode-2.json";
+import episodeThree from "./episode-3.json";
 import type { SeasonTwentyEpisodeTimestamp } from "./types";
 
 export type QuestionCategory = "Matching" | "Radar" | "Thermometer" | "Weather" | "Photo";
@@ -80,6 +81,7 @@ type EpisodeRecord = {
 const records = {
   "episode-1": episodeOne as EpisodeRecord,
   "episode-2": episodeTwo as EpisodeRecord,
+  "episode-3": episodeThree as EpisodeRecord,
 } satisfies Record<SeasonTwentyEpisodeTimestamp["episode"], EpisodeRecord>;
 
 export function required<T>(value: T | undefined, field: string): T {

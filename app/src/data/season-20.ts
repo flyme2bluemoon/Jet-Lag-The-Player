@@ -16,5 +16,12 @@ export const seasonTwenty = {
       title: "La Dolce Vita",
       image: "/thumbnails/season-20/episode-2.jpg",
     },
+    {
+      slug: "episode-3",
+      video: "3V6I8haQXbE",
+      label: "Episode 3",
+      title: "Spartacus",
+      image: "/thumbnails/season-20/episode-3.jpg",
+    },
   ],
 } as const satisfies LiveDashboard;

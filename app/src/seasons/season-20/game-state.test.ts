@@ -12,6 +12,8 @@ import { STATIONS } from "./seekers-tracker-data";
 const one = (at: number) => getSeasonTwentyGameState({ episode: "episode-1", at });
 const two = (at: number) => getSeasonTwentyGameState({ episode: "episode-2", at });
 
+const three = (at: number) => getSeasonTwentyGameState({ episode: "episode-3", at });
+
 describe("timeline", () => {
   it("resolves every event without missing questions, photos or stations", () => {
     for (const { timestamp, photoPath } of events) {
@@ -35,6 +37,25 @@ describe("timeline", () => {
     expect(two(56).timeline.status).toBe("seeking");
     expect(two(3518).timeline.endgame).toBe(true);
     expect(two(4499).timeline).toMatchObject({ status: "hiding", run: { hider: "ben" } });
+  });
+
+  it("carries Ben into Episode 3 and reveals the catch, score and handoff in playback order", () => {
+    expect(three(0).timeline.run).toBe(two(4565).timeline.run);
+    expect(three(74.1).timeline.status).toBe("seeking");
+    expect(three(74.1).clock?.seconds).toBe(1);
+    expect(three(1050).timeline.status).toBe("resting");
+    expect(three(1098).timeline.status).toBe("seeking");
+    expect(three(227).hand.cards.get("curse-of-fortuna")).toBe(1);
+    expect(three(1685).hand.size).toBe(0);
+    expect(three(3868.9).clock).toMatchObject({ label: "Final hiding time", seconds: 34127 });
+    expect(three(3875).timeline.leaderboard.at(-1)?.totalSeconds).toBe(34127);
+    expect(three(3876).timeline.leaderboard.at(-1)?.totalSeconds).toBe(36827);
+    expect(three(3880).timeline).toMatchObject({
+      status: "hiding", run: { id: "adam-2" }, questions: [], endgame: false,
+    });
+    expect(three(3880).hand.size).toBe(0);
+    expect(three(197).timeline.questions[0]?.photoPath).toBeNull();
+    expect(three(198).timeline.questions[0]?.photoPath).toBe("/season-20/episode-3/198.jpg");
   });
 
   it("keeps the water question out of the log until the Sending graphic", () => {
@@ -230,6 +251,23 @@ describe("seekers tracker", () => {
     expect(two(62.99).seekersTracker).toEqual(start);
   });
 
+  it("connects the Episode 3 journeys to the confirmed tracker locations", () => {
+    for (const [departure, arrival, from, to] of [
+      [388, 955, "Positano", "Salerno Molo Manfredi"],
+      [980, 1039.1, "Salerno Molo Manfredi", "Salerno"],
+      [1248, 1396, "Salerno", "Napoli Centrale"],
+      [3135, 3317, "Napoli Centrale", "Caserta"],
+      [3455, 3489.5, "Caserta", "Capua"],
+    ] as const) {
+      const tracker = three(departure).seekersTracker;
+      expect(tracker?.label).toBe(`${from} → ${to}`);
+      if (tracker?.kind !== "transit") throw new Error("Expected a seeker journey");
+      expect(tracker.route[0]).toEqual(STATIONS[from]);
+      expect(tracker.route.at(-1)).toEqual(STATIONS[to]);
+      expect(three(arrival).seekersTracker).toMatchObject({ kind: "point", label: to });
+    }
+  });
+
   it("has a route for every train and ferry the seekers take", () => {
     for (const { kind, transport, from, to, players = [], runId } of events) {
       const { seekers } = getRun(runId);
@@ -319,9 +357,29 @@ describe("investigation map", () => {
       .toEqual(sortedAreas(outlines));
   });
 
+  it("shades the Naples airport match and reveals the Capua hiding zone at endgame", () => {
+    const before = three(1850.49);
+    expect(before.investigation.constraints).toEqual([]);
+    const matching = three(1850.5);
+    const map = investigate(matching);
+    expect(matching.investigation.constraints).toHaveLength(1);
+    expect(eliminates(map, PLACES.rome)).toBe(true);
+    expect(eliminates(map, PLACES.eboli)).toBe(true);
+    expect(eliminates(map, [...STATIONS.Capua!])).toBe(false);
+    expect(three(3489.5).investigation.zone).toBeNull();
+    const endgame = three(3490);
+    expect(endgame.timeline.endgame).toBe(true);
+    expect(endgame.investigation.zone).not.toBeNull();
+    expect(eliminates(investigate(endgame), PLACES.naples)).toBe(true);
+    expect(eliminates(investigate(endgame), [...STATIONS.Capua!])).toBe(false);
+    expect(three(1850.49).investigation).toEqual(before.investigation);
+  });
+
   it("never eliminates the hider's station", () => {
     // Just inland, so the simplified coastline cannot decide the result.
-    const spots = { "sam-1": [14.7281, 40.6755], "adam-1": [14.4875, 40.6292] } as const;
+    const spots = {
+      "sam-1": [14.7281, 40.6755], "adam-1": [14.4875, 40.6292], "ben-1": STATIONS.Capua!,
+    } as const;
     const revisions = new Map(events.map(({ timestamp, runId }) => {
       const state = getSeasonTwentyGameState(timestamp);
       return [state.investigation, { runId, state }];

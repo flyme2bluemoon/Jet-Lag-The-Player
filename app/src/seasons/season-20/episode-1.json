@@ -1680,19 +1680,7 @@
     {
       "timestamp": {
         "episode": "episode-1",
-        "at": 2
-      },
-      "runId": "sam-1",
-      "kind": "location",
-      "detail": "Sam opens on a beach at 7:00 AM CEST. His location is obscured.",
-      "players": [
-        "Sam"
-      ]
-    },
-    {
-      "timestamp": {
-        "episode": "episode-1",
-        "at": 21
+        "at": 0
       },
       "runId": "sam-1",
       "kind": "location",
@@ -1701,6 +1689,18 @@
       "players": [
         "Ben",
         "Adam"
+      ]
+    },
+    {
+      "timestamp": {
+        "episode": "episode-1",
+        "at": 2
+      },
+      "runId": "sam-1",
+      "kind": "location",
+      "detail": "Sam opens on a beach at 7:00 AM CEST. His location is obscured.",
+      "players": [
+        "Sam"
       ]
     },
     {

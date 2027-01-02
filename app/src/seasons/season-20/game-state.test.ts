@@ -192,6 +192,7 @@ describe("seekers tracker", () => {
         players.some((player) => getRun(runId).seekers.includes(playerId(player))))) continue;
       const at = getSeasonTwentyGameState(timestamp).seekersTracker;
       expect(at).toMatchObject({ startedAt: timestamp, label: seekersAt ?? route });
+      if (timestamp.at === 0) continue;
       const before = getSeasonTwentyGameState({ ...timestamp, at: timestamp.at - 0.001 }).seekersTracker;
       if (before) expect(before.endsAt).toEqual(timestamp);
       expect(getSeasonTwentyGameState(timestamp).seekersTracker).toEqual(at);
@@ -199,8 +200,7 @@ describe("seekers tracker", () => {
   });
 
   it("follows stations and journeys, and ignores the hider", () => {
-    expect(one(10).seekersTracker).toBeNull();
-    expect(one(24).seekersTracker).toMatchObject({ kind: "point", label: "Narni-Amelia" });
+    expect(one(0).seekersTracker).toMatchObject({ kind: "point", label: "Narni-Amelia" });
     expect(one(700).seekersTracker).toMatchObject({
       kind: "transit", label: "Narni-Amelia → Roma Termini",
     });

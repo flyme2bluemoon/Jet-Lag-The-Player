@@ -7,7 +7,6 @@ import { YouTubePlayer } from "@/components/episode/youtube-player";
 import { seasonTwenty } from "@/data/season-20";
 import { CurrentRunCard } from "./current-run-card";
 import { getSeasonTwentyGameState } from "./game-state";
-import { HiderHandCard } from "./hider-hand-card";
 import { InvestigationBookCard } from "./investigation-book-card";
 import { LeaderboardCard } from "./leaderboard-card";
 
@@ -39,13 +38,8 @@ export function SeasonTwentyDashboard({ episodeSlug, label, title, videoId }: Ep
           onTimeChange={setCurrentTime}
         />
       )}
-      left={<CurrentRunCard clock={clock} state={timeline} />}
-      middle={(
-        <>
-          <HiderHandCard hand={hand} hider={timeline.run.hider} />
-          <LeaderboardCard state={timeline} />
-        </>
-      )}
+      left={<CurrentRunCard clock={clock} hand={hand} state={timeline} />}
+      middle={<LeaderboardCard state={timeline} />}
       right={(
         <InvestigationBookCard
           investigation={investigation}

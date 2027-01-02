@@ -35,8 +35,11 @@ function ExclusionPattern() {
     canvas.height = 32;
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Unable to draw investigation map hatching.");
+    // Keep the wash lighter than the stripes so the basemap reads between them.
+    context.globalAlpha = 0.5;
     context.fillStyle = MAPLIBRE_INVESTIGATION_COLORS.eliminated;
     context.fillRect(0, 0, 32, 32);
+    context.globalAlpha = 0.6;
     context.strokeStyle = MAPLIBRE_COLORS.jetLagNavyBlue;
     context.lineWidth = 5;
     // Extend each stroke past the tile so the diagonal repeats without seams.
@@ -132,7 +135,6 @@ export function InvestigationMap({
               beforeId="place_city_r6"
               fillPaint={{
                 "fill-pattern": EXCLUSION_PATTERN,
-                "fill-opacity": 0.84,
               }}
               linePaint={false}
             />

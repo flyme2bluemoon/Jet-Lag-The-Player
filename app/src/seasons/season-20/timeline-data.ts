@@ -21,7 +21,6 @@ export type InvestigationQuestion = {
   askId: string;
   category: QuestionCategory;
   prompt: string;
-  reward: string;
   askedAt: EpisodeTimestamp;
   status: "waiting" | "answered" | "vetoed" | "randomized";
   response: string | null;
@@ -117,7 +116,7 @@ function deriveSeasonTwentyState(current: SeasonTwentyEpisodeTimestamp): SeasonT
         break;
       case "ask": {
         const askId = required(event.askId, "askId");
-        const { category, prompt, reward } = getQuestion(
+        const { category, prompt } = getQuestion(
           event.timestamp.episode,
           required(event.questionId, "questionId"),
         );
@@ -125,7 +124,6 @@ function deriveSeasonTwentyState(current: SeasonTwentyEpisodeTimestamp): SeasonT
           askId,
           category,
           prompt,
-          reward,
           askedAt: event.timestamp,
           status: "waiting",
           response: null,

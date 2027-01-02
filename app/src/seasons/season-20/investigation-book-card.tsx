@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Check, Clock3, ImageIcon, Layers, Shuffle, X } from "lucide-react";
+import { BookOpen, Check, Clock3, ImageIcon, Shuffle, X } from "lucide-react";
 import type { SeekersTrackerState } from "@/components/episode/hide-and-seek/types";
 import {
   Accordion,
@@ -107,7 +107,6 @@ export function InvestigationBookCard({
   const trail = state.run.id === "sam-1" && seekersTrackerState?.kind === "point"
     ? VIETRI_SEARCH.get(seekersTrackerState.label)
     : undefined;
-  const hasExclusions = investigation.isNearestTyrrhenian || investigation.constraints.length > 0;
   return (
     <section
       className="border-paper/25 bg-panel w-full overflow-hidden rounded-lg border"
@@ -131,44 +130,6 @@ export function InvestigationBookCard({
           seekersTrackerState={seekersTrackerState}
           trail={trail}
         />
-        {(hasExclusions || state.weatherAreas.length > 0 || trail) && (
-          <ul aria-label="Map legend" className="flex flex-wrap gap-x-5 gap-y-2 px-5 py-3 text-xs font-medium">
-            {investigation.zone && (
-              <li className="flex items-center gap-2">
-                <span aria-hidden="true" className="border-jet-lag-blue size-4 rounded-full border-2" />
-                Hiding zone · ½-mile radius
-              </li>
-            )}
-            {trail && (
-              <li className="flex items-center gap-2">
-                <span aria-hidden="true" className="bg-jet-lag-green flex h-1.5 w-6 items-center rounded-full">
-                  <span className="border-jet-lag-red w-full border-t-2 border-dashed" />
-                </span>
-                Approximate walking route
-              </li>
-            )}
-            {hasExclusions && (
-              <li className="flex items-center gap-2">
-                <span
-                  aria-hidden="true"
-                  className="bg-map-line h-4 w-6 rounded-sm bg-[repeating-linear-gradient(135deg,var(--color-jet-lag-navy-blue)_0_2px,transparent_2px_7px)]"
-                />
-                Ruled out
-              </li>
-            )}
-            {state.weatherAreas.length > 0 && (
-              <li className="flex items-center gap-2">
-                <span aria-hidden="true" className="from-map-line/80 h-4 w-6 bg-radial to-transparent" />
-                <span>
-                  Less likely based on weather
-                  <span className="text-card-meta block font-normal">
-                    {state.weatherAreas.map(({ label }) => label).join(" · ")}
-                  </span>
-                </span>
-              </li>
-            )}
-          </ul>
-        )}
       </div>
 
       <div className="space-y-7 p-5 sm:p-6">
@@ -197,12 +158,6 @@ export function InvestigationBookCard({
                     </span>
                   </div>
                   <QuestionResponse question={question} />
-                  {(question.status === "waiting" || question.status === "answered") && (
-                    <p className="text-card-meta mt-3 flex items-start gap-2 text-xs">
-                      <Layers className="mt-px size-3.5 shrink-0" aria-hidden="true" />
-                      <span><span className="sr-only">Hider’s card reward: </span>{question.reward}</span>
-                    </p>
-                  )}
                   <p className="text-card-meta mt-3 font-display text-xs font-bold uppercase">
                     Asked at {formatPlayedAt(question.askedAt)}
                   </p>
